@@ -195,12 +195,14 @@ if (!$showRomaji) {
 ?>
 
 
+.audio-lang { font-size: 0.9em; margin-top: 4px; }
+
 /* Audio loop toggle states */
-#audioloop.enabled {
+.audioloop.enabled {
   position: relative;
 }
 
-#audioloop.enabled:after {
+.audioloop.enabled:after {
   content: "✔";
   color: red;
   font-weight: bold;
@@ -312,11 +314,9 @@ function render_song_line($line) {
 }
 
 if ($isConverted) {
-  // $sections is in the song's default-arrangement order (get_song_sections), each once. Each
-  // section is wrapped with its id so the editor can reorder them live when the default changes.
   $jp = ($_SESSION['lang'] ?? '') === 'ja_JP';
   foreach ($sections as $s) {
-    echo '      <div class="song-section" data-secid="'.(int)$s->id.'">'."\n";
+    echo '      <div class="song-section">'."\n";
     $label = $jp ? ($s->label_jp ?: $s->label_en) : ($s->label_en ?: $s->label_jp);
     if ($label !== '') echo '      <div class="section-label">'.htmlspecialchars($label, ENT_QUOTES, 'UTF-8')."</div>\n";
     foreach (preg_split("/\r\n|\n\r|\n|\r/", $s->lyrics) as $line) echo render_song_line($line);
@@ -349,9 +349,9 @@ if ($isConverted) {
       <div><strong><?=_('Copyright:')?></strong> <?=d2h($song->Copyright)?></div>
     <?php } ?>
 
-    <?php if ($song->Source) { ?>
-      <strong><?=_('Source(s):')?></strong>
-      <div style="margin-left: 20px;"><?=url2link(d2h($song->Source))?></div>
+    <?php if ($song->Remarks) { ?>
+      <strong><?=_('Remarks:')?></strong>
+      <div style="margin-left: 20px;"><?=url2link(d2h($song->Remarks))?></div>
     <?php } ?>
     </div>
 
@@ -363,17 +363,18 @@ if ($isConverted) {
       <div style="margin-bottom:1em"><strong><?=_('Instruction (intro, etc.):')?></strong> <?=d2h($song->Instruction)?></div>
     <?php } ?>
 
-    <?php if ($song->Audio) { ?>
+    <?php $audioLangs = audio_languages($song->Audio);
+    if ($audioLangs) {
+      $audioLabels = ['en' => _('English'), 'jp' => _('Japanese')]; ?>
       <strong><?=_('Audio for learning:')?></strong><br>
+      <?php foreach ($audioLangs as $alang) { ?>
+      <?php if (count($audioLangs) > 1) { ?><div class="audio-lang"><?=$audioLabels[$alang]?></div><?php } ?>
       <div style="display: flex; align-items: center; gap: 5px; max-width: 500px;">
-        <audio id="audioplayer" controls controlsList="nodownload" style="flex: 1 1 auto; min-width: 0;">
-          <source src="sendaudio.php?sid=<?=$_GET['sid']?>">
+        <audio class="audioplayer" controls controlsList="nodownload" style="flex: 1 1 auto; min-width: 0;">
+          <source src="sendaudio.php?sid=<?=(int)$song->SongID?><?=$alang !== '' ? '&amp;lang='.$alang : ''?>">
         </audio>
-        <span id="audioloop" title="<?=_('Play in loop')?>" style="font-size: 20px; cursor: pointer; flex-shrink: 0;">&#x1f501;</span>
+        <span class="audioloop" title="<?=_('Play in loop')?>" style="font-size: 20px; cursor: pointer; flex-shrink: 0;">&#x1f501;</span>
       </div>
-
-      <?php if ($song->AudioComment) { ?>
-        <div style="margin-top:0.5em"><strong><?=_('Comment about audio recording:')?></strong> <?=d2h($song->AudioComment)?></div>
       <?php } ?>
     <?php } ?>
 
@@ -560,8 +561,8 @@ $(document).ready(function(){
   });
 
   // Audio loop toggle
-  $("#audioloop").click(function(){
-    var player = $("#audioplayer")[0];
+  $(".audioloop").click(function(){
+    var player = $(this).siblings(".audioplayer")[0];
     player.loop = !player.loop;
     $(this).toggleClass('enabled', player.loop)
         .prop('title', player.loop ? '<?=_('Disable looping')?>' : '<?=_('Play in loop')?>');
@@ -576,29 +577,13 @@ $(document).ready(function(){
     var secSnippet = function(id) { return poolById[id] ? poolById[id].snippet : ''; };
     var editingIndex = null;   // index into arrPatterns, or null when adding
 
-    // Section display order for an arrangement: its sections (first occurrence), then any
-    // leftover sections by ascending id — matching get_song_sections() server-side.
-    function displayOrder(seq) {
-      var seen = {}, order = [];
-      (seq || []).forEach(function(id) { if (!seen[id]) { seen[id] = 1; order.push(id); } });
-      arrPool.map(function(s) { return s.id; }).sort(function(a, b) { return a - b; })
-        .forEach(function(id) { if (!seen[id]) { seen[id] = 1; order.push(id); } });
-      return order;
-    }
-
-    // Live-reorder the rendered section blocks to match the current default arrangement.
-    function applyDefaultOrder() {
-      var def = null;
-      arrPatterns.forEach(function(p) { if (p.is_default) def = p; });
-      var panel = document.querySelector('.lyrics-panel');
-      if (!panel) return;
-      displayOrder(def ? def.sections : []).forEach(function(id) {
-        var el = panel.querySelector('.song-section[data-secid="' + id + '"]');
-        if (el) panel.appendChild(el);
-      });
-    }
-
     function renderArrList() {
+      // Same order as get_song_patterns(): default first, then by label.
+      arrPatterns.sort(function(a, b) {
+        return (b.is_default - a.is_default) ||
+          (a.label || '').localeCompare(b.label || '', undefined, { sensitivity: 'base' }) ||
+          (a.id - b.id);
+      });
       var $ul = $('#arr-list').empty();
       if (!arrPatterns.length) $ul.append('<li class="arr-empty"><?=_('No arrangements yet.')?></li>');
       arrPatterns.forEach(function(p, i) {
@@ -655,7 +640,6 @@ $(document).ready(function(){
         if (editingIndex === null) arrPatterns.push(r.pattern);
         else arrPatterns[editingIndex] = r.pattern;
         renderArrList();
-        applyDefaultOrder();
         $('#arr-dialog').dialog('close');
       }, 'json');
     }
@@ -695,7 +679,6 @@ $(document).ready(function(){
         arrPatterns.splice(i, 1);
         if (r.newDefault) arrPatterns.forEach(function(pp) { pp.is_default = (pp.id === r.newDefault); });
         renderArrList();
-        applyDefaultOrder();
       }, 'json');
     });
     $('#arr-list').on('click', '.arr-star', function() {
@@ -709,7 +692,6 @@ $(document).ready(function(){
         arrPatterns.forEach(function(pp) { pp.is_default = false; });
         p.is_default = true;
         renderArrList();
-        applyDefaultOrder();
       }, 'json');
     });
 

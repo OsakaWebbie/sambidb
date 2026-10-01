@@ -6,14 +6,58 @@ ini_set("upload_max_filesize","7M");
 
 include("functions.php");
 include("accesscontrol.php");
+include("transpose.php");
 
 if ($_SESSION['access'] < 1) {
   header("Location: index.php");
   exit;
 }
 
+/* Transposes the lyrics currently sitting in the edit form. Touches nothing in the database - the
+   caller drops the result back into the textareas, so a transposition is saved, or abandoned, like
+   any other edit. Refuses rather than corrupt anything bracketed that is not a chord. */
+function transpose_preview($fromkey, $target, $texts) {
+  global $keyarray;
+  $from = base_key($fromkey);
+  if ($from === '')
+    return ['success' => false, 'error' => _('The Key field does not hold a key this app can transpose from.')];
+  if (!isset($keyarray[$target]))
+    return ['success' => false, 'error' => _('That is not a key this app can transpose to.')];
+  $offset = ($keyarray[$target] - $keyarray[$from] + 12) % 12;
+  if ($offset == 0)
+    return ['success' => false, 'error' => _('That would not change any chords.')];
+
+  $lyrics = [];
+  foreach ((is_array($texts) ? $texts : []) as $t) {
+    if (!is_scalar($t)) return ['success' => false, 'error' => _('Unexpected form data.')];
+    $lyrics[] = (string)$t;
+  }
+
+  $bad = [];
+  foreach ($lyrics as $t) $bad = array_merge($bad, chord_problems($t));
+  if ($bad) {
+    $list = implode(', ', array_unique($bad));
+    return ['success' => false, 'error' => sprintf(
+      _('Nothing was changed. These are in brackets but are not chords, so transposing would corrupt them: %s'), $list)];
+  }
+
+  $out = [];
+  foreach ($lyrics as $t) $out[] = transpose_lyrics($t, $from, $offset);
+  // Anything typed after the key itself ("capo 2", "7") is kept as-is.
+  return ['success' => true, 'texts' => $out,
+          'songkey' => $target.substr(trim($fromkey), strlen($from))];
+}
+
+// Page-local endpoint: only edit.php calls this, so it does not belong in ajax_action.php.
+// Access was already checked above. Read-only - it never touches the database.
+if (($_POST['action'] ?? '') === 'Transpose') {
+  header('Content-Type: application/json; charset=utf-8');
+  echo json_encode(transpose_preview($_POST['fromkey'] ?? '', $_POST['targetkey'] ?? '', $_POST['texts'] ?? []));
+  exit;
+}
+
 if (!empty($sid)) {  // SongID was passed, so we're editing an existing record
-  $sql = "SELECT * FROM song WHERE SongID=$sid";
+  $sql = "SELECT * FROM song WHERE SongID=".intval($sid);
   if (!$result = mysqli_query($db,$sql)) {
     echo("<b>SQL Error ".mysqli_errno($db).": ".mysqli_error($db)."</b> ($sql)");
     exit;
@@ -31,17 +75,20 @@ if (!empty($sid)) {  // SongID was passed, so we're editing an existing record
     'Copyright' => '',
     'SongKey' => '',
     'Tempo' => '',
-    'Source' => '',
+    'Remarks' => '',
     'Pattern' => '',
     'Instruction' => '',
     'Audio' => '',
-    'AudioComment' => '',
     'NeedsWork' => 0,
     'Lyrics' => ''
   ];
 }
 
 $isNew = empty($sid);
+// A legacy boolean Audio ('1', before phase0h) has no language; the record's own (a multibyte
+// Title means Japanese) is the best guess.
+$recAudio = array_map(fn($l) => $l !== '' ? $l : (strlen($rec->Title) !== mb_strlen($rec->Title) ? 'jp' : 'en'),
+                      audio_languages($rec->Audio));
 $pageTitle = $isNew ? _('New Song') : sprintf(_('Edit: %s'), d2h($rec->Title));
 $buttonText = $isNew ? _('Save Song') : _('Save Changes');
 
@@ -55,6 +102,17 @@ if ($useSections) {
   while ($t = mysqli_fetch_object($tr)) $sectionTypes[] = $t;
   $sectionRows = $isNew ? array() : get_song_sections($rec);
   $sectionJP   = ($_SESSION['lang'] ?? '') === 'ja_JP';
+}
+
+// The key the control starts on, or '' to hide it: a saved song, a key we can parse, and chords
+// to actually move. JS re-syncs the <select> from the Key field as the user edits it.
+$transposeFrom = $isNew ? '' : base_key($rec->SongKey);
+if ($transposeFrom !== '') $transposeFrom = key_canonical()[$transposeFrom] ?? $transposeFrom;
+if ($transposeFrom !== '') {
+  $chorded = false;
+  foreach (get_song_sections($rec) as $s)
+    if (preg_match('/\[[^rR]/u', $s->lyrics)) { $chorded = true; break; }
+  if (!$chorded) $transposeFrom = '';
 }
 
 function section_type_options($types, $jp, $selected) {
@@ -88,6 +146,8 @@ function section_row($idx, $sec, $types, $jp) {
           <option value="jp"<?=$lang==='jp'?' selected':''?>><?=_('Japanese')?></option>
         </select></label>
       <div class="sec-btns">
+        <button type="button" class="sec-up ui-button ui-corner-all" title="<?=_('Move up')?>">&#9650;</button>
+        <button type="button" class="sec-down ui-button ui-corner-all" title="<?=_('Move down')?>">&#9660;</button>
         <button type="button" class="sec-split ui-button ui-corner-all" title="<?=_('Split into two sections at the cursor')?>"><?=_('Split at cursor')?></button>
         <button type="button" class="sec-combine ui-button ui-corner-all" title="<?=_('Merge this section into the one above it')?>"><?=_('Combine with Previous')?></button>
         <button type="button" class="sec-remove ui-button ui-corner-all"><?=_('Remove')?></button>
@@ -128,6 +188,8 @@ pageheader($pageTitle, 1);
 .audio-section { margin-top: 12px; }
 .audio-section label { display: block; }
 .audio-section input[type="file"] { margin-top: 3px; }
+.audio-slot { margin-top: 6px; }
+.form-group .audio-slot-label { font-weight: normal; color: inherit; font-size: 0.92em; }
 
 /* help icons and tooltips (click-triggered) */
 .help-icon {
@@ -211,7 +273,7 @@ pageheader($pageTitle, 1);
   font-weight: bold;
 }
 .sec-controls select { font-weight: normal; margin-top: 2px; }
-.sec-btns { display: flex; gap: 4px; margin-left: auto; }
+.sec-btns { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
 .sec-btns button { font-size: 12px; }
 .sec-lyrics {
   width: 100%;
@@ -317,25 +379,42 @@ pageheader($pageTitle, 1);
     </label>
     <textarea name="instruction" id="instruction" rows="3"><?php echo htmlspecialchars($rec->Instruction, ENT_QUOTES, 'UTF-8'); ?></textarea>
 
-    <label for="source" style="margin-top:10px"><?=_('Sources')?>
-      <span class="help-icon" data-help="<?=htmlspecialchars(_('Albums, videos, sheet music, web pages, etc. used as references'), ENT_QUOTES, 'UTF-8')?>">?</span>
+    <label for="remarks" style="margin-top:10px"><?=_('Remarks')?>
+      <span class="help-icon" data-help="<?=htmlspecialchars(_('Notes and references: albums, videos, sheet music, web pages, comments about the audio recordings, etc.'), ENT_QUOTES, 'UTF-8')?>">?</span>
     </label>
-    <textarea name="source" id="source" rows="3"><?php echo htmlspecialchars($rec->Source, ENT_QUOTES, 'UTF-8'); ?></textarea>
+    <textarea name="remarks" id="remarks" rows="5"><?php echo htmlspecialchars($rec->Remarks, ENT_QUOTES, 'UTF-8'); ?></textarea>
 
     <div class="audio-section">
-      <label for="audiofile"><?=_('Upload Audio')?>
+      <label><?=_('Upload Audio')?>
         <span class="help-icon" data-help="<?=htmlspecialchars(sprintf(_('MP3 format only. Maximum file size: %s.'),
             ini_get("upload_max_filesize")), ENT_QUOTES, 'UTF-8')?>">?</span>
       </label>
-      <input type="file" name="audiofile" id="audiofile" accept=".mp3,audio/mpeg">
-      <div id="audio-size-warning" style="color: darkred; font-weight: bold; font-size: 0.9em"></div>
-      <?php if ($rec->Audio == "1"): ?>
-        <div style="font-size:0.88em;color:#666;margin-top:3px"><?=_('(This song already has audio uploaded, but you can replace it with a new file if you want.)')?></div>
-      <?php endif; ?>
-
-      <label for="audiocomment" style="margin-top:8px"><?=_('Audio Comment')?></label>
-      <textarea name="audiocomment" id="audiocomment" rows="2"><?php echo htmlspecialchars($rec->AudioComment, ENT_QUOTES, 'UTF-8'); ?></textarea>
+      <?php foreach (['en' => _('English'), 'jp' => _('Japanese')] as $alang => $alabel): ?>
+      <div class="audio-slot">
+        <label for="audiofile_<?=$alang?>" class="audio-slot-label"><?=$alabel?></label>
+        <input type="file" name="audiofile_<?=$alang?>" id="audiofile_<?=$alang?>" class="audiofile" accept=".mp3,audio/mpeg">
+        <div class="audio-size-warning" style="color: darkred; font-weight: bold; font-size: 0.9em"></div>
+        <?php if (in_array($alang, $recAudio, true)): ?>
+          <div style="font-size:0.88em;color:#666;margin-top:3px"><?=_('(Already uploaded. Choose a file only to replace it.)')?></div>
+        <?php endif; ?>
+      </div>
+      <?php endforeach; ?>
     </div>
+
+<?php if ($transposeFrom !== ''): ?>
+    <div class="form-group" style="margin-top: 16px">
+      <label for="targetkey"><?=_('Transpose whole song to different key:')?>
+        <span class="help-icon" data-help="<?=htmlspecialchars(_('Rewrites the chords and the Key in this form. Nothing is stored until you save, so you can look it over first, or leave without saving.'), ENT_QUOTES, 'UTF-8')?>">?</span>
+      </label>
+      <div style="display: flex; gap: 6px; align-items: center">
+        <select id="targetkey" style="width: auto">
+<?php   foreach (key_choices(substr($transposeFrom, -1) === 'm') as $k)
+          echo '          <option value="'.$k.'"'.($k === $transposeFrom ? ' selected' : '').'>'.$k."</option>\n"; ?>
+        </select>
+        <button type="button" id="transposebtn" class="ui-button ui-corner-all ui-state-disabled" disabled><?=_('Transpose')?></button>
+      </div>
+    </div>
+<?php endif; ?>
 
     <button type="submit" form="editform" class="edit-save-btn ui-button ui-corner-all" style="align-self: center; margin-top: 16px"><?=$buttonText?></button>
   </div>
@@ -391,6 +470,10 @@ var formChanged = false;
 var mp3_regexp = /\.[Mm][Pp]3$/;
 var sectionsMode = <?= $useSections ? 'true' : 'false' ?>;
 var newCounter = 0;
+
+function audioFileChosen() {
+  return $('.audiofile').filter(function() { return this.files.length > 0; }).length > 0;
+}
 
 function formatBytes(bytes) {
   if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
@@ -466,6 +549,13 @@ function validateSections() {
       return false;
     }
     if (!checkChords(ta, '<?=_("Sections")?>')) return false;
+    // section.Lyrics is varchar(3000); warn before an over-long value hits the DB.
+    if (ta.value.length > 3000) {
+      alert('<?=addslashes(_("One section is too long ({COUNT} characters, maximum 3000). Please shorten it or split it."))?>'
+        .replace('{COUNT}', ta.value.length));
+      ta.focus();
+      return false;
+    }
   }
   return true;
 }
@@ -489,30 +579,27 @@ function validateForm() {
     f.instruction.focus();
     return false;
   }
-  if (f.audiocomment.value.length > 250) {
-    alert('<?=_('Audio Comment is too long (maximum 250 characters). Please shorten it.')?>');
-    f.audiocomment.focus();
+  if (f.remarks.value.length > 2000) {
+    alert('<?=_('Remarks is too long (maximum 2000 characters). Please shorten it.')?>');
+    f.remarks.focus();
     return false;
   }
-  if (f.audiofile.files.length && !mp3_regexp.test(f.audiofile.files[0].name)) {
-    alert('<?=_("Only MP3 files can be accepted for audio.")?>');
-    f.audiofile.value = '';
-    return false;
+  var audioInputs = $('.audiofile').get();
+  for (var a = 0; a < audioInputs.length; a++) {
+    var af = audioInputs[a];
+    if (af.files.length && !mp3_regexp.test(af.files[0].name)) {
+      alert('<?=_("Only MP3 files can be accepted for audio.")?>');
+      af.value = '';
+      return false;
+    }
+    if (af.files.length && af.files[0].size > maxUploadSize) {
+      alert('<?=addslashes(sprintf(_("The selected file is too large (%1\$s, limit: %2\$s). Please choose a smaller file."),
+          "{SIZE}", ini_get("upload_max_filesize")))?>'.replace('{SIZE}', formatBytes(af.files[0].size)));
+      af.value = '';
+      $(af).siblings('.audio-size-warning').text('');
+      return false;
+    }
   }
-  if (f.audiofile.files.length && f.audiofile.files[0].size > maxUploadSize) {
-    alert('<?=addslashes(sprintf(_("The selected file is too large (%1\$s, limit: %2\$s). Please choose a smaller file."),
-        "{SIZE}", ini_get("upload_max_filesize")))?>'.replace('{SIZE}', formatBytes(f.audiofile.files[0].size)));
-    f.audiofile.value = '';
-    $('#audio-size-warning').text('');
-    return false;
-  }
-  <?php if (empty($rec->Audio)): ?>
-  if (!f.audiofile.files.length && f.audiocomment.value.trim()) {
-    alert('<?=_("Audio comments only make sense if there is an audio file to comment on.")?>');
-    f.audiofile.focus();
-    return false;
-  }
-  <?php endif; ?>
   // Pattern letters must reference sections that exist in Lyrics (blob mode only).
   // Section regex matches pdflayout.php: blank line optionally containing dashes.
   if (!sectionsMode) {
@@ -550,6 +637,11 @@ $(document).ready(function() {
     var secAutoGrow = function(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; };
     var prevKeptRow = function($row) {
       return $row.prevAll('.sec-row').filter(function() {
+        return $(this).find('.sec-del-flag').val() !== '1';
+      }).first();
+    };
+    var nextKeptRow = function($row) {
+      return $row.nextAll('.sec-row').filter(function() {
         return $(this).find('.sec-del-flag').val() !== '1';
       }).first();
     };
@@ -598,9 +690,25 @@ $(document).ready(function() {
       formChanged = true;
     });
 
+    // Save stores the on-screen order as section.SortOrder.
+    $('#sections-list').on('click', '.sec-up, .sec-down', function() {
+      var $row = $(this).closest('.sec-row');
+      if ($(this).hasClass('sec-up')) {
+        var $prev = prevKeptRow($row);
+        if (!$prev.length) return;
+        $row.insertBefore($prev);
+      } else {
+        var $next = nextKeptRow($row);
+        if (!$next.length) return;
+        $row.insertAfter($next);
+      }
+      this.focus();
+      formChanged = true;
+    });
+
     // Divide a section at the cursor: text before stays, text after becomes a new
     // section right below. On save it's inserted just after its parent in every
-    // pattern (parent -> parent,child), so repeats and display order are kept.
+    // pattern (parent -> parent,child), so arrangements keep their repeats.
     $('#sections-list').on('click', '.sec-split', function() {
       var $row = $(this).closest('.sec-row');
       var ta   = $row.find('.sec-lyrics')[0];
@@ -624,7 +732,7 @@ $(document).ready(function() {
   }
 
   // --- Track changes for beforeunload warning ---
-  $('#editform').on('change input', 'input, textarea, select', function() {
+  $('#editform').on('change input', 'input, textarea, select:not(#targetkey)', function() {
     formChanged = true;
   });
   $('input[name="needswork"]').on('change', function() { formChanged = true; });
@@ -636,12 +744,13 @@ $(document).ready(function() {
   });
 
   // --- Client-side audio file size pre-check (warning only) ---
-  $('#audiofile').on('change', function() {
+  $('.audiofile').on('change', function() {
+    var $warn = $(this).siblings('.audio-size-warning');
     if (this.files.length && this.files[0].size > maxUploadSize) {
-      $('#audio-size-warning').text('<?=addslashes(sprintf(_("The selected file is too large (%1\$s, limit: %2\$s). Please choose a smaller file."),
+      $warn.text('<?=addslashes(sprintf(_("The selected file is too large (%1\$s, limit: %2\$s). Please choose a smaller file."),
           "{SIZE}", ini_get("upload_max_filesize")))?>'.replace('{SIZE}', formatBytes(this.files[0].size)));
     } else {
-      $('#audio-size-warning').text('');
+      $warn.text('');
     }
   });
 
@@ -672,6 +781,70 @@ $(document).ready(function() {
     $('#lyrics-help').dialog('open');
   });
 
+<?php if ($transposeFrom !== ''): ?>
+  // --- Transpose the chords in the form (page-local endpoint at the top of this file).
+  //     Nothing is written until the form is saved, so this doubles as the preview. ---
+  var keyCanonical = <?=json_encode(key_canonical())?>;
+  var keyChoices = {major: <?=json_encode(key_choices(false))?>, minor: <?=json_encode(key_choices(true))?>};
+
+  // The button is only live once a key other than the song's own is chosen. .ui-button styling
+  // overrides the browser's disabled look, so ui-state-disabled has to carry it visually.
+  var currentKey = null;
+  function enableTranspose() {
+    var off = !currentKey || $('#targetkey').val() === currentKey;
+    $('#transposebtn').prop('disabled', off).toggleClass('ui-state-disabled', off);
+  }
+
+  // Keep the target list and its default in step with whatever is typed in the Key field.
+  function syncTargetKey() {
+    var m = /^[A-G][#b]?m?/.exec($('#songkey').val().trim());
+    var $sel = $('#targetkey');
+    currentKey = m ? (keyCanonical[m[0]] || null) : null;
+    $sel.prop('disabled', !currentKey);
+    if (currentKey) {
+      var list = keyChoices[currentKey.slice(-1) === 'm' ? 'minor' : 'major'];
+      if ($sel.data('list') !== list.join()) {
+        $sel.empty().data('list', list.join());
+        $.each(list, function(i, k) { $sel.append($('<option>', {value: k, text: k})); });
+      }
+      $sel.val(currentKey);
+    }
+    enableTranspose();
+  }
+  $('#songkey').on('input change', syncTargetKey);
+  $('#targetkey').on('change', enableTranspose);
+  syncTargetKey();
+
+  $('#transposebtn').on('click', function() {
+    var $areas = $('#lyrics').length ? $('#lyrics') : $('.sec-lyrics');
+    var target = $('#targetkey').val();
+    var $btn = $(this).prop('disabled', true);
+    $.ajax({
+      url: 'edit.php',
+      type: 'POST',
+      data: {
+        action: 'Transpose',
+        fromkey: $('#songkey').val(),
+        targetkey: target,
+        texts: $areas.map(function() { return this.value; }).get()
+      },
+      dataType: 'json',
+      success: function(r) {
+        $btn.prop('disabled', false);
+        if (!r.success) { alert(r.error); return; }
+        // trigger('input') so the textareas re-grow and the change tracker notices.
+        $areas.each(function(i) { this.value = r.texts[i]; }).trigger('input');
+        $('#songkey').val(r.songkey).trigger('input');   // also re-syncs the target select
+      },
+      error: function(xhr) {
+        console.error('Transpose failed:', xhr.status, xhr.responseText);
+        alert(<?=json_encode(_('Transpose failed. Please try again or check with the administrator.'))?>);
+        $btn.prop('disabled', false);
+      }
+    });
+  });
+
+<?php endif; ?>
   // --- AJAX form submission ---
   $('#editform').on('submit', function(e) {
     e.preventDefault();
@@ -708,8 +881,7 @@ $(document).ready(function() {
       },
       error: function(xhr) {
         console.error('Save failed:', xhr.status, xhr.responseText);
-        var hasFile = $('#audiofile')[0].files.length > 0;
-        var msg = hasFile
+        var msg = audioFileChosen()
           ? '<?=addslashes(sprintf(_("Upload failed. The file may exceed the %s limit."), ini_get("upload_max_filesize")))?>'
           : '<?=addslashes(_("Save failed. Please try again or check with the administrator."))?>';
         $statuses.text(msg).css('color', 'red');

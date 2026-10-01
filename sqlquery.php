@@ -20,11 +20,8 @@ if (!empty($query)) {
   if (!$result = mysqli_query($db,$query)) {
     echo("<b>SQL Error ".mysqli_errno($db).": ".mysqli_error($db)."</b>");
   } else {
-    if (strtoupper(substr($query,0,6)) == "UPDATE") {
-      echo mysqli_affected_rows($db)." records successfully updated.";
-    } elseif (strtoupper(substr($query,0,6)) == "DELETE") {
-      echo mysqli_affected_rows($db)." records successfully deleted.";
-    } elseif (strtoupper(substr($query,0,6)) == "SELECT") {
+    $verb = strtoupper(substr(ltrim($query),0,6));
+    if ($result instanceof mysqli_result) {
       $fields = mysqli_num_fields($result);
       if (mysqli_num_rows($result) == 0) {
         echo "<p>No results.</p>";
@@ -49,8 +46,12 @@ if (!empty($query)) {
           echo "</tr>";
         }
       }
+    } elseif ($verb == "UPDATE") {
+      echo mysqli_affected_rows($db)." records successfully updated.";
+    } elseif ($verb == "DELETE") {
+      echo mysqli_affected_rows($db)." records successfully deleted.";
     } else {
-      echo "Something unknown succeeded - return value ".$result.".";
+      echo "Query succeeded - ".mysqli_affected_rows($db)." rows affected.";
     }
   }
 }

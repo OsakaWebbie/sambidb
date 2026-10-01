@@ -121,7 +121,7 @@ foreach ($tag as $tagid => $tagname) {
       </select></label>
 
       <label class="label-n-input"><?=_('Key')?>: <input type="text" name="key" style="width:3em"></label>
-      <label class="label-n-input"><?=_('Source')?>: <input type="text" name="source" style="width:15em"></label>
+      <label class="label-n-input"><?=_('Remarks')?>: <input type="text" name="remarks" style="width:15em"></label>
       <label class="label-n-input"><?=_('Composer/Copyright')?>: <input type="text" name="credit" style="width:15em"></label>
     </div>
 <?php

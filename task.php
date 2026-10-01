@@ -148,8 +148,7 @@ function task_pdf() {
         $opts .= '<option value="p'.$p->id.'"'.($first ? ' selected' : '').'>'.htmlspecialchars($p->label, ENT_QUOTES).'</option>';
         $first = false;
       }
-      if ($first)   // no stored arrangements yet
-        $opts .= '<option value="all" selected>'._('All sections, once each').'</option>';
+      $opts .= '<option value="all"'.($first ? ' selected' : '').'>'._('All sections, once each').'</option>';
     } else {
       $opts .= '<option value="allparts" selected>'._('All sections, once each').'</option>';
       if ($song->Pattern != '')

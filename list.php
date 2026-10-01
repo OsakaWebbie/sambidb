@@ -24,9 +24,9 @@ if (!empty($_GET['basket'])) {
       "THEN EXISTS (SELECT 1 FROM section WHERE section.SongID=song.SongID AND LOWER(stripchord(section.Lyrics)) LIKE '%$lyr%') " .
       "ELSE LOWER(stripchord(song.Lyrics)) LIKE '%$lyr%' END)";
   }
-  if (!empty($_GET['source'])) {
-    $criteria .= "<li>" . sprintf(_('Source contains "%s" (ignoring punctuation)'), d2h($_GET['source'])) . "</li>\n";
-    $where .= ($where ? " AND " : "") . "Source LIKE '%" . preg_replace('/[\W]+/u', '%', $_GET['source']) . "%'";
+  if (!empty($_GET['remarks'])) {
+    $criteria .= "<li>" . sprintf(_('Remarks contain "%s" (ignoring punctuation)'), d2h($_GET['remarks'])) . "</li>\n";
+    $where .= ($where ? " AND " : "") . "Remarks LIKE '%" . preg_replace('/[\W]+/u', '%', $_GET['remarks']) . "%'";
   }
   if (!empty($_GET['credit'])) {
     $criteria .= "<li>" . sprintf(_('Composer/Copyright contains "%s" (ignoring punctuation)'), d2h($_GET['credit'])) . "</li>\n";
@@ -136,7 +136,7 @@ $histJoin = "LEFT JOIN history ON song.SongID=history.SongID AND history.EventID
 $tableopt->cols[] = (object)[
   'key'   => 'title',
   'sel'   => "CONCAT('<a href=\"song.php?sid=',song.SongID,'\">',song.Title,'</a>'"
-           . ",IF(song.Audio=1,' <img src=\"graphics/audio.gif\" height=16 width=16>','')"
+           . ",IF(song.Audio<>'',' <img src=\"graphics/audio.gif\" height=16 width=16>','')"
            . ",IF(IF(EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID)"
            . ",EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID AND s2.Lyrics REGEXP '\\\\[[^rR]')"
            . ",song.Lyrics REGEXP '\\\\[[^rR]')"
@@ -183,8 +183,7 @@ $tableopt->cols[] = (object)[
   'key'   => 'firstline',
   'sel'   => "IF(EXISTS(SELECT 1 FROM section s3 WHERE s3.SongID=song.SongID)"
            . ",(SELECT stripchord(SUBSTRING_INDEX(s3.Lyrics,'\\n',1)) FROM section s3"
-           . " LEFT JOIN sectiontype st ON st.SectionTypeID=s3.SectionTypeID"
-           . " WHERE s3.SongID=song.SongID ORDER BY st.ListOrder,s3.Language,s3.SectionID LIMIT 1)"
+           . " WHERE s3.SongID=song.SongID ORDER BY s3.SortOrder,s3.SectionID LIMIT 1)"
            . ",stripchord(LEFT(Lyrics,INSTR(Lyrics,'\\n')-1)))",
   'label' => _('First Line'),
   'show'  => (stripos($showcols, ',firstline,') !== false)
@@ -222,15 +221,29 @@ $tableopt->cols[] = (object)[
 ];
 
 $tableopt->cols[] = (object)[
-  'key'   => 'source',
-  'sel'   => 'song.Source',
-  'label' => _('Source'),
-  'show'  => (stripos($showcols, ',source,') !== false)
+  'key'   => 'remarks',
+  'sel'   => 'song.Remarks',
+  'label' => _('Remarks'),
+  'show'  => (stripos($showcols, ',remarks,') !== false)
 ];
 
+// One player per recorded language, labelled only when there are two. Before phase0h, Audio is a
+// boolean with no language in it, so a set value falls through to one player with no lang, which
+// sendaudio.php resolves. Each returns CONCAT() arguments.
+$audio_player = function($lang) {
+  return "'<audio controls controlslist=\"nodownload\" preload=\"metadata\" style=\"width:250px;height:30px\">".
+         "<source src=\"sendaudio.php?sid=',song.SongID,'".($lang !== '' ? "&amp;lang=$lang" : '')."\" type=\"audio/mpeg\"></audio>'";
+};
+$audio_label = function($label) use ($db) {
+  return "IF(FIND_IN_SET('en',song.Audio) AND FIND_IN_SET('jp',song.Audio),".
+         "'<div style=\"font-size:0.85em\">".mysqli_real_escape_string($db, $label)."</div>','')";
+};
 $tableopt->cols[] = (object)[
   'key'      => 'audio',
-  'sel'      => "IF(song.Audio=1,CONCAT('<audio controls controlslist=\"nodownload\" preload=\"metadata\" style=\"width:250px;height:30px\"><source src=\"sendaudio.php?sid=',song.SongID,'\" type=\"audio/mpeg\"></audio>'),'')",
+  'sel'      => "CASE WHEN FIND_IN_SET('en',song.Audio) OR FIND_IN_SET('jp',song.Audio) THEN CONCAT("
+              . "IF(FIND_IN_SET('en',song.Audio),CONCAT(".$audio_label(_('English')).",".$audio_player('en')."),''),"
+              . "IF(FIND_IN_SET('jp',song.Audio),CONCAT(".$audio_label(_('Japanese')).",".$audio_player('jp')."),''))"
+              . " WHEN song.Audio<>'' THEN CONCAT(".$audio_player('').") ELSE '' END",
   'label'    => _('Audio'),
   'show'     => (stripos($showcols, ',audio,') !== false),
   'sortable' => false

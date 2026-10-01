@@ -110,7 +110,6 @@ function pageheader($title, $nav=0) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="android-icon-192x192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffffff">
 <title><?=$title.(isset($_SESSION['dbtitle']) ? ' ('.$_SESSION['dbtitle'].')' : '')?></title>
@@ -458,9 +457,9 @@ function song_has_sections($songid) {
 // label_jp, language, lyrics, code. From `section` rows if the song has them,
 // otherwise split from song.Lyrics (blob sections carry id=0, empty
 // type/labels/language, and a positional letter A/B/C... as their code).
-// Order follows the song's default pattern (the arrangement marked IsDefault,
-// reflecting blob/entry order), then any leftover sections by SectionID.
-// sectiontype.ListOrder is only for the Type <select>, NOT this order.
+// Ordered by section.SortOrder; SectionID breaks ties, which keeps rows from
+// before SortOrder existed (all 0) in their original order. Patterns never
+// affect this order, and sectiontype.ListOrder is only for the Type <select>.
 // Pass the full song row (needs ->SongID, and ->Lyrics for the blob fallback).
 function get_song_sections($song) {
   $songid = intval($song->SongID);
@@ -469,11 +468,11 @@ function get_song_sections($song) {
     "SELECT s.SectionID, s.SectionTypeID, s.Language, s.Lyrics, ".
     "COALESCE(t.LabelEN,'') AS LabelEN, COALESCE(t.LabelJP,'') AS LabelJP ".
     "FROM section s LEFT JOIN sectiontype t ON t.SectionTypeID=s.SectionTypeID ".
-    "WHERE s.SongID=$songid ORDER BY s.SectionID");
+    "WHERE s.SongID=$songid ORDER BY s.SortOrder, s.SectionID");
   if (mysqli_num_rows($res)) {
-    $byid = [];
+    $sections = [];
     while ($r = mysqli_fetch_object($res)) {
-      $byid[(int)$r->SectionID] = (object)[
+      $sections[] = (object)[
         'id'       => (int)$r->SectionID,
         'type'     => $r->SectionTypeID,
         'label_en' => $r->LabelEN,
@@ -483,14 +482,7 @@ function get_song_sections($song) {
         'code'     => (string)(int)$r->SectionID,
       ];
     }
-    $ordered = []; $seen = [];
-    $dres = sqlquery_checked("SELECT Sections FROM pattern WHERE SongID=$songid AND IsDefault=1 LIMIT 1");
-    if ($drow = mysqli_fetch_object($dres)) foreach (explode(',', $drow->Sections) as $pid) {
-      $pid = (int)$pid;
-      if (isset($byid[$pid]) && !isset($seen[$pid])) { $seen[$pid] = 1; $ordered[] = $byid[$pid]; }
-    }
-    foreach ($byid as $id => $s) if (!isset($seen[$id])) $ordered[] = $s;
-    return $ordered;
+    return $sections;
   }
 
   $lyrics = rtrim($song->Lyrics ?? '');
@@ -508,6 +500,15 @@ function get_song_sections($song) {
     ];
   }
   return $sections;
+}
+
+// Languages with a recording, from song.Audio ('en,jp' -> ['en','jp']). Until phase0h runs the
+// column is a boolean, and '1' yields [''] — one recording of unknown language, which
+// sendaudio.php finds when no lang is given.
+function audio_languages($audio) {
+  $audio = (string)$audio;
+  if ($audio === '1') return [''];
+  return array_values(array_intersect(['en', 'jp'], explode(',', $audio)));
 }
 
 // Distinct section-language codes present in a song (empty for blob songs).

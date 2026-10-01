@@ -112,14 +112,14 @@ if (!empty($_REQUEST['action'])) {
     $ud = mysqli_real_escape_string($db, $_REQUEST['ud'] ?? '');
     if (!$eid || !$ud) { exit; }
     $result = sqlquery_checked(
-      "SELECT UseOrder, history.SongID, Title, OrigTitle, Tempo, SongKey, Source, Audio, " .
+      "SELECT UseOrder, history.SongID, Title, OrigTitle, Tempo, SongKey, Remarks, Audio, " .
       "INSTR(Lyrics, '[') AS Chords FROM history LEFT JOIN song ON song.SongID = history.SongID " .
       "WHERE EventID=$eid AND UseDate='$ud' ORDER BY UseOrder"
     );
     echo "<table>\n";
     echo "<tr><th></th><th>" . _('Title') . "</th>" .
       "<th><input type='checkbox' id='checkall' title='" . htmlspecialchars(_('Check/uncheck all'), ENT_QUOTES, 'UTF-8') . "'></th>" .
-      "<th>" . _('Key') . "</th><th>" . _('Tempo') . "</th><th>" . _('Source') . "</th></tr>\n";
+      "<th>" . _('Key') . "</th><th>" . _('Tempo') . "</th><th>" . _('Remarks') . "</th></tr>\n";
     while ($r = mysqli_fetch_object($result)) {
       $sid = intval($r->SongID);
       $checked = in_array($sid, $_SESSION['basket'] ?? [], true) ? ' checked' : '';
@@ -128,13 +128,13 @@ if (!empty($_REQUEST['action'])) {
       echo "  <td style='white-space:nowrap'><a href='song.php?sid=$sid' target='_blank'>" . d2h($r->Title) . "</a>";
       if ($r->OrigTitle && strpos(strtolower($r->Title), strtolower($r->OrigTitle)) === false)
         echo " (" . d2h($r->OrigTitle) . ")";
-      if ($r->Audio == "1") echo "&nbsp;<img src='graphics/audio.gif' height='16' width='16' alt=''>";
+      if (!empty($r->Audio)) echo "&nbsp;<img src='graphics/audio.gif' height='16' width='16' alt=''>";
       if ($r->Chords != "0") echo "&nbsp;<img src='graphics/guitar.gif' height='16' width='16' alt=''>";
       echo "</td>\n";
       echo "  <td style='text-align:center'><input type='checkbox' class='row-cb' name='$sid'$checked></td>\n";
       echo "  <td style='white-space:nowrap'>" . d2h($r->SongKey) . "</td>\n";
       echo "  <td>" . d2h($r->Tempo) . "</td>\n";
-      echo "  <td>" . ($r->Source ? d2h($r->Source) : '') . "</td>\n";
+      echo "  <td>" . ($r->Remarks ? d2h($r->Remarks) : '') . "</td>\n";
       echo "</tr>\n";
     }
     echo "</table>\n";

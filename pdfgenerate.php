@@ -164,6 +164,11 @@ foreach ($steps as $step) {
     echo "\\begin{stanza".($printchords?"-chords":"")."}\n";
     $firstline = true;
     foreach ($lines as $line) {
+      if (rtrim($line) === '') {  //blank line inside a section (song.php renders it as .smallspace)
+        //a bare \par is a no-op in vertical mode, so give TeX an empty box to make a real line
+        if (!$romajionly) echo "\\mbox{}\\par\n";
+        continue;
+      }
       if (strtolower(substr($line,0,3)) == '[r]') {  //romaji line
         // DO SPECIAL STUFF TO FORMAT OR OMIT ROMAJI
         if ($_GET['romaji'] == 'hide') {

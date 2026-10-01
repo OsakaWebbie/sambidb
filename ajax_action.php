@@ -222,7 +222,20 @@ switch ($_REQUEST['action'] ?? '') {
             'error' => _('Two sections have the same type and language. Give each section a distinct type.'))));
         }
         $seen[$key] = true;
+        // section.Lyrics is varchar(3000): MariaDB would error (strict) or truncate.
+        $len = mb_strlen(rtrim(str_replace(array("\r\n", "\r"), "\n", $r['lyrics'])));
+        if ($len > 3000) {
+          die(json_encode(array('success' => false, 'error' => sprintf(
+            _('One section is too long (%1$d characters, maximum %2$d). Please shorten it or split it.'),
+            $len, 3000))));
+        }
       }
+    }
+
+    // song.Remarks is varchar(2000).
+    $remarks = jtrim(str_replace(array("\r\n", "\r"), "\n", $_POST['remarks'] ?? ''));
+    if (mb_strlen($remarks) > 2000) {
+      die(json_encode(array('success' => false, 'error' => _('Remarks is too long (maximum 2000 characters). Please shorten it.'))));
     }
 
     // Save the song row. In sections mode the Lyrics blob and legacy Pattern are
@@ -235,9 +248,8 @@ switch ($_REQUEST['action'] ?? '') {
         "Copyright='".h2d(str_replace("\n"," ",jtrim($_POST['copyright'])))."',".
         "SongKey='".h2d(jtrim($_POST['songkey']))."',".
         "Tempo='".h2d(jtrim($_POST['tempo']))."',".
-        "Source='".h2d(jtrim($_POST['source']))."',".
         "Instruction='".h2d(jtrim($_POST['instruction']))."',".
-        "AudioComment='".h2d(str_replace("\n"," ",jtrim($_POST['audiocomment'])))."',".
+        "Remarks='".h2d($remarks)."',".
         "NeedsWork=$needswork";
       if (!$has_sections) {
         $set .= ",Lyrics='".h2d(str_replace(chr(0x2019),"'",rtrim($_POST['lyrics']," \n\r\t\v\x00　")))."',".
@@ -245,18 +257,19 @@ switch ($_REQUEST['action'] ?? '') {
       }
       sqlquery_checked("UPDATE song SET $set WHERE SongID=$sid LIMIT 1");
     } else {
-      sqlquery_checked("INSERT INTO song (Title,OrigTitle,Composer,Copyright,SongKey,Tempo,Source,Lyrics,Pattern,Instruction,AudioComment,NeedsWork) VALUES (".
+      // Source is still TEXT NOT NULL with no default, so it has to be named until it's dropped.
+      sqlquery_checked("INSERT INTO song (Title,OrigTitle,Composer,Copyright,SongKey,Tempo,Source,Lyrics,Pattern,Instruction,Remarks,NeedsWork) VALUES (".
         "'".h2d(str_replace("\n"," ",jtrim($_POST['title'])))."',".
         "'".h2d(str_replace("\n"," ",jtrim($_POST['origtitle'])))."',".
         "'".h2d(str_replace("\n"," ",jtrim($_POST['composer'])))."',".
         "'".h2d(str_replace("\n"," ",jtrim($_POST['copyright'])))."',".
         "'".h2d(jtrim($_POST['songkey']))."',".
         "'".h2d(jtrim($_POST['tempo']))."',".
-        "'".h2d(jtrim($_POST['source']))."',".
+        "'',".
         "'".h2d(str_replace(chr(0x2019),"'",jtrim($_POST['lyrics'] ?? '')))."',".
         "'".h2d(str_replace("\n"," ",jtrim($_POST['pattern'] ?? '')))."',".
         "'".h2d(jtrim($_POST['instruction']))."',".
-        "'".h2d(str_replace("\n"," ",jtrim($_POST['audiocomment'])))."',".
+        "'".h2d($remarks)."',".
         "$needswork)");
       if (mysqli_affected_rows($db) < 1) {
         die(json_encode(array('success' => false, 'error' => _('The song was not added for some reason.'))));
@@ -266,6 +279,12 @@ switch ($_REQUEST['action'] ?? '') {
 
     // Reconcile the section pool (metadata already saved + validated above).
     if ($has_sections) {
+      // SortOrder = position among the kept sections; the form posts them in on-screen order.
+      $n = 0;
+      foreach ($rows as &$r)
+        if (empty($r['delete']) && trim($r['lyrics'] ?? '') !== '') $r['pos'] = ++$n;
+      unset($r);
+
       // Deletes first (frees their type/language and lets a kept section take it).
       $deleted = array();
       foreach ($rows as $r) {
@@ -290,7 +309,7 @@ switch ($_REQUEST['action'] ?? '') {
         $type  = h2d($r['type'] ?? '');
         $lang  = h2d($r['lang'] ?? '');
         $lyr   = h2d(rtrim(str_replace(array("\r\n", "\r"), "\n", $r['lyrics'] ?? '')));
-        sqlquery_checked("UPDATE section SET SectionTypeID='$type',Language='$lang',Lyrics='$lyr' ".
+        sqlquery_checked("UPDATE section SET SectionTypeID='$type',Language='$lang',Lyrics='$lyr',SortOrder=".$r['pos']." ".
                          "WHERE SectionID=$id AND SongID=$sid LIMIT 1");
       }
 
@@ -311,8 +330,8 @@ switch ($_REQUEST['action'] ?? '') {
           $type  = h2d($r['type'] ?? '');
           $lang  = h2d($r['lang'] ?? '');
           $lyr   = h2d(rtrim(str_replace(array("\r\n", "\r"), "\n", $r['lyrics'] ?? '')));
-          sqlquery_checked("INSERT INTO section (SongID,SectionTypeID,Language,Lyrics) ".
-                           "VALUES ($sid,'$type','$lang','$lyr')");
+          sqlquery_checked("INSERT INTO section (SongID,SectionTypeID,Language,Lyrics,SortOrder) ".
+                           "VALUES ($sid,'$type','$lang','$lyr',".$r['pos'].")");
           $newid = mysqli_insert_id($db);
           $idx_to_id[$idx] = $newid;
           $sp = (string)($r['split_parent'] ?? '');
@@ -347,12 +366,16 @@ switch ($_REQUEST['action'] ?? '') {
       }
     }
 
-    if (is_uploaded_file($_FILES['audiofile']['tmp_name'] ?? '')) {
-      if (move_uploaded_file($_FILES['audiofile']['tmp_name'], CLIENT_PATH."/audio/s".$sid.".mp3")) {
-        sqlquery_checked("UPDATE song SET Audio=1 WHERE SongID=$sid LIMIT 1");
-      } else {
+    // One upload slot per language (audiofile_en, audiofile_jp).
+    foreach (array('en', 'jp') as $alang) {
+      if (!is_uploaded_file($_FILES['audiofile_'.$alang]['tmp_name'] ?? '')) continue;
+      if (!move_uploaded_file($_FILES['audiofile_'.$alang]['tmp_name'], CLIENT_PATH."/audio/s".$sid."-".$alang.".mp3")) {
         die(json_encode(array('success' => false, 'error' => _('File upload failed.'))));
       }
+      $langs = array_filter(audio_languages(sql_single("SELECT Audio FROM song WHERE SongID=$sid")));
+      if (!in_array($alang, $langs, true)) $langs[] = $alang;
+      sort($langs);
+      sqlquery_checked("UPDATE song SET Audio='".implode(',', $langs)."' WHERE SongID=$sid LIMIT 1");
     }
     die(json_encode(array('success' => true, 'sid' => $sid)));
     break;
@@ -406,7 +429,7 @@ switch ($_REQUEST['action'] ?? '') {
     }
     $wasDefault = (int) sql_single("SELECT IsDefault FROM pattern WHERE PatternID=$pid AND SongID=$sid");
     sqlquery_checked("DELETE FROM pattern WHERE PatternID=$pid AND SongID=$sid LIMIT 1");
-    // If the default was deleted, promote another so section display order stays defined.
+    // If the default was deleted, promote another so the song still has one.
     $newDefault = 0;
     if ($wasDefault) {
       $nd = sql_single("SELECT PatternID FROM pattern WHERE SongID=$sid ORDER BY PatternID LIMIT 1");
