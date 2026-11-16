@@ -202,24 +202,26 @@ switch ($_REQUEST['action'] ?? '') {
       die(json_encode(array('success' => false, 'error' => _('Access denied.'))));
     }
     set_time_limit(0);  // allow time for a possible audio upload
-    $needswork    = !empty($_POST['needswork']) ? 1 : 0;  // deliberate review flag, never auto-cleared
     $has_sections = isset($_POST['sec']);                 // converted / new-with-sections edit
     $rows         = $has_sections ? $_POST['sec'] : array();
 
     // Validate sections before touching the DB, so a section error can't leave the
     // metadata half-saved. Every kept section needs a type, and no two may share
-    // the same type + language (matches the DB UNIQUE key).
+    // the same type + language + Variant (matches the DB UNIQUE key).
     if ($has_sections) {
+      // Below 128, because the update further down parks rows at Variant+128 (tinyint unsigned).
+      foreach ($rows as &$r) $r['variant'] = min(127, max(0, intval($r['variant'] ?? 0)));
+      unset($r);
       $seen = array();
       foreach ($rows as $r) {
         if (!empty($r['delete']) || trim($r['lyrics'] ?? '') === '') continue;
-        if (trim($r['type'] ?? '') === '') {
+        if (intval($r['type'] ?? 0) < 1) {
           die(json_encode(array('success' => false, 'error' => _('Please choose a type for every section.'))));
         }
-        $key = ($r['type'] ?? '').'|'.($r['lang'] ?? '');
+        $key = intval($r['type']).'|'.($r['lang'] ?? '').'|'.$r['variant'];
         if (isset($seen[$key])) {
           die(json_encode(array('success' => false,
-            'error' => _('Two sections have the same type and language. Give each section a distinct type.'))));
+            'error' => _('Two sections have the same type and language. Give each a distinct type, or mark one as an alternate.'))));
         }
         $seen[$key] = true;
         // section.Lyrics is varchar(3000): MariaDB would error (strict) or truncate.
@@ -238,19 +240,27 @@ switch ($_REQUEST['action'] ?? '') {
       die(json_encode(array('success' => false, 'error' => _('Remarks is too long (maximum 2000 characters). Please shorten it.'))));
     }
 
+    $origlang = $_POST['origlang'] ?? '';
+    if (!in_array($origlang, array('en', 'jp'), true)) {
+      die(json_encode(array('success' => false, 'error' => _('Please choose the original language.'))));
+    }
+    $origtitle = h2d(str_replace("\n"," ",jtrim($_POST['origtitle'])));
+    $alttitle  = h2d(str_replace("\n"," ",jtrim($_POST['alttitle'] ?? '')));
+
     // Save the song row. In sections mode the Lyrics blob and legacy Pattern are
     // left untouched — they are not the source of truth for a converted song.
     if (!empty($_POST['sid'])) {
       $sid = intval($_POST['sid']);
-      $set = "Title='".h2d(str_replace("\n"," ",jtrim($_POST['title'])))."',".
-        "OrigTitle='".h2d(str_replace("\n"," ",jtrim($_POST['origtitle'])))."',".
+      // The legacy Title column is left as it is; it drops at the final cleanup.
+      $set = "OrigTitle='$origtitle',AltTitle='$alttitle',OrigLang='$origlang',".
         "Composer='".h2d(str_replace("\n"," ",jtrim($_POST['composer'])))."',".
         "Copyright='".h2d(str_replace("\n"," ",jtrim($_POST['copyright'])))."',".
         "SongKey='".h2d(jtrim($_POST['songkey']))."',".
         "Tempo='".h2d(jtrim($_POST['tempo']))."',".
         "Instruction='".h2d(jtrim($_POST['instruction']))."',".
-        "Remarks='".h2d($remarks)."',".
-        "NeedsWork=$needswork";
+        "Remarks='".h2d($remarks)."'";
+      // NeedsWork is set only by the converter/merge, and cleared only by "Save & Mark Reviewed".
+      if (!empty($_POST['markreviewed'])) $set .= ",NeedsWork=0";
       if (!$has_sections) {
         $set .= ",Lyrics='".h2d(str_replace(chr(0x2019),"'",rtrim($_POST['lyrics']," \n\r\t\v\x00　")))."',".
                 "Pattern='".h2d(str_replace("\n"," ",jtrim($_POST['pattern'])))."'";
@@ -258,9 +268,9 @@ switch ($_REQUEST['action'] ?? '') {
       sqlquery_checked("UPDATE song SET $set WHERE SongID=$sid LIMIT 1");
     } else {
       // Source is still TEXT NOT NULL with no default, so it has to be named until it's dropped.
-      sqlquery_checked("INSERT INTO song (Title,OrigTitle,Composer,Copyright,SongKey,Tempo,Source,Lyrics,Pattern,Instruction,Remarks,NeedsWork) VALUES (".
-        "'".h2d(str_replace("\n"," ",jtrim($_POST['title'])))."',".
-        "'".h2d(str_replace("\n"," ",jtrim($_POST['origtitle'])))."',".
+      // Title is filled from OrigTitle only so the legacy column isn't blank until it drops.
+      sqlquery_checked("INSERT INTO song (Title,OrigTitle,AltTitle,OrigLang,Composer,Copyright,SongKey,Tempo,Source,Lyrics,Pattern,Instruction,Remarks) VALUES (".
+        "'$origtitle','$origtitle','$alttitle','$origlang',".
         "'".h2d(str_replace("\n"," ",jtrim($_POST['composer'])))."',".
         "'".h2d(str_replace("\n"," ",jtrim($_POST['copyright'])))."',".
         "'".h2d(jtrim($_POST['songkey']))."',".
@@ -269,8 +279,7 @@ switch ($_REQUEST['action'] ?? '') {
         "'".h2d(str_replace(chr(0x2019),"'",jtrim($_POST['lyrics'] ?? '')))."',".
         "'".h2d(str_replace("\n"," ",jtrim($_POST['pattern'] ?? '')))."',".
         "'".h2d(jtrim($_POST['instruction']))."',".
-        "'".h2d($remarks)."',".
-        "$needswork)");
+        "'".h2d($remarks)."')");
       if (mysqli_affected_rows($db) < 1) {
         die(json_encode(array('success' => false, 'error' => _('The song was not added for some reason.'))));
       }
@@ -295,21 +304,22 @@ switch ($_REQUEST['action'] ?? '') {
         }
       }
 
-      // Existing kept sections: park each at a unique temp type first, so a type swap
-      // (A:v1->v2, B:v2->v1) can't trip the UNIQUE key mid-update.
+      // Existing kept sections: park each out of the way first, so a type swap
+      // (A:v1->v2, B:v2->v1) can't trip the UNIQUE key mid-update. Parking shifts Variant
+      // (real values are below 128) rather than the type, which the sectiontype FK constrains.
       $keep = array();
       foreach ($rows as $r) {
         $id = intval($r['id'] ?? 0);
         if (empty($r['delete']) && $id > 0 && trim($r['lyrics'] ?? '') !== '') $keep[$id] = $r;
       }
       foreach ($keep as $id => $r) {
-        sqlquery_checked("UPDATE section SET SectionTypeID='~$id' WHERE SectionID=$id AND SongID=$sid LIMIT 1");
+        sqlquery_checked("UPDATE section SET Variant=Variant+128 WHERE SectionID=$id AND SongID=$sid LIMIT 1");
       }
       foreach ($keep as $id => $r) {
-        $type  = h2d($r['type'] ?? '');
+        $type  = intval($r['type'] ?? 0);
         $lang  = h2d($r['lang'] ?? '');
         $lyr   = h2d(rtrim(str_replace(array("\r\n", "\r"), "\n", $r['lyrics'] ?? '')));
-        sqlquery_checked("UPDATE section SET SectionTypeID='$type',Language='$lang',Lyrics='$lyr',SortOrder=".$r['pos']." ".
+        sqlquery_checked("UPDATE section SET SectionTypeID=$type,Variant=".$r['variant'].",Language='$lang',Lyrics='$lyr',SortOrder=".$r['pos']." ".
                          "WHERE SectionID=$id AND SongID=$sid LIMIT 1");
       }
 
@@ -327,11 +337,11 @@ switch ($_REQUEST['action'] ?? '') {
       $splits = array();   // [parent form index, new id], in order
       foreach ($rows as $idx => $r) {
         if (intval($r['id'] ?? 0) == 0 && empty($r['delete']) && trim($r['lyrics'] ?? '') !== '') {
-          $type  = h2d($r['type'] ?? '');
+          $type  = intval($r['type'] ?? 0);
           $lang  = h2d($r['lang'] ?? '');
           $lyr   = h2d(rtrim(str_replace(array("\r\n", "\r"), "\n", $r['lyrics'] ?? '')));
-          sqlquery_checked("INSERT INTO section (SongID,SectionTypeID,Language,Lyrics,SortOrder) ".
-                           "VALUES ($sid,'$type','$lang','$lyr',".$r['pos'].")");
+          sqlquery_checked("INSERT INTO section (SongID,SectionTypeID,Language,Variant,Lyrics,SortOrder) ".
+                           "VALUES ($sid,$type,'$lang',".$r['variant'].",'$lyr',".$r['pos'].")");
           $newid = mysqli_insert_id($db);
           $idx_to_id[$idx] = $newid;
           $sp = (string)($r['split_parent'] ?? '');

@@ -21,7 +21,7 @@ function task_usage() {
   }
   if (isset($_POST['save_history'])) {
     if (!isset($_POST['confirmed'])) {
-      $sql = "SELECT song.Title, song.OrigTitle, history.UseOrder FROM history LEFT JOIN song".
+      $sql = "SELECT song.OrigTitle, song.AltTitle, history.UseOrder FROM history LEFT JOIN song".
       " ON history.SongID=song.SongID WHERE EventID=".$_POST['event_id']." AND UseDate='".$_POST['use_date']."' ORDER BY UseOrder";
       if (!$result = mysqli_query($db,$sql)) {
         echo("<b>SQL Error ".mysqli_errno($db).": ".mysqli_error($db)."</b><br>($sql)");
@@ -33,11 +33,7 @@ function task_usage() {
         <ol style="margin:0.5em 0 1em 3em;">
           <?php
           while ($row = mysqli_fetch_object($result)) {
-            $title = htmlspecialchars($row->Title, ENT_QUOTES, 'UTF-8');
-            $orig = htmlspecialchars($row->OrigTitle, ENT_QUOTES, 'UTF-8');
-            $stripped = preg_replace('/^[[:digit:]]{3}: /', '', $row->Title);
-            if ($stripped !== $row->OrigTitle) $title .= ' ('.$orig.')';
-            echo "          <li>$title</li>\n";
+            echo "          <li>".htmlspecialchars(title_combo($row->OrigTitle, $row->AltTitle), ENT_QUOTES, 'UTF-8')."</li>\n";
           }
           ?>
         </ol>
@@ -154,14 +150,13 @@ function task_pdf() {
       if ($song->Pattern != '')
         $opts .= '<option value="pattern">'.sprintf(_('Full arrangement (%s)'), htmlspecialchars($song->Pattern, ENT_QUOTES)).'</option>';
     }
-    echo '      <tr><td class="pat-title">'.htmlspecialchars($song->Title, ENT_QUOTES, 'UTF-8').
+    echo '      <tr><td class="pat-title">'.htmlspecialchars(title_combo($song->OrigTitle, $song->AltTitle), ENT_QUOTES, 'UTF-8').
          ($song->NeedsWork ? ' <span title="'._('Needs review').'">&#9888;</span>' : '').
          '</td><td><select name="pat'.$sid.'">'.$opts."</select></td></tr>\n";
   }
 ?>
     </table>
     <div style="margin-top:1em; display:flex; flex-wrap:wrap; gap:1em 2em; align-items:center;">
-      <label><input type="checkbox" name="multilingual" value="yes" checked> <?=_('Combine multilingual songs')?></label>
       <input type="submit" name="submit" class="ui-button ui-corner-all" value="<?=_('Go to Layout Page')?>">
     </div>
   </form>
@@ -310,7 +305,8 @@ pageheader(_("Tasks"), 1);
   @media (max-width: 899px) {
     #task-list-side, #tagged { min-width: 0; max-width: 100%; }
     #tagged li { white-space: normal; }
-    #tagged li div.left { float: none; overflow: hidden; }
+    #tagged li div.left { float: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #tagged li div.left.expanded { white-space: normal; }
   }
 </style>
 
@@ -335,9 +331,8 @@ while ($song = mysqli_fetch_object($result)) {
   echo '<div class="right"><img src="graphics/copy.gif" class="copy" alt="" title="'._('Duplicate').'">';
   echo '<img src="graphics/delete.gif" class="delete" alt="" title="'._('Remove').'"></div>';
   echo '<div class="left"><span class="drag-handle">&#9776;</span><span class="songid">'.$song->SongID.'</span>['.$song->SongKey.']';
-  echo '<span class="tempo'.$song->Tempo.'">['.$song->Tempo.']</span> <span class="songtitle">'.$song->Title;
-  if (preg_replace('/^[[:digit:]]{3}: /','',$song->Title) != $song->OrigTitle) echo ' ('.$song->OrigTitle.')';
-  echo '</span></div>';
+  $title = htmlspecialchars(title_combo($song->OrigTitle, $song->AltTitle), ENT_QUOTES, 'UTF-8');
+  echo '<span class="tempo'.$song->Tempo.'">['.($song->Tempo != '' ? _($song->Tempo) : '').']</span> <span class="songtitle" title="'.$title.'">'.$title.'</span></div>';
   echo '<div class="clear"></div>';
   echo "</li>\n";
 }
@@ -382,6 +377,11 @@ $(document).ready(function(){
     forcePlaceholderSize: true,
     handle: ".drag-handle",
     update: function() { $("#ResultFrame").empty(); }
+  });
+
+  // Narrow screens cut long titles short; a tap shows the whole title (dragging uses the ☰ handle).
+  $("#tagged").on("click", "li div.left", function(e) {
+    if (!$(e.target).closest(".drag-handle").length) $(this).toggleClass("expanded");
   });
 
   $("#tagged").on("click", "img.copy", function() {

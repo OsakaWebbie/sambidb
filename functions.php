@@ -126,6 +126,13 @@ function pageheader($title, $nav=0) {
   if ($nav) {
     $numbasket = count($_SESSION['basket'] ?? []);
     $navmarkup = "<ul class='nav'>\n";
+    if ($_SESSION['access'] > 0) {
+      // Temporary, for the post-migration cleanup; goes when song.NeedsWork is retired.
+      $cleanup = (int)sql_single("SELECT COUNT(*) FROM song WHERE NeedsWork=1");
+      if ($cleanup)
+        $navmarkup .= "  <li><a class='nav-cleanup' href='list.php?freesql=song.NeedsWork%3D1' target='_top'>".
+                      sprintf(_('Cleanup (%1$d)'), $cleanup)."</a></li>\n";
+    }
     $navmarkup .= "  <li><a href='index.php' target='_top'>"._("Search")."</a></li>\n";
     $navmarkup .= "  <li class='not-on-scroll'><form action='list.php'><input name='title' placeholder='"._('(quick search)')."' style='width:7em'></form></li>\n";
     if ($_SESSION['access'] > 0)
@@ -453,10 +460,10 @@ function song_has_sections($songid) {
   return (bool) sql_single("SELECT EXISTS(SELECT 1 FROM section WHERE SongID=".intval($songid).")");
 }
 
-// Ordered pool of a song's sections (each once). Element: id, type, label_en,
-// label_jp, language, lyrics, code. From `section` rows if the song has them,
-// otherwise split from song.Lyrics (blob sections carry id=0, empty
-// type/labels/language, and a positional letter A/B/C... as their code).
+// Ordered pool of a song's sections (each once). Element: id, type (SectionTypeID),
+// abbr, label_en, label_jp, language, variant, lyrics, code. From `section` rows if the
+// song has them, otherwise split from song.Lyrics (blob sections carry id=0, type=0,
+// variant=0, empty abbr/labels/language, and a positional letter A/B/C... as their code).
 // Ordered by section.SortOrder; SectionID breaks ties, which keeps rows from
 // before SortOrder existed (all 0) in their original order. Patterns never
 // affect this order, and sectiontype.ListOrder is only for the Type <select>.
@@ -465,7 +472,7 @@ function get_song_sections($song) {
   $songid = intval($song->SongID);
 
   $res = sqlquery_checked(
-    "SELECT s.SectionID, s.SectionTypeID, s.Language, s.Lyrics, ".
+    "SELECT s.SectionID, s.SectionTypeID, s.Language, s.Variant, s.Lyrics, COALESCE(t.Abbreviation,'') AS Abbreviation, ".
     "COALESCE(t.LabelEN,'') AS LabelEN, COALESCE(t.LabelJP,'') AS LabelJP ".
     "FROM section s LEFT JOIN sectiontype t ON t.SectionTypeID=s.SectionTypeID ".
     "WHERE s.SongID=$songid ORDER BY s.SortOrder, s.SectionID");
@@ -474,10 +481,12 @@ function get_song_sections($song) {
     while ($r = mysqli_fetch_object($res)) {
       $sections[] = (object)[
         'id'       => (int)$r->SectionID,
-        'type'     => $r->SectionTypeID,
+        'type'     => (int)$r->SectionTypeID,
+        'abbr'     => $r->Abbreviation,
         'label_en' => $r->LabelEN,
         'label_jp' => $r->LabelJP,
         'language' => $r->Language,
+        'variant'  => (int)$r->Variant,
         'lyrics'   => $r->Lyrics,
         'code'     => (string)(int)$r->SectionID,
       ];
@@ -491,10 +500,12 @@ function get_song_sections($song) {
   foreach (preg_split('/\n-*\s*\n/u', $lyrics) as $i => $text) {
     $sections[] = (object)[
       'id'       => 0,
-      'type'     => '',
+      'type'     => 0,
+      'abbr'     => '',
       'label_en' => '',
       'label_jp' => '',
       'language' => '',
+      'variant'  => 0,
       'lyrics'   => $text,
       'code'     => chr($i + 65),
     ];
@@ -517,6 +528,22 @@ function song_languages($song) {
   foreach (get_song_sections($song) as $s)
     if ($s->language !== '' && !in_array($s->language, $langs, true)) $langs[] = $s->language;
   return $langs;
+}
+
+// A song's display title: "OrigTitle (AltTitle)", or OrigTitle alone when AltTitle is blank or
+// the same. Deliberately static — it does not follow the UI language. Returns raw text.
+function title_combo($orig, $alt) {
+  $orig = (string)$orig;
+  $alt  = (string)$alt;
+  return ($alt === '' || mb_strtolower($alt) === mb_strtolower($orig)) ? $orig : "$orig ($alt)";
+}
+
+// The title a song is output under, from pdflayout's per-song choice: 'o' original,
+// 'a' translated, anything else both. Needs ->OrigTitle and ->AltTitle.
+function output_title($song, $choice) {
+  if ($choice === 'o' || $song->AltTitle === '') return $song->OrigTitle;
+  if ($choice === 'a') return $song->AltTitle;
+  return title_combo($song->OrigTitle, $song->AltTitle);
 }
 
 // A song's stored arrangements, default first. Each: id, label, is_default,

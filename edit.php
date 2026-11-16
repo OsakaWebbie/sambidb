@@ -71,6 +71,8 @@ if (!empty($sid)) {  // SongID was passed, so we're editing an existing record
   $rec = (object)[
     'Title' => '',
     'OrigTitle' => '',
+    'AltTitle' => '',
+    'OrigLang' => '',
     'Composer' => '',
     'Copyright' => '',
     'SongKey' => '',
@@ -89,7 +91,7 @@ $isNew = empty($sid);
 // Title means Japanese) is the best guess.
 $recAudio = array_map(fn($l) => $l !== '' ? $l : (strlen($rec->Title) !== mb_strlen($rec->Title) ? 'jp' : 'en'),
                       audio_languages($rec->Audio));
-$pageTitle = $isNew ? _('New Song') : sprintf(_('Edit: %s'), d2h($rec->Title));
+$pageTitle = $isNew ? _('New Song') : sprintf(_('Edit: %s'), d2h($rec->OrigTitle));
 $buttonText = $isNew ? _('Save Song') : _('Save Changes');
 
 // A new song is born with sections; an existing song uses them once converted.
@@ -117,12 +119,12 @@ if ($transposeFrom !== '') {
 
 function section_type_options($types, $jp, $selected) {
   $out = '';
-  if ($selected === '')
+  if ($selected === 0)
     $out .= '<option value="" selected>'._('Select…').'</option>';
   foreach ($types as $t) {
     $label = $jp ? ($t->LabelJP ?: $t->LabelEN) : ($t->LabelEN ?: $t->LabelJP);
-    $out .= '<option value="'.htmlspecialchars($t->SectionTypeID, ENT_QUOTES).'"'.
-            ($t->SectionTypeID === $selected ? ' selected' : '').'>'.htmlspecialchars($label, ENT_QUOTES).'</option>';
+    $out .= '<option value="'.$t->SectionTypeID.'"'.
+            ((int)$t->SectionTypeID === $selected ? ' selected' : '').'>'.htmlspecialchars($label, ENT_QUOTES).'</option>';
   }
   return $out;
 }
@@ -131,8 +133,9 @@ function section_type_options($types, $jp, $selected) {
 // sections and, with __IDX__, as the add/split template.
 function section_row($idx, $sec, $types, $jp) {
   $id     = $sec ? (int)$sec->id : 0;
-  $type   = $sec ? $sec->type : '';
+  $type   = $sec ? $sec->type : 0;
   $lang   = $sec ? $sec->language : 'en';
+  $variant = $sec ? $sec->variant : 0;
   $lyrics = $sec ? $sec->lyrics : '';
   ob_start(); ?>
   <div class="sec-row" data-idx="<?=$idx?>">
@@ -144,6 +147,12 @@ function section_row($idx, $sec, $types, $jp) {
       <label><?=_('Language')?><select name="sec[<?=$idx?>][lang]">
           <option value="en"<?=$lang==='en'?' selected':''?>><?=_('English')?></option>
           <option value="jp"<?=$lang==='jp'?' selected':''?>><?=_('Japanese')?></option>
+        </select></label>
+      <button type="button" class="sec-alt-link"<?=$variant ? ' hidden' : ''?>><?=_('Alternate')?>…</button>
+      <label class="sec-variant"<?=$variant ? '' : ' hidden'?>><?=_('Alternate')?><select name="sec[<?=$idx?>][variant]">
+<?php for ($v = 0; $v <= max(3, $variant); $v++) { ?>
+          <option value="<?=$v?>"<?=$v===$variant?' selected':''?>><?=$v ?: ''?></option>
+<?php } ?>
         </select></label>
       <div class="sec-btns">
         <button type="button" class="sec-up ui-button ui-corner-all" title="<?=_('Move up')?>">&#9650;</button>
@@ -273,6 +282,16 @@ pageheader($pageTitle, 1);
   font-weight: bold;
 }
 .sec-controls select { font-weight: normal; margin-top: 2px; }
+.sec-controls label[hidden] { display: none; }
+.sec-alt-link {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  font-size: 12px;
+  color: var(--primary-medium);
+  text-decoration: underline;
+  cursor: pointer;
+}
 .sec-btns { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
 .sec-btns button { font-size: 12px; }
 .sec-lyrics {
@@ -298,9 +317,9 @@ pageheader($pageTitle, 1);
 
 <div style="margin: 12px 0">
   <button type="submit" form="editform" class="edit-save-btn ui-button ui-corner-all"><?=$buttonText?></button>
-  <label style="margin-left: 18px; font-weight: bold; color: var(--inline-label)">
-    <input type="checkbox" name="needswork" form="editform" value="1"<?=(!empty($rec->NeedsWork) ? ' checked' : '')?>> <?=_('Needs review')?>
-  </label>
+<?php if (!empty($rec->NeedsWork)) { ?>
+  <button type="submit" form="editform" id="save-reviewed" class="edit-save-btn ui-button ui-corner-all" style="margin-left: 8px"><?=_('Save & Mark Reviewed')?></button>
+<?php } ?>
   <span class="save-status" style="margin-left: 18px; font-weight: bold"></span>
 </div>
 
@@ -308,20 +327,32 @@ pageheader($pageTitle, 1);
 <input type="hidden" name="sid" value="<?php echo $sid ?? ''; ?>">
 <input type="hidden" name="audio" value="<?php echo $rec->Audio; ?>">
 
-<!-- Grid 1: Title, OrigTitle, Key+Tempo -->
-<div class="edit-form-grid" style="grid-template-columns: 1fr 1fr auto">
+<!-- Grid 1: OrigTitle, OrigLang, AltTitle, Key+Tempo -->
+<div class="edit-form-grid" style="grid-template-columns: 1fr auto 1fr auto">
 
   <div class="form-group">
-    <label for="title"><?=_('Title')?></label>
-    <input type="text" name="title" id="title" maxlength="50"
-      value="<?php echo htmlspecialchars($rec->Title, ENT_QUOTES, 'UTF-8'); ?>">
-  </div>
-  <div class="form-group">
     <label for="origtitle"><?=_('Original Title')?>
-      <span class="help-icon" data-help="<?=htmlspecialchars(_('Fill in if the song is a translation from another language.'), ENT_QUOTES, 'UTF-8')?>">?</span>
+      <span class="help-icon" data-help="<?=htmlspecialchars(_('The title in the language the song was written in'), ENT_QUOTES, 'UTF-8')?>">?</span>
     </label>
     <input type="text" name="origtitle" id="origtitle" maxlength="50"
       value="<?php echo htmlspecialchars($rec->OrigTitle, ENT_QUOTES, 'UTF-8'); ?>">
+  </div>
+  <div class="form-group">
+    <label for="origlang"><?=_('Original Language')?></label>
+    <select name="origlang" id="origlang" style="width: auto">
+<?php if ($rec->OrigLang === '') { ?>
+      <option value="" selected><?=_('Select…')?></option>
+<?php } ?>
+      <option value="en"<?=$rec->OrigLang === 'en' ? ' selected' : ''?>><?=_('English')?></option>
+      <option value="jp"<?=$rec->OrigLang === 'jp' ? ' selected' : ''?>><?=_('Japanese')?></option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="alttitle"><?=_('Translated Title')?>
+      <span class="help-icon" data-help="<?=htmlspecialchars(_('The title in the other language, if the song has been translated'), ENT_QUOTES, 'UTF-8')?>">?</span>
+    </label>
+    <input type="text" name="alttitle" id="alttitle" maxlength="50"
+      value="<?php echo htmlspecialchars($rec->AltTitle, ENT_QUOTES, 'UTF-8'); ?>">
   </div>
   <!-- Key and Tempo: flex keeps them side-by-side at content size on all screen widths -->
   <div style="display: flex; gap: 20px; align-items: start">
@@ -380,13 +411,13 @@ pageheader($pageTitle, 1);
     <textarea name="instruction" id="instruction" rows="3"><?php echo htmlspecialchars($rec->Instruction, ENT_QUOTES, 'UTF-8'); ?></textarea>
 
     <label for="remarks" style="margin-top:10px"><?=_('Remarks')?>
-      <span class="help-icon" data-help="<?=htmlspecialchars(_('Notes and references: albums, videos, sheet music, web pages, comments about the audio recordings, etc.'), ENT_QUOTES, 'UTF-8')?>">?</span>
+      <span class="help-icon" data-help="<?=htmlspecialchars(_('Notes and references, such as albums, videos, sheet music, web pages, and comments about the audio recordings'), ENT_QUOTES, 'UTF-8')?>">?</span>
     </label>
     <textarea name="remarks" id="remarks" rows="5"><?php echo htmlspecialchars($rec->Remarks, ENT_QUOTES, 'UTF-8'); ?></textarea>
 
     <div class="audio-section">
       <label><?=_('Upload Audio')?>
-        <span class="help-icon" data-help="<?=htmlspecialchars(sprintf(_('MP3 format only. Maximum file size: %s.'),
+        <span class="help-icon" data-help="<?=htmlspecialchars(sprintf(_('MP3 format only; maximum file size: %s'),
             ini_get("upload_max_filesize")), ENT_QUOTES, 'UTF-8')?>">?</span>
       </label>
       <?php foreach (['en' => _('English'), 'jp' => _('Japanese')] as $alang => $alabel): ?>
@@ -464,7 +495,6 @@ pageheader($pageTitle, 1);
 
 <?php load_scripts(['jquery', 'jqueryui']); ?>
 <script type="text/javascript">
-var originalBtnText = '<?=addslashes($buttonText)?>';
 var maxUploadSize = <?=intval(ini_get("upload_max_filesize")) * 1024 * 1024?>;
 var formChanged = false;
 var mp3_regexp = /\.[Mm][Pp]3$/;
@@ -562,9 +592,14 @@ function validateSections() {
 
 function validateForm() {
   var f = document.editform;
-  if (!f.title.value.trim()) {
+  if (!f.origtitle.value.trim()) {
     alert('<?=_("Please enter the title!")?>');
-    f.title.focus();
+    f.origtitle.focus();
+    return false;
+  }
+  if (!f.origlang.value) {
+    alert('<?=_("Please choose the original language.")?>');
+    f.origlang.focus();
     return false;
   }
   if (sectionsMode) {
@@ -617,9 +652,6 @@ function validateForm() {
       }
     }
   }
-  if (!f.origtitle.value.trim()) {
-    f.origtitle.value = f.title.value;
-  }
   return true;
 }
 
@@ -656,6 +688,10 @@ $(document).ready(function() {
       $ta.each(function() { secAutoGrow(this); });
       $ta.focus();
       formChanged = true;
+    });
+
+    $('#sections-list').on('click', '.sec-alt-link', function() {
+      $(this).prop('hidden', true).siblings('.sec-variant').prop('hidden', false).find('select').focus();
     });
 
     $('#sections-list').on('click', '.sec-remove', function() {
@@ -723,6 +759,12 @@ $(document).ready(function() {
       var $new = $($('#sec-template').html().replace(/__IDX__/g, idx));
       $new.find('.sec-lyrics').val(bottom);
       $new.find('select[name$="[lang]"]').val($row.find('select[name$="[lang]"]').val());
+      var variant = $row.find('select[name$="[variant]"]').val();
+      $new.find('select[name$="[variant]"]').val(variant);
+      if (variant !== '0') {
+        $new.find('.sec-alt-link').prop('hidden', true);
+        $new.find('.sec-variant').prop('hidden', false);
+      }
       $new.find('.sec-split-parent').val($row.attr('data-idx'));
       $new.insertAfter($row);
       secAutoGrow($new.find('.sec-lyrics')[0]);
@@ -731,11 +773,16 @@ $(document).ready(function() {
     });
   }
 
+  // Enter in a one-line field would submit the form (browser "implicit submission");
+  // only the Save buttons should save. Leave an IME's conversion-confirming Enter alone.
+  $('#editform').on('keydown', 'input[type="text"]', function(e) {
+    if (e.key === 'Enter' && !e.isComposing) e.preventDefault();
+  });
+
   // --- Track changes for beforeunload warning ---
   $('#editform').on('change input', 'input, textarea, select:not(#targetkey)', function() {
     formChanged = true;
   });
-  $('input[name="needswork"]').on('change', function() { formChanged = true; });
   window.addEventListener('beforeunload', function(e) {
     if (formChanged) {
       e.preventDefault();
@@ -852,13 +899,18 @@ $(document).ready(function() {
 
     var $btns = $('.edit-save-btn');
     var $statuses = $('.save-status');
+    var restoreBtns = function() {
+      $btns.each(function() { $(this).text($(this).data('label')); }).prop('disabled', false);
+    };
+    $btns.each(function() { $(this).data('label', $(this).text()); });
     $btns.text('<?=_("Saving...")?>').prop('disabled', true);
     $statuses.text('').css('color', '');
 
     var formData = new FormData(this);
     formData.append('action', 'SongSave');
-    // Send the review flag explicitly (it lives outside the <form>, tied by form=).
-    formData.set('needswork', document.querySelector('input[name="needswork"]').checked ? '1' : '0');
+    // Enter in a field submits via the first (plain Save) button, so only a deliberate click marks reviewed.
+    var submitter = e.originalEvent && e.originalEvent.submitter;
+    if (submitter && submitter.id === 'save-reviewed') formData.set('markreviewed', '1');
 
     $.ajax({
       url: 'ajax_action.php',
@@ -876,7 +928,7 @@ $(document).ready(function() {
           }, 2000);
         } else {
           $statuses.text(r.error).css('color', 'red');
-          $btns.text(originalBtnText).prop('disabled', false);
+          restoreBtns();
         }
       },
       error: function(xhr) {
@@ -885,7 +937,7 @@ $(document).ready(function() {
           ? '<?=addslashes(sprintf(_("Upload failed. The file may exceed the %s limit."), ini_get("upload_max_filesize")))?>'
           : '<?=addslashes(_("Save failed. Please try again or check with the administrator."))?>';
         $statuses.text(msg).css('color', 'red');
-        $btns.text(originalBtnText).prop('disabled', false);
+        restoreBtns();
       }
     });
   });

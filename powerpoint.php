@@ -11,7 +11,7 @@ header('Content-Disposition: attachment; filename="songs_'.date('Y-m-d').'.txt"'
 
 $steps = explode(',',$_GET['order']);
 
-$sql = "SELECT SongID,Title AS title,Composer,Copyright,Lyrics FROM song WHERE SongID IN ($sid_list) ORDER BY FIELD(SongID,$sid_list)";
+$sql = "SELECT SongID,OrigTitle,AltTitle,Composer,Copyright,Lyrics FROM song WHERE SongID IN ($sid_list) ORDER BY FIELD(SongID,$sid_list)";
 $result = sqlquery_checked($sql);
 
 $songs = array();
@@ -19,7 +19,7 @@ while ($song = mysqli_fetch_object($result)) {
   if (!isset($_GET['trans'.$song->SongID])) {
     $_GET['trans'.$song->SongID] = 0;
   }
-  $songs['s'.$song->SongID.'t'] = $song->title;
+  $songs['s'.$song->SongID.'t'] = output_title($song, $_GET['tt'.$song->SongID] ?? '');
   $songs['s'.$song->SongID.'c'] = ($song->Composer!=''?'By '.$song->Composer:'').(($song->Composer && $song->Copyright)?'; ':'').
       (($song->Copyright!='' && $song->Copyright!='Public Domain')?'©':'').$song->Copyright;
   $i = 0;

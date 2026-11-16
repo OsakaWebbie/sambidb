@@ -39,7 +39,7 @@ if (!empty($_REQUEST['action'])) {
         $oldestInRange = $dates[count($dates) - 1];
         $newestInRange = $dates[0];
 
-        $sql = "SELECT h.SongID, s.Title, s.OrigTitle, h.UseDate
+        $sql = "SELECT h.SongID, s.OrigTitle, s.AltTitle, h.UseDate
                 FROM history h
                 LEFT JOIN song s ON h.SongID = s.SongID
                 WHERE h.EventID = ".$eid."
@@ -53,8 +53,9 @@ if (!empty($_REQUEST['action'])) {
           if (!isset($songs[$sid])) {
             $songs[$sid] = [
               'id' => $sid,
-              'title' => $row['Title'],
+              'title' => title_combo($row['OrigTitle'], $row['AltTitle']),
               'origTitle' => $row['OrigTitle'],
+              'altTitle' => $row['AltTitle'] !== '' ? $row['AltTitle'] : $row['OrigTitle'],
               'usages' => []
             ];
           }
@@ -112,8 +113,10 @@ if (!empty($_REQUEST['action'])) {
     $ud = mysqli_real_escape_string($db, $_REQUEST['ud'] ?? '');
     if (!$eid || !$ud) { exit; }
     $result = sqlquery_checked(
-      "SELECT UseOrder, history.SongID, Title, OrigTitle, Tempo, SongKey, Remarks, Audio, " .
-      "INSTR(Lyrics, '[') AS Chords FROM history LEFT JOIN song ON song.SongID = history.SongID " .
+      "SELECT UseOrder, history.SongID, OrigTitle, AltTitle, Tempo, SongKey, Remarks, Audio, " .
+      "IF(EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID)," .
+      "EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID AND s2.Lyrics REGEXP '\\\\[[^rR]')," .
+      "song.Lyrics REGEXP '\\\\[[^rR]') AS Chords FROM history LEFT JOIN song ON song.SongID = history.SongID " .
       "WHERE EventID=$eid AND UseDate='$ud' ORDER BY UseOrder"
     );
     echo "<table>\n";
@@ -125,15 +128,15 @@ if (!empty($_REQUEST['action'])) {
       $checked = in_array($sid, $_SESSION['basket'] ?? [], true) ? ' checked' : '';
       echo "<tr>\n";
       echo "  <td>" . intval($r->UseOrder) . "</td>\n";
-      echo "  <td style='white-space:nowrap'><a href='song.php?sid=$sid' target='_blank'>" . d2h($r->Title) . "</a>";
-      if ($r->OrigTitle && strpos(strtolower($r->Title), strtolower($r->OrigTitle)) === false)
-        echo " (" . d2h($r->OrigTitle) . ")";
+      $title = htmlspecialchars(title_combo($r->OrigTitle, $r->AltTitle), ENT_QUOTES, 'UTF-8');
+      echo "  <td style='white-space:nowrap'><a href='song.php?sid=$sid' target='_blank' class='session-title' title='$title'>$title</a>";
       if (!empty($r->Audio)) echo "&nbsp;<img src='graphics/audio.gif' height='16' width='16' alt=''>";
-      if ($r->Chords != "0") echo "&nbsp;<img src='graphics/guitar.gif' height='16' width='16' alt=''>";
+      if (!empty($r->Chords)) echo "&nbsp;<img src='graphics/guitar.gif' height='16' width='16' alt=''>";
       echo "</td>\n";
       echo "  <td style='text-align:center'><input type='checkbox' class='row-cb' name='$sid'$checked></td>\n";
       echo "  <td style='white-space:nowrap'>" . d2h($r->SongKey) . "</td>\n";
-      echo "  <td>" . d2h($r->Tempo) . "</td>\n";
+      // _('') would return the catalog header, so an empty Tempo is left alone.
+      echo "  <td>" . ($r->Tempo != '' ? d2h(_($r->Tempo)) : '') . "</td>\n";
       echo "  <td>" . ($r->Remarks ? d2h($r->Remarks) : '') . "</td>\n";
       echo "</tr>\n";
     }
@@ -162,6 +165,14 @@ pageheader(_("Song Use Chart"), 1);
 <style>
     td.sticky-col { text-align:left !important; }
     #session-dialog-content { overflow-x: auto; }
+    #session-dialog-content a.session-title {
+      display: inline-block;
+      max-width: 50vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: bottom;
+    }
     /* Sort-direction arrows on the sort buttons (like tablesorter column headers):
        active button shows a single ▲/▼, the others a faint double triangle. */
     .sort-arrow {
@@ -220,7 +231,7 @@ while ($row = mysqli_fetch_object($result)) {
   <span class="sort-controls">
     <?= _("Sort by:") ?>
     <button class="sort-btn ui-state-active sort-asc ui-button ui-corner-all" data-sort="origTitle" onclick="sortSongs('origTitle')"><?= _("Original Title") ?><span class="sort-arrow"></span></button>
-    <button class="sort-btn ui-button ui-corner-all" data-sort="title" onclick="sortSongs('title')"><?= _("Title") ?><span class="sort-arrow"></span></button>
+    <button class="sort-btn ui-button ui-corner-all" data-sort="altTitle" onclick="sortSongs('altTitle')"><?= _("Translated Title") ?><span class="sort-arrow"></span></button>
     <button class="sort-btn ui-button ui-corner-all" data-sort="count" onclick="sortSongs('count')"><?= _("Usage Count") ?><span class="sort-arrow"></span></button>
   </span>
   <button id="load-more-dates" class="ui-button ui-corner-all" style="display: none;" onclick="loadMoreDates()"><?= _("Load Earlier Dates") ?></button>
@@ -384,9 +395,9 @@ function sortSongs(by) {
     if (by === 'count') {
       valA = getUsageCount(a);
       valB = getUsageCount(b);
-    } else if (by === 'title') {
-      valA = a.title || '';
-      valB = b.title || '';
+    } else if (by === 'altTitle') {
+      valA = a.altTitle || '';
+      valB = b.altTitle || '';
     } else { // origTitle
       valA = a.origTitle || '';
       valB = b.origTitle || '';
@@ -403,6 +414,10 @@ function sortSongs(by) {
   });
 
   renderTable();
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 // Render the table
@@ -428,9 +443,10 @@ function renderTable() {
       });
     }
 
+    // The count stays outside the link, which is what gets cut short on narrow screens.
+    var title = escHtml(song.title || song.origTitle || '<?=_('Untitled')?>');
     rowsHTML += '<tr><td class="sticky-col"><a href="song.php?sid=' + song.id +
-      '" target="_blank">' + (song.title || song.origTitle || 'Untitled') +
-      ' (' + count + ')</a></td>';
+      '" target="_blank" title="' + title + '">' + title + '</a> (' + count + ')</td>';
 
     chartState.dates.forEach(function(date) {
       if (usageSet[date]) {

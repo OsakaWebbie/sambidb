@@ -13,7 +13,7 @@ $format = mysqli_fetch_object($result);
 
 $steps = explode(',',$_GET['order']);
 
-$sql = "SELECT SongID,Title AS title,Composer,Copyright,SongKey,Lyrics,".
+$sql = "SELECT SongID,OrigTitle,AltTitle,Composer,Copyright,SongKey,Lyrics,".
 "Instruction,Pattern FROM song WHERE SongID IN ($sid_list) ORDER BY FIELD(SongID,$sid_list)";
 $result = sqlquery_checked($sql);
 
@@ -22,7 +22,7 @@ while ($song = mysqli_fetch_object($result)) {
   if (!isset($_GET['trans'.$song->SongID])) {
     $_GET['trans'.$song->SongID] = 0;
   }
-  $songs['s'.$song->SongID.'t'] = escape_all($song->title) . escape_most((!empty($_GET['tkey']) && preg_match('/^[A-G]/',$song->SongKey) ?
+  $songs['s'.$song->SongID.'t'] = escape_all(output_title($song, $_GET['tt'.$song->SongID] ?? '')) . escape_most((!empty($_GET['tkey']) && preg_match('/^[A-G]/',$song->SongKey) ?
       ' ['.str_replace('#','\\Sharp{}',str_replace('b','\\Flat{}',transpose($song->SongKey,preg_replace('/^([A-G][#b]?m?).*$/',
       "$1",$song->SongKey),$_GET['trans'.$song->SongID]))).']' : ''));
   $songs['s'.$song->SongID.'i'] = ($_GET['ilong'] ? escape_all(mb_ereg_replace('\[|]','',$song->Instruction)) :

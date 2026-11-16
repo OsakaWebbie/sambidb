@@ -28,8 +28,7 @@ var songs = {};
 $html = '';
 $bad_songs = [];  // songs whose Pattern references nonexistent stanzas
 while ($song = mysqli_fetch_object($result)) {
-  echo "songs['".$song->SongID."']={title:'".htmlspecialchars($song->Title,ENT_QUOTES)."',".
-  "origtitle:'".htmlspecialchars($song->OrigTitle,ENT_QUOTES)."',".
+  echo "songs['".$song->SongID."']={label:".json_encode(htmlspecialchars(title_combo($song->OrigTitle,$song->AltTitle),ENT_QUOTES)).",".
   "songkey:'".htmlspecialchars($song->SongKey,ENT_QUOTES)."',".
   "composer:'".($song->Composer!="" ? "By ":"").htmlspecialchars($song->Composer,ENT_QUOTES)."',".
   "copyright:'".($song->Copyright!="" && $song->Copyright!="Public Domain"?"©":"").htmlspecialchars($song->Copyright,ENT_QUOTES)."',".
@@ -38,11 +37,15 @@ while ($song = mysqli_fetch_object($result)) {
   $songpat = $_GET['pat'.$song->SongID] ?? ($_GET['pattern'] ?? 'allparts');
   $is_conv = song_has_sections($song->SongID);
   $letterOf = [];   // SectionID => letter (converted songs)
+  $langOf = [];     // letter => section language
+  $mainLetters = [];
   if ($is_conv) {
     $stanzas = [];
     foreach (get_song_sections($song) as $i => $s) {
       $stanzas[] = $s->lyrics;
       $letterOf[$s->id] = chr($i + 65);
+      $langOf[chr($i + 65)] = $s->language;
+      if ($s->variant == 0) $mainLetters[] = chr($i + 65);
     }
   } elseif ($songpat=="basic") {
     $tmp = preg_split("/\n-+\s*\n/u",rtrim($song->Lyrics));
@@ -50,12 +53,10 @@ while ($song = mysqli_fetch_object($result)) {
   } else {
     $stanzas = preg_split("/\n-*\s*\n/u",rtrim($song->Lyrics));
   }
-  $snippets = array();  //truncate
   $linecounts = array();  //count lines excluding romaji ([r]...) lines
-  $stripped = array();  //version with chords/[r] brackets removed, for tooltip
+  $stripped = array();  //version with chords/[r] brackets removed, for the tooltip and the (CSS-truncated) snippet
   foreach ($stanzas as &$stanza) {
     $nochords = preg_replace("#\[[^\[]*\]#","",$stanza);
-    $snippets[] = mb_ereg_replace("  ","&nbsp;&nbsp;",htmlspecialchars(mb_strcut($nochords,0,30),ENT_QUOTES));
     $linecounts[] = count(preg_grep('/^\s*\[r\]/i', explode("\n", $stanza), PREG_GREP_INVERT));
     $stripped[] = trim(mb_ereg_replace("  ","&nbsp;&nbsp;",htmlspecialchars($nochords,ENT_QUOTES)));
     $stanza = trim(mb_ereg_replace("  ","&nbsp;&nbsp;",htmlspecialchars($stanza,ENT_QUOTES)));
@@ -71,23 +72,36 @@ while ($song = mysqli_fetch_object($result)) {
       if ($dp) $seq = $dp[0]->sections;
     }
     foreach ($seq as $secid) if (isset($letterOf[$secid])) $patternarray[] = $letterOf[$secid];
-    if (empty($patternarray))                                              // "all"/"allparts"/fallback: each once
-      for ($i=0;$i<count($stanzas);$i++) $patternarray[] = chr($i+65);
+    if (empty($patternarray))                                              // "all"/"allparts"/fallback: each once, no alternates
+      $patternarray = $mainLetters;
   } elseif ($songpat=="pattern" && $song->Pattern!="") {
     $patternarray = str_split(mb_ereg_replace("[^A-Z]","",$song->Pattern));
   } else {
     $patternarray = array();
     for ($i=0;$i<count($stanzas);$i++) $patternarray[] = chr($i+65);
   }
+  // Title choice ('o' original / 'a' translated / 'c' both): default to the language of the
+  // arrangement's sections when they're all one language, otherwise both.
+  $combo = title_combo($song->OrigTitle, $song->AltTitle);
+  if ($combo !== $song->OrigTitle) {
+    $langs = array_unique(array_filter(array_map(fn($l) => $langOf[$l] ?? '', $patternarray)));
+    $ttDefault = (count($langs) === 1 && $song->OrigLang !== '') ? (reset($langs) === $song->OrigLang ? 'o' : 'a') : 'c';
+    $titleHtml = "<select name=\"tt".$song->SongID."\" class=\"title-choice\">";
+    foreach (['o' => $song->OrigTitle, 'a' => $song->AltTitle, 'c' => $combo] as $v => $t)
+      $titleHtml .= "<option value=\"$v\"".($v === $ttDefault ? " selected" : "").">".htmlspecialchars($t, ENT_QUOTES)."</option>";
+    $titleHtml .= "</select>";
+  } else {
+    $titleHtml = "<span class=\"title\">".htmlspecialchars($song->OrigTitle, ENT_QUOTES)."</span>";
+  }
   $key = 65;  //the ASCII for "A"
   $html .= "<li class=\"s".$song->SongID."t ui-state-default song".(trim($song->Lyrics)==""?" empty":"")."\">".
-  "<div class=\"left\"><span class=\"drag-handle\">&#9776;</span><span class=\"songnum\"></span><span class=\"title\">".$song->Title."</span><span class=\"songkey\"></span>";
+  "<div class=\"left\"><span class=\"drag-handle\">&#9776;</span><span class=\"songnum\"></span>".$titleHtml."<span class=\"songkey\"></span>";
   if (preg_match("/^[A-G]/",$song->SongKey)) {
-    $html .= " (".htmlspecialchars(_('Key'),ENT_QUOTES).":".preg_replace("/^([A-G][#b]?m?).*$/","$1",$song->SongKey)."<select name='trans".$song->SongID."'>\n";
+    $html .= " <span class=\"keytrans\">(".htmlspecialchars(_('Key'),ENT_QUOTES).":".preg_replace("/^([A-G][#b]?m?).*$/","$1",$song->SongKey)."<select name='trans".$song->SongID."'>\n";
     for ($i=-6;$i<6;$i++) {
       $html .= ($i==0 ? "<option value=\"0\" selected> </option>" : ("<option value=\"".($i<0?$i+12:$i)."\">".($i>0 ? ("+".$i) : $i)."</option>"));
     }
-    $html .= "</select>)\n";
+    $html .= "</select>)</span>\n";
   }
   $html .= "</div><div class=\"right\"><img src=\"graphics/copy.gif\" class=\"copy\" title=\"".htmlspecialchars(_('Duplicate'),ENT_QUOTES)."\">".
   "<img src=\"graphics/delete.gif\" class=\"delete\" title=\"".htmlspecialchars(_('Remove'),ENT_QUOTES)."\"></div><div class=\"clear\"></div>\n";
@@ -105,11 +119,11 @@ while ($song = mysqli_fetch_object($result)) {
       $html .= "<div class=\"left\"><span class=\"drag-handle\">&#9776;</span><img src=\"graphics/print.gif\" class=\"print\" title=\"".htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)."\">";
       $html .= "<img src='graphics/".(preg_match('/\[[^rR]/ui',$stanzas[$i]) ? "guitar.gif' title=\"".htmlspecialchars(_('Turn chords on or off'),ENT_QUOTES)."\"" :
       "clear_pixel.gif' width='16'")." class='chords'>";
-      $html .= "[".$letter."] ".$snippets[$i]."...(".$linecounts[$i].")";
+      $html .= "[".$letter."]<span class=\"sec-snippet\">".$stripped[$i]."</span><span class=\"sec-lines\">(".$linecounts[$i].")</span>";
       $html .= "</div><div class=\"right\"><img src=\"graphics/copy.gif\" class=\"copy\" title=\"".htmlspecialchars(_('Duplicate'),ENT_QUOTES)."\"><img src=\"graphics/delete.gif\" class=\"delete\" title=\"".htmlspecialchars(_('Remove'),ENT_QUOTES)."\"></div><div class=\"clear\"></div></li>\n";
     }
     $html .= "  </ul>\n";
-    if ($has_bad_pattern) $bad_songs[] = $song->Title;
+    if ($has_bad_pattern) $bad_songs[] = $combo;
   }
   $html .= "</li>\n";
 }
@@ -167,12 +181,23 @@ if (!empty($bad_songs)) {
   #layout ul, #layout ul li ul { list-style-type: none; margin: 0; padding: 0; }
   #layout ul li { margin: 3px 0 3px 0; padding: 4px; white-space:nowrap; background:#E0E0E0; }
   #layout ul li.empty { background:#f0c0c0; border-color:#906060; }
-  #layout ul li ul li { margin: 2px 3px 0px 10px; padding: 4px; white-space:nowrap; background:White;}
+  #layout ul li ul li { margin: 2px 3px 0px 10px; padding: 4px; white-space:nowrap; background:White; display:flex; align-items:center; }
+  /* Section rows: the text shrinks (ellipsis) so the line count and icons stay on one line;
+     a tap on the text shows all of it. */
+  #layout ul li ul li > div.left { float:none; flex:1 1 auto; min-width:0; display:flex; align-items:center; }
+  #layout ul li ul li > div.right { float:none; flex:none; }
+  #layout ul li ul li > div.clear { display:none; }
+  #layout .sec-snippet { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; margin:0 0.3em; cursor:pointer; }
+  #layout .sec-snippet.expanded { white-space:pre-line; }
+  #layout .sec-lines { flex:none; }
   #layout ul li ul li.copyright { background:#FFF0D0;}
   #layout ul li ul li.instr { background:#D0F0D0;}
   #layout ul li img, #layout ul li ul li img { margin:0 0 0 1em; }
   #layout ul li.colbreak, #layout ul li ul li.colbreak { border-top: 3px black solid; }
   #layout img.print, #layout img.chords { margin:0 0.5em 0 0; }
+  #layout select.title-choice { max-width: min(22em, 55vw); font-weight: bold; }
+  #layout ul li.song > div.left { white-space: normal; }
+  #layout .keytrans { white-space: nowrap; }
   .ui-accordion .ui-accordion-content { padding: 0.5em !important; }
 </style>
 <div id="help-section">
@@ -352,48 +377,6 @@ while ($row = mysqli_fetch_object($result)) {
 
 <script type="text/JavaScript">
   $(document).ready(function(){
-    <?php if ($_GET['multilingual']) { //JS code to consolidate songs with same original title ?>
-    var mlsong = [];
-    var origtitle = "";
-    $("#layout ul li.song").each(function() {  //loop through songs, collecting info in mlsong array
-      thisid = this.className.match(/s([0-9]+)/)[1];
-      if (songs[thisid].origtitle != origtitle) {  //take necessary action for the previous set, and start next set
-        if (mlsong.length > 1) {
-          after = 0;
-          $.each(mlsong,function() { //loop through mlsong array, moving stanzas and adding transpose form field
-            if (this != origsong) {
-              if (after)  $(origsong).children("ul").append($(this).children("ul").children("li"));  //put after original song stanzas
-              else  $(origsong).children("ul").prepend($(this).children("ul").children("li"));  //put before original song stanzas
-              $(origsong).find("select").after('<input type="hidden" id="'+$(origsong).find("select").attr('name')+
-                  '" name="trans'+this.className.match(/s([0-9]+)/)[1]+'" value="0">');  //add a hidden field for translation
-              $(this).remove();
-            } else {
-              after = 1;
-            }
-          });
-        }
-        origtitle = songs[thisid].origtitle;
-        mlsong = [];
-        origsong = this;  //if we don't find an exact match, we'll just use the first one
-      }
-      if (songs[thisid].title.indexOf(origtitle) != -1)  origsong = this;  //found a match, so this is the original
-      mlsong.push(this);
-    });
-    if (mlsong.length > 1) {  //process the last remaining mlsong, if it exists
-      after = 0;
-      $.each(mlsong,function() {  //loop through mlsong array, moving stanzas and adding transpose form field
-        if (this != origsong) {
-          if (after)  $(origsong).children("ul").append($(this).children("ul").children("li"));  //put after original song stanzas
-          else  $(origsong).children("ul").prepend($(this).children("ul").children("li"));  //put before original song stanzas
-          $(origsong).find("select").after('<input type="hidden" id="'+$(origsong).find("select").attr('name')+
-              '" name="trans'+this.className.match(/s([0-9]+)/)[1]+'" value="0">');  //add a hidden field for translation
-          $(this).remove();
-        } else {
-          after = 1;  //we found the original, so anything after this needs to be appended, not prepended
-        }
-      });
-    }
-    <?php } //end handling of multilingual song consolidation ?>
 
   var isTouch = window.matchMedia('(pointer:coarse)').matches;
   $(".help").dialog({
@@ -489,8 +472,8 @@ while ($row = mysqli_fetch_object($result)) {
         thisid = this.className.match(/s([0-9]+)/)[1];
         if (songs[thisid][linkid].length) {
           $(this).children("ul").prepend('<li class="s'+thisid+'i ui-state-default instr" title="'+songs[thisid][linkid]+
-              '"><div class="left"><span class="drag-handle">&#9776;</span><img src="graphics/print.gif" class="print" title="<?=htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)?>"><?=htmlspecialchars(_('Instructions'),ENT_QUOTES)?> ('+
-              songs[thisid].title+')</div><div class="right"><img src="graphics/delete.gif" class="delete" title="<?=htmlspecialchars(_('Remove'),ENT_QUOTES)?>"></div><div class="clear"></div></li>');
+              '"><div class="left"><span class="drag-handle">&#9776;</span><img src="graphics/print.gif" class="print" title="<?=htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)?>"><span class="sec-snippet"><?=htmlspecialchars(_('Instructions'),ENT_QUOTES)?> ('+
+              songs[thisid].label+')</span></div><div class="right"><img src="graphics/delete.gif" class="delete" title="<?=htmlspecialchars(_('Remove'),ENT_QUOTES)?>"></div><div class="clear"></div></li>');
         }
       });
     }
@@ -507,8 +490,8 @@ while ($row = mysqli_fetch_object($result)) {
         if (songs[thisid].composer.length || songs[thisid].copyright.length) {
           html = '<li class="s'+thisid+'c ui-state-default copyright" title="'+
               songs[thisid].composer+(linkid.match(/twoline/)?'\n':'; ')+songs[thisid].copyright+
-              '"><div class="left"><span class="drag-handle">&#9776;</span><img src="graphics/print.gif" class="print" title="<?=htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)?>"><?=htmlspecialchars(_('Copyright info'),ENT_QUOTES)?> ('+
-              songs[thisid].title+')</div><div class="right"><img src="graphics/delete.gif" class="delete" title="<?=htmlspecialchars(_('Remove'),ENT_QUOTES)?>"></div><div class="clear"></div></li>';
+              '"><div class="left"><span class="drag-handle">&#9776;</span><img src="graphics/print.gif" class="print" title="<?=htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)?>"><span class="sec-snippet"><?=htmlspecialchars(_('Copyright info'),ENT_QUOTES)?> ('+
+              songs[thisid].label+')</span></div><div class="right"><img src="graphics/delete.gif" class="delete" title="<?=htmlspecialchars(_('Remove'),ENT_QUOTES)?>"></div><div class="clear"></div></li>';
           if (linkid.match(/before/)) $(this).children("ul").prepend(html); else $(this).children("ul").append(html);
         }
       });
@@ -547,6 +530,10 @@ while ($row = mysqli_fetch_object($result)) {
   $("#layout").on("click","img.delete",function() {
     $(this).closest("li").remove();
   });
+// TAP A SECTION'S TEXT TO SEE ALL OF IT
+  $("#layout").on("click", ".sec-snippet", function() {
+    $(this).toggleClass("expanded");
+  });
 // DOUBLE-CLICK TO TOGGLE COLUMN BREAK
   $("#layout").on("dblclick","li",function(e) {
     e.stopPropagation();
@@ -577,12 +564,8 @@ while ($row = mysqli_fetch_object($result)) {
       }
     });
     $("#order").val(items);
-    // MAKE HIDDEN TRANSPOSE SETTINGS (BILINGUAL SONGS) MATCH VISIBLE ONES
-    $("select[name^='trans']").each(function() {
-      $(this).siblings("input[id^='trans']").val($(this).val());
-    });
     // DISABLE TRANSPOSE SETTINGS THAT ARE SIMPLY ZERO (to save space in URL)
-    $("select[name^=trans],input[name^=trans]").each(function(){
+    $("select[name^=trans]").each(function(){
       if ($(this).val() == 0)  $(this).prop('disabled', true);
     });
 
@@ -590,7 +573,7 @@ while ($row = mysqli_fetch_object($result)) {
 
     // REENABLE THE TRANSPOSE SETTINGS AFTER SUBMISSION (in case the user wants to use this page again)
     setTimeout(function(){
-      $("select[name^=trans],input[name^=trans]").prop('disabled', false);
+      $("select[name^=trans]").prop('disabled', false);
     },1000);
   })
 });

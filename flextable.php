@@ -179,7 +179,7 @@ if (!empty($_REQUEST['loadcol'])) {
   }
 
   // Validate required parameters
-  if (empty($_REQUEST['colindex']) || empty($_REQUEST['ids']) || empty($_REQUEST['coldata'])) {
+  if (!isset($_REQUEST['colindex']) || empty($_REQUEST['ids']) || empty($_REQUEST['coldata'])) {
     die(json_encode(['error' => 'Missing parameters']));
   }
 

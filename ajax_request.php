@@ -23,7 +23,7 @@ switch($_REQUEST['action']) {
         $arr = array('tagid' => $row->TagID, 'tag' => $row->Tag, 'songtag_count' => (int)$row->songtag_count);
         die(json_encode($arr));
       } else {
-        die(json_encode(array('alert' => 'Record not found.')));
+        die(json_encode(array('alert' => _('Record not found.'))));
       }
     }
     break;
@@ -43,14 +43,14 @@ switch($_REQUEST['action']) {
                    'use_first' => $row->use_first, 'use_last' => $row->use_last);
       die(json_encode($arr));
     } else {
-      die(json_encode(array('alert' => 'Event not found.')));
+      die(json_encode(array('alert' => _('Event not found.'))));
     }
     break;
 
   case 'User':
     // Admin only
     if ($_SESSION['access'] != 2) {
-      die(json_encode(array('alert' => 'Access denied.')));
+      die(json_encode(array('alert' => _('Access denied.'))));
     }
     if (isset($_REQUEST['userid']) && $_REQUEST['userid']!="") {
       $userid = mysqli_real_escape_string($db, $_REQUEST['userid']);
@@ -92,7 +92,7 @@ switch($_REQUEST['action']) {
 
         die(json_encode($arr));
       } else {
-        die(json_encode(array('alert' => 'Record not found.')));
+        die(json_encode(array('alert' => _('Record not found.'))));
       }
     }
     break;

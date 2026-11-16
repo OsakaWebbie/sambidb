@@ -1,4 +1,4 @@
--- Adminer 5.4.1 MariaDB 10.11.14-MariaDB-0+deb12u2 dump
+-- Adminer 5.4.1 MariaDB 10.11.19-MariaDB-0+deb12u1 dump
 
 SET NAMES utf8;
 SET time_zone = '+00:00';
@@ -52,12 +52,15 @@ CREATE TABLE `event` (
 
 DROP TABLE IF EXISTS `history`;
 CREATE TABLE `history` (
-  `SongID` mediumint(8) NOT NULL DEFAULT 0,
-  `EventID` mediumint(8) NOT NULL DEFAULT 0,
+  `SongID` int(11) unsigned NOT NULL DEFAULT 0,
+  `EventID` mediumint(8) unsigned NOT NULL DEFAULT 0,
   `UseDate` date NOT NULL DEFAULT '0000-00-00',
   `UseOrder` tinyint(4) NOT NULL DEFAULT 0,
   `SectionID` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '0 = whole-song (legacy); else the section sung',
-  PRIMARY KEY (`EventID`,`UseDate`,`UseOrder`)
+  PRIMARY KEY (`EventID`,`UseDate`,`UseOrder`),
+  KEY `fk_history_song` (`SongID`),
+  CONSTRAINT `fk_history_event` FOREIGN KEY (`EventID`) REFERENCES `event` (`EventID`),
+  CONSTRAINT `fk_history_song` FOREIGN KEY (`SongID`) REFERENCES `song` (`SongID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=ascii COLLATE=ascii_bin COMMENT='To record when a song was used';
 
 
@@ -79,9 +82,12 @@ CREATE TABLE `pattern` (
   `PatternID` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `SongID` int(11) unsigned NOT NULL DEFAULT 0,
   `Label` varchar(60) NOT NULL DEFAULT '' COMMENT 'e.g. "EN only", "Bilingual (JP primary)"',
+  `IsDefault` tinyint(1) unsigned NOT NULL DEFAULT 0 COMMENT 'The arrangement task.php selects first',
+  `Transpose` tinyint(4) NOT NULL DEFAULT 0 COMMENT 'Semitone offset -6..+6 preselected for this arrangement',
   `Sections` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '' COMMENT 'Comma-delimited SectionIDs, repeats allowed',
   PRIMARY KEY (`PatternID`),
-  KEY `SongID` (`SongID`)
+  KEY `SongID` (`SongID`),
+  CONSTRAINT `fk_pattern_song` FOREIGN KEY (`SongID`) REFERENCES `song` (`SongID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Named section arrangements per song';
 
 
@@ -126,37 +132,30 @@ DROP TABLE IF EXISTS `section`;
 CREATE TABLE `section` (
   `SectionID` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `SongID` int(11) unsigned NOT NULL DEFAULT 0,
-  `SectionTypeID` varchar(8) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '' COMMENT 'FK -> sectiontype',
+  `SectionTypeID` smallint(5) unsigned NOT NULL DEFAULT 0 COMMENT 'FK -> sectiontype',
   `Language` varchar(5) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '' COMMENT 'en, jp, ...',
-  `Lyrics` text NOT NULL COMMENT 'Section text with inline [chords] / leading [r] lines',
-  `Extra` tinyint(1) unsigned NOT NULL DEFAULT 0 COMMENT '1 = excluded by "main sections only"',
+  `Variant` tinyint(3) unsigned NOT NULL DEFAULT 0 COMMENT '0 = primary; 1+ = alternate lyric set in the same language',
+  `SortOrder` smallint(5) unsigned NOT NULL DEFAULT 0 COMMENT 'Display order within the song; 0 = unset (then by SectionID)',
+  `Lyrics` varchar(3000) NOT NULL DEFAULT '' COMMENT 'Section text with inline [chords] / leading [r] lines',
   PRIMARY KEY (`SectionID`),
-  UNIQUE KEY `SongTypeLang` (`SongID`,`SectionTypeID`,`Language`),
-  KEY `SongID` (`SongID`)
+  UNIQUE KEY `SongTypeLangVar` (`SongID`,`SectionTypeID`,`Language`,`Variant`),
+  KEY `SongID` (`SongID`),
+  KEY `fk_section_type` (`SectionTypeID`),
+  CONSTRAINT `fk_section_song` FOREIGN KEY (`SongID`) REFERENCES `song` (`SongID`),
+  CONSTRAINT `fk_section_type` FOREIGN KEY (`SectionTypeID`) REFERENCES `sectiontype` (`SectionTypeID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Song sections (lyrics blocks), per language';
 
 
 DROP TABLE IF EXISTS `sectiontype`;
 CREATE TABLE `sectiontype` (
-  `SectionTypeID` varchar(8) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '',
-  `Label` varchar(40) NOT NULL DEFAULT '' COMMENT 'English canonical label; translated at display via _()',
-  `ListOrder` smallint(5) unsigned NOT NULL DEFAULT 0 COMMENT 'Default order for "(All sections)"',
-  PRIMARY KEY (`SectionTypeID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Controlled vocabulary of section types';
-
-INSERT INTO `sectiontype` (`SectionTypeID`, `Label`, `ListOrder`) VALUES
-('i',   'Intro',      10),
-('v1',  'Verse 1',    20),
-('v2',  'Verse 2',    30),
-('v3',  'Verse 3',    40),
-('v4',  'Verse 4',    50),
-('p',   'Pre-Chorus', 60),
-('ch',  'Chorus',     70),
-('ch2', 'Chorus 2',   80),
-('b',   'Bridge',     90),
-('b2',  'Bridge 2',  100),
-('e',   'Ending',    110),
-('x',   'Other',     120);
+  `SectionTypeID` smallint(5) unsigned NOT NULL AUTO_INCREMENT,
+  `Abbreviation` varchar(8) NOT NULL DEFAULT '' COMMENT 'Short code shown in arrangement sequences, e.g. v1, ch',
+  `LabelEN` varchar(40) NOT NULL DEFAULT '',
+  `LabelJP` varchar(40) NOT NULL DEFAULT '',
+  `ListOrder` smallint(5) unsigned NOT NULL DEFAULT 0 COMMENT 'Order of the Type <select> only',
+  PRIMARY KEY (`SectionTypeID`),
+  UNIQUE KEY `Abbreviation` (`Abbreviation`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Controlled vocabulary of section types; labels chosen by locale (not gettext)';
 
 
 DROP TABLE IF EXISTS `song`;
@@ -164,6 +163,8 @@ CREATE TABLE `song` (
   `SongID` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `Title` varchar(90) NOT NULL DEFAULT '',
   `OrigTitle` varchar(90) NOT NULL DEFAULT '',
+  `AltTitle` varchar(90) NOT NULL DEFAULT '' COMMENT 'Title in the other language (paired with OrigTitle/OrigLang)',
+  `OrigLang` varchar(2) NOT NULL DEFAULT '' COMMENT '''en''/''jp'': which language OrigTitle is in',
   `Composer` varchar(240) NOT NULL DEFAULT '',
   `Copyright` varchar(240) NOT NULL DEFAULT '',
   `SongKey` varchar(20) NOT NULL DEFAULT '',
@@ -172,8 +173,9 @@ CREATE TABLE `song` (
   `Lyrics` text NOT NULL,
   `Instruction` varchar(255) NOT NULL DEFAULT '',
   `Pattern` varchar(80) NOT NULL DEFAULT '',
-  `Audio` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `Audio` varchar(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '' COMMENT 'Comma-separated language codes with an audio file (cache of s{SongID}-{lang}.mp3)',
   `AudioComment` varchar(255) NOT NULL DEFAULT '',
+  `Remarks` varchar(2000) NOT NULL DEFAULT '' COMMENT 'Free-text notes and references (per-language remarks)',
   `NeedsWork` tinyint(1) unsigned NOT NULL DEFAULT 0 COMMENT 'Transitional: 1 = auto-converted section data needs human review',
   PRIMARY KEY (`SongID`),
   KEY `Title` (`Title`,`SongKey`,`Tempo`),
@@ -184,9 +186,12 @@ CREATE TABLE `song` (
 
 DROP TABLE IF EXISTS `songtag`;
 CREATE TABLE `songtag` (
-  `SongID` mediumint(8) NOT NULL DEFAULT 0,
-  `TagID` mediumint(8) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`SongID`,`TagID`)
+  `SongID` int(11) unsigned NOT NULL DEFAULT 0,
+  `TagID` mediumint(8) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`SongID`,`TagID`),
+  KEY `fk_songtag_tag` (`TagID`),
+  CONSTRAINT `fk_songtag_song` FOREIGN KEY (`SongID`) REFERENCES `song` (`SongID`),
+  CONSTRAINT `fk_songtag_tag` FOREIGN KEY (`TagID`) REFERENCES `tag` (`TagID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=ascii COLLATE=ascii_bin COMMENT='Many-many link table';
 
 
@@ -215,4 +220,4 @@ CREATE TABLE `user` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
--- 2026-05-27 13:07:33 UTC
+-- 2026-11-15 18:24:53 UTC

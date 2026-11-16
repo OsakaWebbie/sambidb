@@ -30,6 +30,13 @@ $sections = $isConverted ? get_song_sections($song) : [];
 $effectiveLyrics = $isConverted ? implode("\n", array_map(fn($s) => $s->lyrics, $sections)) : $song->Lyrics;
 $haschords = preg_match('/\[[^rR]/u', $effectiveLyrics);
 $hasromaji = preg_match('/\[r\]/iu', $effectiveLyrics);
+$hasalt = (bool)array_filter($sections, fn($s) => $s->variant > 0);
+
+// "JP", or "JP alt 1" for an alternate lyric set (section.Variant > 0).
+function section_lang_tag($s) {
+  $lang = strtoupper($s->language);
+  return $s->variant > 0 ? sprintf(_('%1$s alt %2$d'), $lang, $s->variant) : $lang;
+}
 
 // Arrangement editor data (editors only; patterns reference saved section ids).
 $arrEnabled  = ($_SESSION['access'] > 0) && $isConverted;
@@ -40,14 +47,16 @@ if ($arrEnabled) {
   $langs = array();
   foreach ($sections as $s)
     if ($s->language !== '' && !in_array($s->language, $langs, true)) $langs[] = $s->language;
-  $multiLang = count($langs) > 1;
+  $markLang = count($langs) > 1 || $hasalt;
   foreach ($sections as $s) {
     if ($s->id < 1) continue;
     $label = $arrJP ? ($s->label_jp ?: $s->label_en) : ($s->label_en ?: $s->label_jp);
-    if ($label === '') $label = $s->type;
-    if ($multiLang && $s->language !== '') $label .= ' · '.strtoupper($s->language);
+    if ($label === '') $label = $s->abbr;
+    if ($markLang && $s->language !== '') $label .= ' · '.section_lang_tag($s);
     $snip = trim(preg_replace('/\s+/', ' ', preg_replace('/\[[^\]]*\]/', '', $s->lyrics)));
-    $arrPool[] = array('id' => $s->id, 'code' => $s->type, 'label' => $label, 'snippet' => mb_substr($snip, 0, 40));
+    $code = $s->abbr;
+    if ($markLang && $s->language !== '') $code .= '('.strtoupper($s->language[0]).($s->variant ?: '').')';
+    $arrPool[] = array('id' => $s->id, 'code' => $code, 'label' => $label, 'snippet' => mb_substr($snip, 0, 40));
   }
   foreach (get_song_patterns($song) as $p)
     $arrPatterns[] = array('id' => $p->id, 'label' => $p->label, 'is_default' => $p->is_default, 'sections' => $p->sections);
@@ -57,7 +66,7 @@ if ($arrEnabled) {
 $showChords = isset($_GET['chords']) ? !empty($_GET['chords']) : (!empty($_SESSION['show_chords']) ? true : false);
 $showRomaji = isset($_GET['romaji']) ? !empty($_GET['romaji']) : (!empty($_SESSION['show_romaji']) ? true : false);
 
-pageheader("Song: ".htmlspecialchars($song->Title, ENT_QUOTES, 'UTF-8'), 1);
+pageheader(sprintf(_('Song: %s'), htmlspecialchars($song->OrigTitle, ENT_QUOTES, 'UTF-8')), 1);
 ?>
 <style>
 /* Main layout grid */
@@ -224,6 +233,7 @@ label.tag {
 
 /* section wrappers (enable live reorder when the default arrangement changes) */
 .song-section + .song-section { margin-top: 0.9em; }
+.lyrics-panel:not(.show-alts) .alt-section { display: none; }
 
 /* arrangements editor (sidebar) */
 #arrangements { border-top: 2px solid #85001f; margin-top: 1em; padding-top: 0.6em; }
@@ -236,7 +246,6 @@ label.tag {
 #arr-list .arr-codes { margin-left: 8px; color: #666; font-size: 0.85em; word-break: break-word; }
 #arr-list .arr-edit, #arr-list .arr-del { font-size: 11px; padding: 1px 7px; flex: 0 0 auto; }
 #arr-list .arr-empty { color: #777; font-style: italic; padding: 2px 0; }
-.arr-oldpattern { font-size: 0.85em; color: #666; margin-top: 4px; }
 /* arrangement dialog */
 .ui-dialog { max-width: 96vw; }
 .arr-dialog-head { margin-bottom: 6px; }
@@ -269,7 +278,7 @@ label.tag {
 </style>
 
 <div class="song-header">
-  <h1><?=d2h($song->Title)?></h1>
+  <h1><?=d2h(title_combo($song->OrigTitle, $song->AltTitle))?></h1>
   <div>
     <?php $inBasket = in_array((int)$sid, $_SESSION['basket'] ?? [], true); ?>
     <button type="button" id="basket-toggle" class="<?=($inBasket ? 'in-basket' : '')?>" data-sid="<?=$sid?>">
@@ -285,7 +294,7 @@ label.tag {
 
 <div class="song-content">
   <div>
-    <?php if ($haschords || $hasromaji) { ?>
+    <?php if ($haschords || $hasromaji || $hasalt) { ?>
     <div style="margin-bottom: 15px; font-weight: bold;">
       <?=_('Show:')?>
       <?php if ($haschords) { ?>
@@ -293,6 +302,9 @@ label.tag {
       <?php } ?>
       <?php if ($hasromaji) { ?>
         <label style="margin-right: 15px; cursor: pointer;"><input type="checkbox" id="showromaji" <?=($showRomaji ? 'checked' : '')?>><?=_('Romaji')?></label>
+      <?php } ?>
+      <?php if ($hasalt) { ?>
+        <label style="margin-right: 15px; cursor: pointer;"><input type="checkbox" id="showalts"><?=_('Alternates')?></label>
       <?php } ?>
     </div>
     <?php } ?>
@@ -316,8 +328,9 @@ function render_song_line($line) {
 if ($isConverted) {
   $jp = ($_SESSION['lang'] ?? '') === 'ja_JP';
   foreach ($sections as $s) {
-    echo '      <div class="song-section">'."\n";
+    echo '      <div class="song-section'.($s->variant ? ' alt-section' : '').'">'."\n";
     $label = $jp ? ($s->label_jp ?: $s->label_en) : ($s->label_en ?: $s->label_jp);
+    if ($s->language !== '') $label = ltrim($label.' ('.section_lang_tag($s).')');
     if ($label !== '') echo '      <div class="section-label">'.htmlspecialchars($label, ENT_QUOTES, 'UTF-8')."</div>\n";
     foreach (preg_split("/\r\n|\n\r|\n|\r/", $s->lyrics) as $line) echo render_song_line($line);
     echo "      </div>\n";
@@ -330,13 +343,9 @@ if ($isConverted) {
   </div>
 
   <div class="info-sidebar">
-    <?php if ($song->Title != $song->OrigTitle) { ?>
-      <p style="margin-bottom:1em"><strong><?=_('Original Title:')?></strong> <?=d2h($song->OrigTitle)?></p>
-    <?php } ?>
-
     <p style="margin-bottom:1em"><strong><?=_('Key:')?></strong> <span style="color: var(--secondary-dark);"><?=($song->SongKey ? d2h($song->SongKey) : "?")?></span>
     <?php if ($song->Tempo) { ?>
-      &nbsp;&nbsp;<strong><?=_('Tempo:')?></strong> <span style="color: var(--secondary-dark);"><?=$song->Tempo?></span>
+      &nbsp;&nbsp;<strong><?=_('Tempo:')?></strong> <span style="color: var(--secondary-dark);"><?=_($song->Tempo)?></span>
     <?php } ?>
     </p>
 
@@ -391,9 +400,6 @@ if ($isConverted) {
         <h3 title="<?=htmlspecialchars(_('Named orderings of this song\'s sections (with repeats) for output — e.g. English-only or bilingual. The default (★) sets the section display order.'), ENT_QUOTES, 'UTF-8')?>"><?=_('Arrangements')?></h3>
         <ul id="arr-list"></ul>
         <button type="button" id="arr-new" class="ui-button ui-corner-all"><?=_('New arrangement')?></button>
-        <?php if ($song->Pattern) { ?>
-          <div class="arr-oldpattern"><?=_('Old pattern (reference):')?> <?=d2h($song->Pattern)?></div>
-        <?php } ?>
       </div>
     <?php } ?>
   </div>
@@ -559,6 +565,12 @@ $(document).ready(function(){
       dataType: 'json'
     });
   });
+
+  // Not a saved preference: alternates stay hidden unless asked for on this page.
+  // Triggered on load so a browser-restored checkbox state and the panel agree.
+  $('#showalts').change(function() {
+    $('.lyrics-panel').toggleClass('show-alts', this.checked);
+  }).trigger('change');
 
   // Audio loop toggle
   $(".audioloop").click(function(){

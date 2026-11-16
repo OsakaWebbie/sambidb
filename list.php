@@ -13,8 +13,8 @@ if (!empty($_GET['basket'])) {
 } else {
   if (!empty($_GET['title'])) {
     $criteria .= "<li>" . sprintf(_('Title contains "%s" (ignoring punctuation)'), d2h($_GET['title'])) . "</li>\n";
-    $where .= ($where ? " AND " : "") . "(Title LIKE '%" . preg_replace('/[\W]+/u', '%', $_GET['title']) . "%' OR OrigTitle LIKE '%" .
-        preg_replace('/[\W]+/u', '%', $_GET['title']) . "%')";
+    $t = preg_replace('/[\W]+/u', '%', $_GET['title']);
+    $where .= ($where ? " AND " : "") . "(Title LIKE '%$t%' OR OrigTitle LIKE '%$t%' OR AltTitle LIKE '%$t%')";
   }
   if (!empty($_GET['lyrics'])) {
     $criteria .= "<li>" . sprintf(_('Lyrics contains "%s" (ignoring punctuation)'), d2h($_GET['lyrics'])) . "</li>\n";
@@ -133,9 +133,20 @@ $tableopt = (object)[
 
 $histJoin = "LEFT JOIN history ON song.SongID=history.SongID AND history.EventID=$eid";
 
+// SongID
+$tableopt->cols[] = (object)[
+    'key' => 'songid',
+    'sel' => 'song.SongID',
+    'label' => _('ID'),
+    'show' => (stripos($showcols, ',songid,') !== FALSE),
+    'classes' => 'songid'
+];
+
 $tableopt->cols[] = (object)[
   'key'   => 'title',
-  'sel'   => "CONCAT('<a href=\"song.php?sid=',song.SongID,'\">',song.Title,'</a>'"
+  'sel'   => "CONCAT('<a href=\"song.php?sid=',song.SongID,'\">'"
+           . ",IF(song.AltTitle<>'' AND song.AltTitle<>song.OrigTitle,CONCAT(song.OrigTitle,'<br>(',song.AltTitle,')'),song.OrigTitle)"
+           . ",'</a>'"
            . ",IF(song.Audio<>'',' <img src=\"graphics/audio.gif\" height=16 width=16>','')"
            . ",IF(IF(EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID)"
            . ",EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID AND s2.Lyrics REGEXP '\\\\[[^rR]')"
@@ -152,6 +163,21 @@ $tableopt->cols[] = (object)[
   'label' => _('Original Title'),
   'show'  => (stripos($showcols, ',origtitle,') !== false),
   'sort'  => 1
+];
+
+$tableopt->cols[] = (object)[
+  'key'   => 'alttitle',
+  'sel'   => 'song.AltTitle',
+  'label' => _('Translated Title'),
+  'show'  => (stripos($showcols, ',alttitle,') !== false)
+];
+
+$tableopt->cols[] = (object)[
+  'key'   => 'origlang',
+  'sel'   => "CASE song.OrigLang WHEN 'en' THEN '".mysqli_real_escape_string($db, _('English'))."'"
+           . " WHEN 'jp' THEN '".mysqli_real_escape_string($db, _('Japanese'))."' ELSE '' END",
+  'label' => _('Original Language'),
+  'show'  => (stripos($showcols, ',origlang,') !== false)
 ];
 
 $tableopt->cols[] = (object)[
@@ -190,11 +216,12 @@ $tableopt->cols[] = (object)[
 ];
 
 $tableopt->cols[] = (object)[
-  'key'   => 'lastuse',
-  'sel'   => 'MAX(history.UseDate)',
-  'label' => _('Last Use'),
-  'show'  => (stripos($showcols, ',lastuse,') !== false),
-  'join'  => $histJoin
+  'key'     => 'lastuse',
+  'sel'     => 'MAX(history.UseDate)',
+  'label'   => _('Last Use'),
+  'show'    => (stripos($showcols, ',lastuse,') !== false),
+  'classes' => 'empty-emptymin',
+  'join'    => $histJoin
 ];
 
 $tableopt->cols[] = (object)[

@@ -20,6 +20,8 @@
   --nav-bg-hover:     var(--secondary-dark);
   --nav-link-hover:   White;
   --scrollnav-bg:     color-mix(in srgb, var(--primary-medium) 70%, transparent);
+  --nav-cleanup-bg:   #F5B700;
+  --nav-cleanup:      Black;
 
   /* page chrome */
   --title:            var(--primary-medium);
@@ -268,6 +270,18 @@ nav#nav-mobile a {
 }
 nav#nav-mobile li.menu-usersettings a span { font-weight: normal; white-space: wrap; }
 nav#nav-mobile a:hover, nav#nav-mobile a:active {
+  background-color: var(--nav-bg-hover);
+  color: var(--nav-link-hover);
+}
+
+/* Temporary: post-migration cleanup reminder (song.NeedsWork); remove with it */
+ul.nav a.nav-cleanup, nav#nav-mobile a.nav-cleanup {
+  background-color: var(--nav-cleanup-bg);
+  color: var(--nav-cleanup);
+  border-radius: 10px;
+}
+nav#nav-mobile a.nav-cleanup { margin-left: -8px; padding-left: 8px; }
+ul.nav a.nav-cleanup:hover, nav#nav-mobile a.nav-cleanup:hover {
   background-color: var(--nav-bg-hover);
   color: var(--nav-link-hover);
 }
