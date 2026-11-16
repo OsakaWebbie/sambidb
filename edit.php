@@ -162,7 +162,11 @@ function section_row($idx, $sec, $types, $jp) {
         <button type="button" class="sec-remove ui-button ui-corner-all"><?=_('Remove')?></button>
       </div>
     </div>
+    <div class="vis-bar">
+      <button type="button" class="vis-tab" data-mode="text"><?=_('Text')?></button><button type="button" class="vis-tab" data-mode="visual"><?=_('Visual')?></button>
+    </div>
     <textarea name="sec[<?=$idx?>][lyrics]" class="sec-lyrics"><?=htmlspecialchars($lyrics, ENT_QUOTES, 'UTF-8')?></textarea>
+    <div class="vis-view" style="display:none"></div>
   </div>
   <?php return ob_get_clean();
 }
@@ -254,6 +258,10 @@ pageheader($pageTitle, 1);
   font-size: 0.88em;
 }
 .ui-dialog .ui-dialog-content p { margin: 6px 0; }
+.ui-dialog .ui-dialog-content ul { margin: 4px 0 12px; padding-left: 1.4em; list-style: disc; }
+.ui-dialog .ui-dialog-content li { margin: 3px 0; }
+.ui-dialog .ui-dialog-content p.help-head { font-size: 1.12em; }
+.ui-dialog .ui-dialog-content p.help-head strong { color: var(--primary-medium); }
 .ui-dialog .ui-dialog-content code {
   background: #f5f5f5;
   padding: 2px 5px;
@@ -305,6 +313,116 @@ pageheader($pageTitle, 1);
   line-height: 1.3em;
 }
 #add-section { margin-top: 10px; }
+
+/* Visual view of a section: chords above the lyrics, in place of the textarea */
+.vis-bar { display: flex; margin-bottom: 4px; }
+.vis-tab {
+  font-size: 12px;
+  padding: 3px 12px;
+  border: 1px solid var(--primary-medium);
+  background: #fff;
+  color: var(--primary-medium);
+  cursor: pointer;
+}
+.vis-tab:first-child { border-radius: 4px 0 0 4px; }
+.vis-tab:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+.vis-tab.vis-active, .vis-tab:active { background: var(--primary-medium); color: #fff; }
+#sections-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+#vis-all { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
+#vis-all .vis-tab { border-radius: 4px; border-left: 1px solid var(--primary-medium); }
+.sec-row.vis-on .sec-split { opacity: .45; cursor: help; }
+.vis-note {
+  margin: 0 0 6px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--highlight);
+  color: var(--primary-medium);
+  font-size: 12px;
+  font-weight: bold;
+}
+.vis-line { display: flex; align-items: flex-end; gap: 6px; padding: 1px 0; border-radius: 3px; }
+.vis-line:hover { background: color-mix(in srgb, var(--highlight) 30%, transparent); }
+.vis-blank { height: .8em; }
+.vis-rom, .vis-edit {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  color: #bbb;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+.vis-romaji .vis-rom { background: var(--primary-medium); border-color: var(--primary-medium); color: #fff; }
+.vis-romaji .vis-lyr { font-style: italic; color: #555; }
+.vis-edit { border-color: transparent; background: none; font-size: 14px; }
+.vis-line:hover .vis-edit { color: var(--primary-medium); }
+.vis-body, .vis-editcol { flex: 1; min-width: 0; }
+.vis-body { font-size: 15px; line-height: 1.35; }
+/* one segment per chord: the chord sits on top of the lyrics that follow it */
+.vis-seg { display: inline-flex; flex-direction: column; vertical-align: bottom; }
+.vis-chord {
+  align-self: flex-start;
+  height: 1.35em;
+  font-size: .85em;
+  font-weight: bold;
+  color: var(--secondary-dark);
+  white-space: pre;
+  padding-right: .5em;
+  border-radius: 3px;
+}
+.vis-chord.vis-has { cursor: pointer; }
+.vis-chord.vis-has:hover, .vis-chord.vis-sel { background: var(--secondary-light); }
+.vis-lyr { white-space: break-spaces; min-height: 1.35em; }
+.vis-ch { cursor: pointer; }
+.vis-body:not(.vis-preview) .vis-ch:hover, .vis-ch.vis-sel {
+  box-shadow: -2px 0 0 var(--primary-medium);
+  background: var(--highlight);
+}
+.vis-end { display: inline-block; min-width: 1.2em; }
+.vis-preview { opacity: .7; pointer-events: none; }
+#sections-list .vis-line-in { width: 100%; box-sizing: border-box; font-size: 15px; margin: 2px 0; }
+.vis-bad {
+  flex: 1;
+  font-family: monospace;
+  color: var(--secondary-dark);
+  background: var(--secondary-light);
+  white-space: pre-wrap;
+  padding: 2px 4px;
+}
+#vis-pop {
+  position: absolute;
+  z-index: 500;
+  background: #fff;
+  border: 1px solid var(--primary-medium);
+  border-radius: 6px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.25);
+  padding: 8px;
+  max-width: 270px;
+}
+#vis-pop .ui-button { font-size: 12px; }
+.vis-pop-row { display: flex; gap: 4px; }
+#vis-pop-in { flex: 1; min-width: 0; width: 6em; font-size: 15px; }
+.vis-pop-edit { display: flex; gap: 4px; margin-top: 6px; }
+.vis-pop-edit .vis-del { margin-left: auto; }
+.vis-pop-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.vis-chip {
+  border: 1px solid var(--secondary-dark);
+  color: var(--secondary-dark);
+  background: #fff;
+  border-radius: 12px;
+  padding: 3px 9px;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+  min-width: 2.2em;
+  white-space: pre;
+}
+.vis-chip.vis-sugg { border-style: dashed; font-weight: normal; opacity: .7; }
+.vis-chip:hover { background: var(--secondary-light); opacity: 1; }
 
 @media screen and (max-width: 900px) {
   .edit-form-grid { grid-template-columns: 1fr !important; }
@@ -452,9 +570,12 @@ pageheader($pageTitle, 1);
 
   <?php if ($useSections): ?>
   <div class="form-group form-group-sections">
-    <label><?=_('Sections')?>
-      <span class="help-icon help-modal" data-dialog="lyrics-help">?</span>
-    </label>
+    <div id="sections-head">
+      <label><?=_('Sections')?>
+        <span class="help-icon help-modal" data-dialog="lyrics-help">?</span>
+      </label>
+      <span id="vis-all"><span><?=_('Switch all to:')?></span><button type="button" class="vis-tab" data-mode="text"><?=_('Text')?></button><button type="button" class="vis-tab" data-mode="visual"><?=_('Visual')?></button></span>
+    </div>
     <div id="sections-list">
       <?php
       if ($isNew) {
@@ -482,16 +603,42 @@ pageheader($pageTitle, 1);
 </form>
 
 <!-- Lyrics help: floating draggable guide (jQuery UI dialog, non-modal) -->
-<div id="lyrics-help" title="<?=_('Chord Formatting Help')?>" style="display:none">
+<div id="lyrics-help" title="<?=_('Lyrics & Chords Help')?>" style="display:none">
+<?php if ($useSections): ?>
+  <p class="help-head"><strong><?=_('Visual view')?></strong> (<?=_('chords are shown above the lyrics')?>)</p>
+  <ul>
+    <li><?=_('Click a character to put a chord above it. Type the chord, or pick one from the list: chords already used in this song, then common chords for the song\'s key.')?></li>
+    <li><?=_('To change or delete a chord, click the chord or the character below it.')?></li>
+    <li><?=sprintf(_('To move a chord, click it and use %1$s and %2$s to shift it one character left or right.'), '&#9664;', '&#9654;')?></li>
+    <li><?=sprintf(_('Click %s at the end of a line to correct its words. The chords stay with their syllables.'), '&#9998;')?></li>
+    <li><?=_('Click R at the start of a line to mark it as Japanese lyrics written in romaji.')?></li>
+    <li><?=_('To add or remove lines, or to split a section, switch to Text.')?></li>
+  </ul>
+  <p class="help-head"><strong><?=_('Text view')?></strong> (<?=_('for typing or pasting lyrics')?>)</p>
+<?php endif; ?>
   <p><?=_('Chords go in [square brackets] just before the syllable where the chord is played:')?></p>
   <p style="color:var(--secondary-dark);margin-bottom:1em;"><code>A[E]mazing [E7/G#]grace, how [A]sweet the [E]sound</code></p>
   <p><?=_('If a kanji character represents multiple syllables and the chord is not played with the first one, you can use spaces to control the location:')?></p>
   <p style="color:var(--secondary-dark);margin-bottom:1em;"><code>[ E]驚[E7/G#]くば[A]かり[E]の[ C#m]恵み[F#]なり[B B7]き</code></p>
   <p><?=_('To indicate Japanese lyrics written in romaji, start the line with [r]:')?></p>
   <p style="color:var(--secondary-dark);margin-bottom:1em;"><code>[r]o[E]doro[E7/G#]ku ba[A]kari [E]no me[C#m]gumi [F#]nari[B B7]ki</code></p>
-  <p><?=_('To mark a section that the "Main sections only" option leaves out (e.g. a chorus with a repeated last line for the ending), precede it with a line containing only hyphens:')?></p>
-  <p style="color:var(--secondary-dark);margin-bottom:1em;"><code>---</code></p>
 </div>
+
+<?php if ($useSections): ?>
+<!-- Chord popup for the Visual view: shared by all sections, positioned by JS -->
+<div id="vis-pop" style="display:none">
+  <div class="vis-pop-row">
+    <input type="text" id="vis-pop-in" placeholder="<?=_('chord')?>" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button type="button" class="vis-ok ui-button ui-corner-all"><?=_('OK')?></button>
+  </div>
+  <div class="vis-pop-edit">
+    <button type="button" class="vis-left ui-button ui-corner-all" title="<?=_('Move left')?>">&#9664;</button>
+    <button type="button" class="vis-right ui-button ui-corner-all" title="<?=_('Move right')?>">&#9654;</button>
+    <button type="button" class="vis-del ui-button ui-corner-all"><?=_('Delete')?></button>
+  </div>
+  <div class="vis-pop-chips"></div>
+</div>
+<?php endif; ?>
 
 <?php load_scripts(['jquery', 'jqueryui']); ?>
 <script type="text/javascript">
@@ -578,6 +725,8 @@ function validateSections() {
       typeSel.focus();
       return false;
     }
+    // Either problem below is fixed in the textarea, so bring it back if the Visual view is hiding it.
+    if (checkChordBrackets(ta.value) || ta.value.length > 3000) visSetMode($(ta).data('vis'), 'text');
     if (!checkChords(ta, '<?=_("Sections")?>')) return false;
     // section.Lyrics is varchar(3000); warn before an over-long value hits the DB.
     if (ta.value.length > 3000) {
@@ -655,6 +804,369 @@ function validateForm() {
   return true;
 }
 
+function secAutoGrow(el) {
+  el.style.height = 'auto';
+  el.style.height = (el.scrollHeight + 2) + 'px';
+}
+
+/* ===== Visual view of a section's lyrics =====
+   The textarea stays the form field and the only thing saved. The Visual view parses its bracket
+   text into lines and writes every change straight back as bracket text.
+   A line is {raw, marker, text, chords, bad}: marker is the leading "[r]" (or ''), text is the
+   lyrics with the brackets taken out, and chords is a list of {pos, name}, pos being where in
+   text the chord sits. Each section keeps its state (st) on its textarea as $(ta).data('vis'). */
+
+var visText = {
+  splitNote: '<?=_('Switch to Text view to split a section.')?>',
+  badLine: '<?=_('Bracket problem on this line - fix it in the Text view')?>',
+  romaji: '<?=_('Romaji line')?>',
+  editLine: '<?=_('Edit the words on this line')?>'
+};
+var visPop = null;   // the open chord popup: {st, n, pos, ci}; ci is -1 for a new chord
+
+// Splits text into what a reader sees as characters (a kana with its dakuten stays whole),
+// each with its position in the string.
+var visSegmenter = (window.Intl && Intl.Segmenter) ? new Intl.Segmenter(undefined, {granularity: 'grapheme'}) : null;
+function visGraphemes(s) {
+  var out = [];
+  if (visSegmenter) {
+    for (var g of visSegmenter.segment(s)) out.push({i: g.index, ch: g.segment});
+  } else {
+    var i = 0;
+    Array.from(s).forEach(function(ch) { out.push({i: i, ch: ch}); i += ch.length; });
+  }
+  return out;
+}
+
+// One line of bracket text -> a line object. A line whose brackets don't pair up is kept
+// verbatim (bad=true) and never rewritten.
+function visParseLine(raw) {
+  var line = {raw: raw, marker: '', text: '', chords: [], bad: false};
+  var s = raw, m = /^\[[rR]\]/.exec(s);
+  if (m) { line.marker = m[0]; s = s.slice(3); }
+  var i = 0;
+  while (i < s.length) {
+    var c = s[i];
+    if (c === '[') {
+      var j = s.indexOf(']', i);
+      if (j < 0 || s.slice(i + 1, j).indexOf('[') >= 0) { line.bad = true; return line; }
+      line.chords.push({pos: line.text.length, name: s.slice(i + 1, j)});
+      i = j + 1;
+    } else if (c === ']') {
+      line.bad = true; return line;
+    } else {
+      line.text += c; i++;
+    }
+  }
+  return line;
+}
+
+// A line object -> bracket text. For an untouched line this gives back exactly what was parsed.
+function visSerializeLine(line) {
+  if (line.bad) return line.raw;
+  var out = line.marker, last = 0;
+  line.chords.forEach(function(c) {
+    out += line.text.slice(last, c.pos) + '[' + c.name + ']';
+    last = c.pos;
+  });
+  return out + line.text.slice(last);
+}
+
+// The lyrics went from a to b in one contiguous edit: keep each chord on the character it was on.
+function visRemapChords(line, a, b) {
+  var max = Math.min(a.length, b.length), p = 0, s = 0;
+  while (p < max && a[p] === b[p]) p++;                                    // unchanged start
+  while (s < max - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s++;  // unchanged end
+  var d = b.length - a.length, midEnd = b.length - s;
+  line.chords.forEach(function(c) {
+    if (c.pos <= p) return;
+    if (c.pos >= a.length - s) c.pos += d;
+    else c.pos = Math.min(c.pos, midEnd);
+  });
+}
+
+// The six or seven everyday chords of a key, e.g. "G" -> G Am Bm C D Em.
+function visKeyChords(key) {
+  var sharp = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  var flat  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+  var m = /^([A-G][#b]?)(m?)/.exec((key || '').trim());
+  if (!m) return [];
+  var minor = m[2] === 'm';
+  var idx = sharp.indexOf(m[1]);
+  if (idx < 0) idx = flat.indexOf(m[1]);
+  if (idx < 0) return [];
+  var flatKeys = minor ? ['Dm','Gm','Cm','Fm','Bbm','Ebm'] : ['F','Bb','Eb','Ab','Db','Gb'];
+  var names = flatKeys.indexOf(m[1] + m[2]) >= 0 ? flat : sharp;
+  var steps = minor ? [[0,'m'],[3,''],[5,'m'],[7,'m'],[7,''],[8,''],[10,'']]
+                    : [[0,''],[2,'m'],[4,'m'],[5,''],[7,''],[9,'m']];
+  return steps.map(function(step) { return names[(idx + step[0]) % 12] + step[1]; });
+}
+
+// The chord pills for the popup: every chord used in the song (plain ones first, then clusters
+// and parenthesized ones, most-used first within each), then the key's chords not used yet.
+function visPaletteChips() {
+  var counts = {};
+  $('#sections-list .sec-row').each(function() {
+    if ($(this).find('.sec-del-flag').val() === '1') return;
+    var re = /\[([^\[\]]*)\]/g, m, v = $(this).find('.sec-lyrics').val();
+    while ((m = re.exec(v))) {
+      var name = m[1].trim();
+      if (name === '' || /^[rR]$/.test(name)) continue;
+      counts[name] = (counts[name] || 0) + 1;
+    }
+  });
+  var special = function(c) { return /[\s()]/.test(c) ? 1 : 0; };
+  var used = Object.keys(counts).sort(function(a, b) {
+    return special(a) - special(b) || counts[b] - counts[a];
+  });
+  var suggested = visKeyChords($('#songkey').val()).filter(function(c) { return !counts[c]; });
+
+  var $chips = $(document.createDocumentFragment());
+  used.forEach(function(c) {
+    $chips.append($('<button type="button" class="vis-chip">').attr('data-chord', c).text(c));
+  });
+  suggested.forEach(function(c) {
+    $chips.append($('<button type="button" class="vis-chip vis-sugg">').attr('data-chord', c).text(c));
+  });
+  return $chips;
+}
+
+// The chords-over-lyrics markup for one line. Every character is its own span (data-pos) so a
+// click can be traced back to a position; a last empty span takes a chord at the end of the line.
+function visLineBody(line) {
+  var $body = $('<div class="vis-body">');
+  var chords = line.chords, hasChords = chords.length > 0, ci = 0, $cur = null;
+  function newSeg(chord, idx) {
+    var $seg = $('<span class="vis-seg">');
+    if (hasChords) {
+      var $chord = $('<span class="vis-chord">');
+      if (chord) $chord.addClass('vis-has').attr('data-ci', idx).text(chord.name === '' ? '?' : chord.name);
+      $seg.append($chord);
+    }
+    var $lyr = $('<span class="vis-lyr">');
+    $seg.append($lyr);
+    $body.append($seg);
+    return $lyr;
+  }
+  if (!hasChords || chords[0].pos > 0) $cur = newSeg(null);
+  visGraphemes(line.text).forEach(function(g) {
+    while (ci < chords.length && chords[ci].pos <= g.i) { $cur = newSeg(chords[ci], ci); ci++; }
+    $cur.append($('<span class="vis-ch">').attr('data-pos', g.i).text(g.ch));
+  });
+  while (ci < chords.length) { $cur = newSeg(chords[ci], ci); ci++; }
+  $cur.append($('<span class="vis-ch vis-end">').attr('data-pos', line.text.length).html('&nbsp;'));
+  return $body;
+}
+
+// One whole row of the view: romaji button, the line (or its word-editing input), pencil.
+function visLineEl(st, n) {
+  var line = st.lines[n];
+  var $line = $('<div class="vis-line">').attr('data-n', n).toggleClass('vis-romaji', !!line.marker);
+  if (line.bad)
+    return $line.append($('<div class="vis-bad">').attr('title', visText.badLine).text(line.raw));
+  if (line.text === '' && !line.chords.length) return $line.addClass('vis-blank');
+  $line.append($('<button type="button" class="vis-rom">R</button>').attr('title', visText.romaji));
+  if (st.editing === n) {
+    var $col = $('<div class="vis-editcol">');
+    $col.append(visLineBody(line).addClass('vis-preview'));
+    $col.append($('<input type="text" class="vis-line-in" spellcheck="false">').val(line.text));
+    return $line.addClass('vis-editing').append($col);
+  }
+  $line.append(visLineBody(line));
+  $line.append($('<button type="button" class="vis-edit">&#9998;</button>').attr('title', visText.editLine));
+  return $line;
+}
+
+function visRenderLine(st, n) {
+  var $new = visLineEl(st, n);
+  st.$view.find('.vis-line[data-n="' + n + '"]').replaceWith($new);
+  return $new;
+}
+
+// Rebuilds a section's whole view from its textarea.
+function visRender(st) {
+  st.editing = null;
+  st.lines = st.ta.value.split('\n').map(visParseLine);
+  var $lines = $('<div class="vis-lines">');
+  st.lines.forEach(function(line, n) { $lines.append(visLineEl(st, n)); });
+  st.$view.empty().append($lines);
+}
+
+// Writes the lines back to the textarea. The input event is for the change tracker;
+// selfWrite stops the view from rebuilding itself in answer to its own write.
+function visSync(st) {
+  st.ta.value = st.lines.map(visSerializeLine).join('\n');
+  st.selfWrite = true;
+  $(st.ta).trigger('input');
+  st.selfWrite = false;
+}
+
+// Line n was changed in the view: save it to the textarea and redraw that line.
+function visChanged(st, n) {
+  visSync(st);
+  return visRenderLine(st, n);
+}
+
+function visSetMode(st, mode) {
+  visClosePop();
+  visFinishEdit(st, true);
+  st.mode = mode;
+  st.$row.find('.vis-tab').each(function() { $(this).toggleClass('vis-active', $(this).data('mode') === mode); });
+  st.$row.toggleClass('vis-on', mode === 'visual');
+  var $split = st.$row.find('.sec-split');
+  if (!$split.data('text-title')) $split.data('text-title', $split.attr('title'));
+  $split.attr('title', mode === 'visual' ? visText.splitNote : $split.data('text-title'));
+  if (mode === 'visual') {
+    visRender(st);
+    $(st.ta).hide();
+    st.$view.show();
+  } else {
+    st.$view.hide();
+    $(st.ta).show();
+    secAutoGrow(st.ta);
+  }
+  visUpdateAll();
+}
+
+// Lights the "Switch all to" button that matches when every section with lyrics is in the same
+// mode, and neither when they are mixed.
+function visUpdateAll() {
+  var modes = {};
+  $('#sections-list .sec-row').each(function() {
+    var ta = $(this).find('.sec-lyrics')[0], st = $(ta).data('vis');
+    if (!st || $(this).find('.sec-del-flag').val() === '1' || ta.value.trim() === '') return;
+    modes[st.mode] = true;
+  });
+  var found = Object.keys(modes), shared = found.length === 1 ? found[0] : '';
+  $('#vis-all .vis-tab').each(function() { $(this).toggleClass('vis-active', $(this).data('mode') === shared); });
+}
+
+// Sets up a section row. One with lyrics opens in Visual, an empty one in Text.
+function visInit(ta) {
+  var $row = $(ta).closest('.sec-row');
+  var st = {ta: ta, $row: $row, $view: $row.find('.vis-view'), mode: 'text', lines: [], editing: null, selfWrite: false};
+  $(ta).data('vis', st);
+  visSetMode(st, ta.value.trim() === '' ? 'text' : 'visual');
+}
+
+// The textarea was changed from outside the view: redraw if the view is showing.
+function visRefresh(ta) {
+  var st = $(ta).data('vis');
+  if (st && st.mode === 'visual' && !st.selfWrite) visRender(st);
+}
+
+// The state of the section that an element inside it belongs to.
+function visState(el) {
+  return $(el).closest('.sec-row').find('.sec-lyrics').data('vis');
+}
+
+// Back into position order; chords at the same position keep the order they had.
+function visSortChords(line) {
+  line.chords = line.chords.map(function(c, i) { return {c: c, i: i}; })
+    .sort(function(a, b) { return a.c.pos - b.c.pos || a.i - b.i; })
+    .map(function(x) { return x.c; });
+}
+
+function visChordAt(line, pos) {
+  for (var i = line.chords.length - 1; i >= 0; i--) if (line.chords[i].pos === pos) return i;
+  return -1;
+}
+
+function visPlaceChord(st, n, pos, name) {
+  var line = st.lines[n], ci = visChordAt(line, pos);
+  if (ci >= 0) line.chords[ci].name = name;
+  else { line.chords.push({pos: pos, name: name}); visSortChords(line); }
+  visChanged(st, n);
+}
+
+function visClosePop() {
+  if (!visPop) return;
+  visPop = null;
+  $('#vis-pop').hide();
+  $('.vis-sel').removeClass('vis-sel');
+}
+
+// Keeps the spot being edited highlighted while the popup is open.
+function visMarkSel(el) {
+  $('.vis-sel').removeClass('vis-sel');
+  $(el).addClass('vis-sel');
+}
+
+// Puts the popup just under the lyrics of the clicked spot, so a chord and its words both stay visible.
+function visAnchorPop(el) {
+  var r = el.getBoundingClientRect(), $pop = $('#vis-pop');
+  var bottom = $(el).closest('.vis-seg')[0].getBoundingClientRect().bottom;
+  var left = Math.max(4, Math.min(r.left - 8, document.documentElement.clientWidth - $pop.outerWidth() - 4));
+  $pop.css({top: bottom + window.scrollY + 2, left: left + window.scrollX});
+}
+
+// Opens the popup for position pos of line n; ci is the chord already there, or -1.
+function visOpenPop(st, n, pos, ci, anchor) {
+  var $pop = $('#vis-pop');
+  visPop = {st: st, n: n, pos: pos, ci: ci};
+  $pop.find('.vis-pop-chips').empty().append(visPaletteChips());
+  $pop.find('.vis-pop-edit').toggle(ci >= 0);
+  $('#vis-pop-in').val(ci >= 0 ? st.lines[n].chords[ci].name : '');
+  $pop.show();
+  visAnchorPop(anchor);
+  visMarkSel(anchor);
+  // On a touch screen, leave the keyboard down until the user actually wants to type.
+  if (window.matchMedia('(pointer: fine)').matches) $('#vis-pop-in').focus().select();
+}
+
+// Closes the popup and applies the name: a blank name deletes the chord being edited.
+function visCommitPop(name) {
+  if (!visPop) return;
+  var p = visPop, line = p.st.lines[p.n];
+  name = name.replace(/[\[\]]/g, '').replace(/\s+$/, '');
+  visClosePop();
+  if (name.trim() === '') {
+    if (p.ci < 0) return;
+    line.chords.splice(p.ci, 1);
+    visChanged(p.st, p.n);
+  } else {
+    visPlaceChord(p.st, p.n, p.pos, name);
+  }
+}
+
+// Moves the chord in the popup one character left (-1) or right (1); the popup follows it.
+function visNudgePop(dir) {
+  if (!visPop || visPop.ci < 0) return;
+  var line = visPop.st.lines[visPop.n], chord = line.chords[visPop.ci];
+  var stops = visGraphemes(line.text).map(function(g) { return g.i; });
+  stops.push(line.text.length);
+  var at = stops.indexOf(chord.pos);
+  if (at < 0) at = stops.findIndex(function(s) { return s > chord.pos; });
+  var to = at + dir;
+  if (to < 0 || to >= stops.length) return;
+  chord.pos = stops[to];
+  visSortChords(line);
+  visPop.ci = line.chords.indexOf(chord);
+  visPop.pos = chord.pos;
+  var $line = visChanged(visPop.st, visPop.n);
+  var el = $line.find('.vis-chord[data-ci="' + visPop.ci + '"]')[0];
+  visAnchorPop(el);
+  visMarkSel(el);
+}
+
+// Turns line n into an input holding just its words; a copy is kept in case of Esc.
+function visStartEdit(st, n) {
+  visClosePop();
+  visFinishEdit(st, true);
+  var line = st.lines[n];
+  st.editing = n;
+  st.backup = {text: line.text, chords: line.chords.map(function(c) { return {pos: c.pos, name: c.name}; })};
+  visRenderLine(st, n).find('.vis-line-in').focus();
+}
+
+function visFinishEdit(st, keep) {
+  if (st.editing === null) return;
+  var n = st.editing, line = st.lines[n];
+  st.editing = null;
+  if (!keep) { line.text = st.backup.text; line.chords = st.backup.chords; }
+  visChanged(st, n);
+}
+
 $(document).ready(function() {
 
   // --- Auto-grow lyrics textarea (blob mode only) ---
@@ -666,7 +1178,6 @@ $(document).ready(function() {
 
   // --- Section editor (converted / new songs) ---
   if (sectionsMode) {
-    var secAutoGrow = function(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; };
     var prevKeptRow = function($row) {
       return $row.prevAll('.sec-row').filter(function() {
         return $(this).find('.sec-del-flag').val() !== '1';
@@ -678,14 +1189,15 @@ $(document).ready(function() {
       }).first();
     };
 
-    $('.sec-lyrics').each(function() { secAutoGrow(this); });
-    $('#sections-list').on('input', '.sec-lyrics', function() { secAutoGrow(this); });
+    $('.sec-lyrics').each(function() { secAutoGrow(this); visInit(this); });
+    // visRefresh is for a rewrite from outside the view, such as Transpose.
+    $('#sections-list').on('input', '.sec-lyrics', function() { secAutoGrow(this); visRefresh(this); visUpdateAll(); });
 
     $('#add-section').on('click', function() {
       var idx = 'n' + (newCounter++);
       $('#sections-list').append($('#sec-template').html().replace(/__IDX__/g, idx));
       var $ta = $('#sections-list .sec-row').last().find('.sec-lyrics');
-      $ta.each(function() { secAutoGrow(this); });
+      $ta.each(function() { secAutoGrow(this); visInit(this); });
       $ta.focus();
       formChanged = true;
     });
@@ -702,6 +1214,7 @@ $(document).ready(function() {
       } else {
         $row.remove();                          // never-saved row: just drop it
       }
+      visUpdateAll();
       formChanged = true;
     });
 
@@ -716,6 +1229,7 @@ $(document).ready(function() {
       var bottom = $row.find('.sec-lyrics').val().replace(/^\n+/, '');
       $prevTa.val(top + (top !== '' ? '\n\n' : '') + bottom);
       secAutoGrow($prevTa[0]);
+      visRefresh($prevTa[0]);
       if (parseInt($row.find('.sec-id').val(), 10) > 0) {
         $row.find('.sec-del-flag').val('1');
         $row.slideUp(150);
@@ -723,6 +1237,7 @@ $(document).ready(function() {
         $row.remove();
       }
       $prevTa.focus();
+      visUpdateAll();
       formChanged = true;
     });
 
@@ -747,6 +1262,12 @@ $(document).ready(function() {
     // pattern (parent -> parent,child), so arrangements keep their repeats.
     $('#sections-list').on('click', '.sec-split', function() {
       var $row = $(this).closest('.sec-row');
+      if ($row.hasClass('vis-on')) {   // the Visual view has no text cursor to split at
+        $row.find('.vis-note').remove();
+        $('<div class="vis-note">').text(visText.splitNote).insertAfter($row.find('.sec-controls'))
+          .delay(2500).fadeOut(400, function() { $(this).remove(); });
+        return;
+      }
       var ta   = $row.find('.sec-lyrics')[0];
       var pos  = (ta.selectionStart == null) ? ta.value.length : ta.selectionStart;
       var top    = ta.value.slice(0, pos).replace(/\n+$/, '');
@@ -768,8 +1289,87 @@ $(document).ready(function() {
       $new.find('.sec-split-parent').val($row.attr('data-idx'));
       $new.insertAfter($row);
       secAutoGrow($new.find('.sec-lyrics')[0]);
+      visInit($new.find('.sec-lyrics')[0]);
       $new.find('select[name$="[type]"]').focus();   // its type is unset — prompt for one
       formChanged = true;
+    });
+
+    // --- Visual view of each section ---
+    $('#vis-pop').appendTo('body');   // out of the page layout, so it can be placed by page coordinates
+
+    $('#sections-list').on('click', '.vis-tab', function() {
+      visSetMode(visState(this), $(this).data('mode'));
+    });
+    // Every section at once. An empty section stays in Text, where it can be typed into.
+    $('#vis-all').on('click', '.vis-tab', function() {
+      var mode = $(this).data('mode');
+      // Colour the button now, and give the browser a moment to show it before the slower
+      // work of redrawing every section; visUpdateAll() then sets the true state.
+      $('#vis-all .vis-tab').removeClass('vis-active');
+      $(this).addClass('vis-active');
+      setTimeout(function() {
+        $('#sections-list .sec-lyrics').each(function() {
+          if (mode === 'visual' && this.value.trim() === '') return;
+          visSetMode($(this).data('vis'), mode);
+        });
+        visUpdateAll();
+      }, 30);
+    });
+
+    // A click on a character: add a chord there, or edit the one already there.
+    $('#sections-list').on('click', '.vis-body:not(.vis-preview) .vis-ch', function() {
+      var st = visState(this), n = +$(this).closest('.vis-line').attr('data-n'), pos = +$(this).attr('data-pos');
+      var ci = visChordAt(st.lines[n], pos);
+      var anchor = ci >= 0 ? $(this).closest('.vis-body').find('.vis-chord[data-ci="' + ci + '"]')[0] : this;
+      visOpenPop(st, n, pos, ci, anchor);
+    });
+
+    $('#sections-list').on('click', '.vis-body:not(.vis-preview) .vis-chord.vis-has', function() {
+      var st = visState(this), n = +$(this).closest('.vis-line').attr('data-n'), ci = +$(this).attr('data-ci');
+      visOpenPop(st, n, st.lines[n].chords[ci].pos, ci, this);
+    });
+
+    $('#sections-list').on('click', '.vis-rom', function() {
+      var st = visState(this), n = +$(this).closest('.vis-line').attr('data-n'), line = st.lines[n];
+      line.marker = line.marker ? '' : '[r]';
+      visChanged(st, n);
+    });
+
+    // Editing a line's words: chords follow their characters as the text changes.
+    $('#sections-list').on('click', '.vis-edit', function() {
+      visStartEdit(visState(this), +$(this).closest('.vis-line').attr('data-n'));
+    });
+    $('#sections-list').on('input', '.vis-line-in', function() {
+      var st = visState(this), line = st.lines[st.editing];
+      var clean = this.value.replace(/[\[\]]/g, '');
+      if (clean !== this.value) this.value = clean;
+      visRemapChords(line, line.text, clean);
+      line.text = clean;
+      $(this).siblings('.vis-preview').replaceWith(visLineBody(line).addClass('vis-preview'));
+    });
+    $('#sections-list').on('keydown', '.vis-line-in', function(e) {
+      if (e.isComposing) return;
+      if (e.key === 'Enter') { e.preventDefault(); visFinishEdit(visState(this), true); }
+      else if (e.key === 'Escape') { e.stopPropagation(); visFinishEdit(visState(this), false); }
+    });
+    $('#sections-list').on('focusout', '.vis-line-in', function() {
+      var st = visState(this);
+      if (st) visFinishEdit(st, true);
+    });
+
+    $('#vis-pop').on('click', '.vis-chip', function() { visCommitPop($(this).attr('data-chord')); });
+    $('#vis-pop').on('click', '.vis-ok', function() { visCommitPop($('#vis-pop-in').val()); });
+    $('#vis-pop').on('click', '.vis-left', function() { visNudgePop(-1); });
+    $('#vis-pop').on('click', '.vis-right', function() { visNudgePop(1); });
+    $('#vis-pop').on('click', '.vis-del', function() { visCommitPop(''); });
+    $('#vis-pop-in').on('keydown', function(e) {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); visCommitPop(this.value); }
+    });
+    $(document).on('mousedown touchstart', function(e) {
+      if (visPop && !$(e.target).closest('#vis-pop').length) visClosePop();
+    });
+    $(document).on('keydown', function(e) {
+      if (e.key === 'Escape') visClosePop();
     });
   }
 
@@ -825,7 +1425,8 @@ $(document).ready(function() {
   $('.help-modal').on('click', function(e) {
     e.preventDefault();
     e.stopPropagation();
-    $('#lyrics-help').dialog('open');
+    // Sized at each opening, so it fits whatever width the window is now.
+    $('#lyrics-help').dialog('option', 'width', Math.min(500, $(window).width() - 16)).dialog('open');
   });
 
 <?php if ($transposeFrom !== ''): ?>

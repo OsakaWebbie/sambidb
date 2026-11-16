@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SambiDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-15 23:25+0900\n"
-"PO-Revision-Date: 2026-11-15 23:40+0900\n"
+"POT-Creation-Date: 2026-11-16 15:08+0900\n"
+"PO-Revision-Date: 2026-11-16 15:40+0900\n"
 "Last-Translator: Karen Ellrick <osakawebbie@gmail.com>\n"
 "Language-Team: Karen Ellrick\n"
 "Language: ja\n"
@@ -135,7 +135,7 @@ msgstr "ユーザーを削除しました。"
 msgid "User not found."
 msgstr "ユーザーは見つかりませんでした。"
 
-#: ajax_action.php:219 edit.php:577
+#: ajax_action.php:219 edit.php:724
 msgid "Please choose a type for every section."
 msgstr "すべてのセクションの種類を選択してください。"
 
@@ -156,11 +156,11 @@ msgstr ""
 "セクションの一つが長すぎます（%1$d文字、最大%2$d文字）。短くするか、分割して"
 "ください。"
 
-#: ajax_action.php:240 edit.php:618
+#: ajax_action.php:240 edit.php:767
 msgid "Remarks is too long (maximum 2000 characters). Please shorten it."
 msgstr "備考が長すぎます。2000文字以内にしてください。"
 
-#: ajax_action.php:245 edit.php:601
+#: ajax_action.php:245 edit.php:750
 msgid "Please choose the original language."
 msgstr "原曲の言語を選択してください。"
 
@@ -236,7 +236,8 @@ msgstr "タグ名："
 msgid "Add or Rename"
 msgstr "追加または名前変更"
 
-#: db_settings.php:33 db_settings.php:56 db_settings.php:102 song.php:611
+#: db_settings.php:33 db_settings.php:56 db_settings.php:102 edit.php:637
+#: song.php:611
 msgid "Delete"
 msgstr "削除"
 
@@ -313,12 +314,12 @@ msgstr "（最大16文字、スペースなし）"
 msgid "Language for Interface"
 msgstr "インタフェースの言語"
 
-#: db_settings.php:86 edit.php:148 edit.php:346 edit.php:423 list.php:177
+#: db_settings.php:86 edit.php:148 edit.php:464 edit.php:541 list.php:177
 #: list.php:271 song.php:377 user_settings.php:45
 msgid "English"
 msgstr "英語"
 
-#: db_settings.php:87 edit.php:149 edit.php:347 edit.php:423 list.php:178
+#: db_settings.php:87 edit.php:149 edit.php:465 edit.php:541 list.php:178
 #: list.php:272 song.php:377 user_settings.php:46
 msgid "Japanese"
 msgstr "日本語"
@@ -439,7 +440,7 @@ msgstr "新規曲を保存"
 msgid "Save Changes"
 msgstr "変更を保存"
 
-#: edit.php:123 edit.php:344
+#: edit.php:123 edit.php:462
 msgid "Select…"
 msgstr "選択…"
 
@@ -484,74 +485,82 @@ msgstr "前のセクションと結合"
 msgid "Remove"
 msgstr "削除"
 
-#: edit.php:321
+#: edit.php:166 edit.php:577
+msgid "Text"
+msgstr "テキスト"
+
+#: edit.php:166 edit.php:577
+msgid "Visual"
+msgstr "ビジュアル"
+
+#: edit.php:439
 msgid "Save & Mark Reviewed"
 msgstr "保存して確認済みにする"
 
-#: edit.php:334 event_use.php:233 list.php:163
+#: edit.php:452 event_use.php:233 list.php:163
 msgid "Original Title"
 msgstr "原曲名"
 
-#: edit.php:335
+#: edit.php:453
 msgid "The title in the language the song was written in"
 msgstr "曲が書かれた言語での曲名"
 
-#: edit.php:341 list.php:179
+#: edit.php:459 list.php:179
 msgid "Original Language"
 msgstr "原曲の言語"
 
-#: edit.php:351 event_use.php:234 list.php:171
+#: edit.php:469 event_use.php:234 list.php:171
 msgid "Translated Title"
 msgstr "翻訳曲名"
 
-#: edit.php:352
+#: edit.php:470
 msgid "The title in the other language, if the song has been translated"
 msgstr "曲が翻訳されている場合、もう一方の言語での曲名"
 
-#: edit.php:360 event_use.php:125 index.php:123 list.php:204 pdflayout.php:100
+#: edit.php:478 event_use.php:125 index.php:123 list.php:204 pdflayout.php:100
 msgid "Key"
 msgstr "調"
 
-#: edit.php:366 event_use.php:125 index.php:115 list.php:197
+#: edit.php:484 event_use.php:125 index.php:115 list.php:197
 msgid "Tempo"
 msgstr "テンポ"
 
-#: edit.php:369 index.php:118
+#: edit.php:487 index.php:118
 msgid "Fast"
 msgstr "速い"
 
-#: edit.php:370 index.php:119
+#: edit.php:488 index.php:119
 msgid "Medium"
 msgstr "中"
 
-#: edit.php:371 index.php:120
+#: edit.php:489 index.php:120
 msgid "Slow"
 msgstr "ゆっくり"
 
-#: edit.php:382 list.php:239
+#: edit.php:500 list.php:239
 msgid "Composer"
 msgstr "作曲家"
 
-#: edit.php:387 list.php:246
+#: edit.php:505 list.php:246
 msgid "Copyright"
 msgstr "著作権"
 
-#: edit.php:399
+#: edit.php:517
 msgid "Pattern"
 msgstr "パターン"
 
-#: edit.php:400
+#: edit.php:518
 msgid ""
 "Pattern for PDF/Powerpoint output, e.g. ABABB. Sections in the lyrics are "
 "divided by blank lines."
 msgstr ""
 "PDF・Powerpoint出力用のパターン（例：ABABB、セクションは空行で区切られます）"
 
-#: edit.php:407 edit.php:610 pdflayout.php:307 pdflayout.php:475
+#: edit.php:525 edit.php:759 pdflayout.php:307 pdflayout.php:475
 msgid "Instructions"
 msgstr "指示"
 
-#: edit.php:408
+#: edit.php:526
 msgid ""
 "Notes for playing (intro, etc.). Put [brackets] around pattern descriptions "
 "and other text not needed when generating the full arrangement."
@@ -559,11 +568,11 @@ msgstr ""
 "イントロなど。フルパターンで出力する時に不要なパターン指示やその他のテキスト"
 "は［角括弧］で囲んでください。"
 
-#: edit.php:413 event_use.php:125 index.php:124 list.php:253
+#: edit.php:531 event_use.php:125 index.php:124 list.php:253
 msgid "Remarks"
 msgstr "備考"
 
-#: edit.php:414
+#: edit.php:532
 msgid ""
 "Notes and references, such as albums, videos, sheet music, web pages, and "
 "comments about the audio recordings"
@@ -571,25 +580,25 @@ msgstr ""
 "メモや参照資料：アルバム、動画、楽譜、ウェブページ、オーディオ録音についての"
 "備考など"
 
-#: edit.php:419
+#: edit.php:537
 msgid "Upload Audio"
 msgstr "オーディオファイルをアップロード"
 
-#: edit.php:420
+#: edit.php:538
 #, php-format
 msgid "MP3 format only; maximum file size: %s"
 msgstr "MP3形式のみ、%s 以下のファイルサイズ"
 
-#: edit.php:429
+#: edit.php:547
 msgid "(Already uploaded. Choose a file only to replace it.)"
 msgstr ""
 "（アップロード済みです。置き換える場合のみファイルを選択してください。）"
 
-#: edit.php:437
+#: edit.php:555
 msgid "Transpose whole song to different key:"
 msgstr "曲全体を別の調に移調："
 
-#: edit.php:438
+#: edit.php:556
 msgid ""
 "Rewrites the chords and the Key in this form. Nothing is stored until you "
 "save, so you can look it over first, or leave without saving."
@@ -597,27 +606,95 @@ msgstr ""
 "このフォーム内のコードと調を書き換えます。保存するまでは何も記録されないの"
 "で、先に確認することも、保存せずに離れることもできます。"
 
-#: edit.php:445
+#: edit.php:563
 msgid "Transpose"
 msgstr "移調"
 
-#: edit.php:455 edit.php:581
+#: edit.php:574 edit.php:730
 msgid "Sections"
 msgstr "セクション"
 
-#: edit.php:467
+#: edit.php:577
+msgid "Switch all to:"
+msgstr "すべて切り替え："
+
+#: edit.php:588
 msgid "Add Section"
 msgstr "セクションを追加"
 
-#: edit.php:472 edit.php:608
+#: edit.php:593 edit.php:757
 msgid "Lyrics & Chords"
 msgstr "歌詞とコード"
 
-#: edit.php:485
-msgid "Chord Formatting Help"
-msgstr "コード記法ヘルプ"
+#: edit.php:606
+msgid "Lyrics & Chords Help"
+msgstr "歌詞とコードのヘルプ"
 
-#: edit.php:486
+#: edit.php:608
+msgid "Visual view"
+msgstr "ビジュアル表示"
+
+#: edit.php:608
+msgid "chords are shown above the lyrics"
+msgstr "コードが歌詞の上に表示されます"
+
+#: edit.php:610
+msgid ""
+"Click a character to put a chord above it. Type the chord, or pick one from "
+"the list: chords already used in this song, then common chords for the "
+"song's key."
+msgstr ""
+"文字をクリックすると、その上にコードを置けます。コードを入力するか、リストか"
+"ら選んでください。リストには、この曲で使用済みのコード、続いて曲の調でよく使"
+"うコードが並びます。"
+
+#: edit.php:611
+msgid "To change or delete a chord, click the chord or the character below it."
+msgstr ""
+"コードを変更・削除するには、そのコードまたはその下の文字をクリックしてくださ"
+"い。"
+
+#: edit.php:612
+#, php-format
+msgid ""
+"To move a chord, click it and use %1$s and %2$s to shift it one character "
+"left or right."
+msgstr ""
+"コードを移動するには、コードをクリックし、%1$s と %2$s で1文字ずつ左右にずら"
+"してください。"
+
+#: edit.php:613
+#, php-format
+msgid ""
+"Click %s at the end of a line to correct its words. The chords stay with "
+"their syllables."
+msgstr ""
+"行末の %s をクリックすると、その行の歌詞を修正できます。コードは元の音節に付"
+"いたままです。"
+
+#: edit.php:614
+msgid ""
+"Click R at the start of a line to mark it as Japanese lyrics written in "
+"romaji."
+msgstr ""
+"行頭の R をクリックすると、その行をローマ字で書かれた日本語の歌詞として指定で"
+"きます。"
+
+#: edit.php:615
+msgid "To add or remove lines, or to split a section, switch to Text."
+msgstr ""
+"行の追加・削除やセクションの分割をするには、テキスト表示に切り替えてくださ"
+"い。"
+
+#: edit.php:617
+msgid "Text view"
+msgstr "テキスト表示"
+
+#: edit.php:617
+msgid "for typing or pasting lyrics"
+msgstr "歌詞の入力や貼り付け用"
+
+#: edit.php:619
 msgid ""
 "Chords go in [square brackets] just before the syllable where the chord is "
 "played:"
@@ -625,7 +702,7 @@ msgstr ""
 "コードを入力するには、一緒に歌う最初の音節の直前に入れて［角括弧］で囲んでく"
 "ださい。例："
 
-#: edit.php:488
+#: edit.php:621
 msgid ""
 "If a kanji character represents multiple syllables and the chord is not "
 "played with the first one, you can use spaces to control the location:"
@@ -633,34 +710,41 @@ msgstr ""
 "漢字が複数の音節を表す場合で、コードが最初の音節ではないときは、スペースで位"
 "置を調整できます。例："
 
-#: edit.php:490
+#: edit.php:623
 msgid "To indicate Japanese lyrics written in romaji, start the line with [r]:"
 msgstr ""
 "日本語の歌詞をローマ字で書く場合は、行の先頭に[r]を入れてください。例："
 
-#: edit.php:492
-msgid ""
-"To mark a section that the \"Main sections only\" option leaves out (e.g. a "
-"chorus with a repeated last line for the ending), precede it with a line "
-"containing only hyphens:"
-msgstr ""
-"「本編のみ」オプションで除外されるセクション（例：曲の終わりにコーラスの最後"
-"の行を繰り返す部分）を示すには、その前にハイフンのみの行を置いてください："
+#: edit.php:631
+msgid "chord"
+msgstr "コード"
 
-#: edit.php:559
+#: edit.php:632
+msgid "OK"
+msgstr "OK"
+
+#: edit.php:635
+msgid "Move left"
+msgstr "左へ移動"
+
+#: edit.php:636
+msgid "Move right"
+msgstr "右へ移動"
+
+#: edit.php:706
 msgid "A \"[\" bracket is opened but never closed."
 msgstr "「[」に対応する「]」が抜けています。"
 
-#: edit.php:560
+#: edit.php:707
 msgid "A closing \"]\" has no matching \"[\"."
 msgstr "「]」に対応する「[」が抜けています。"
 
-#: edit.php:561
+#: edit.php:708
 #, php-format
 msgid "Problem with the brackets in %1$s, line %2$s:"
 msgstr "%1$s の %2$s 行目の角括弧に問題があります："
 
-#: edit.php:584
+#: edit.php:733
 msgid ""
 "One section is too long ({COUNT} characters, maximum 3000). Please shorten "
 "it or split it."
@@ -668,19 +752,19 @@ msgstr ""
 "セクションの一つが長すぎます（{COUNT}文字、最大3000文字）。短くするか、分割し"
 "てください。"
 
-#: edit.php:596
+#: edit.php:745
 msgid "Please enter the title!"
 msgstr "タイトルを入力してください！"
 
-#: edit.php:613
+#: edit.php:762
 msgid "Instructions is too long (maximum 250 characters). Please shorten it."
 msgstr "指示が長すぎます。250文字以内にしてください。"
 
-#: edit.php:626
+#: edit.php:775
 msgid "Only MP3 files can be accepted for audio."
 msgstr "オーディオファイルはMP3形式のみ受け付けます。"
 
-#: edit.php:631 edit.php:797
+#: edit.php:780 edit.php:1397
 #, php-format
 msgid ""
 "The selected file is too large (%1$s, limit: %2$s). Please choose a smaller "
@@ -689,7 +773,7 @@ msgstr ""
 "選択されたファイルが大きすぎます（%1$s、上限：%2$s）。より小さいファイルを選"
 "んでください。"
 
-#: edit.php:646
+#: edit.php:795
 msgid ""
 "Pattern letter {LETTER} (and any higher letters) refers to a section that "
 "doesn't exist. The Lyrics have only {COUNT} section(s) (separated by blank "
@@ -699,26 +783,42 @@ msgstr ""
 "ています。歌詞にはセクションが {COUNT} 個しかありません（空行またはダッシュで"
 "区切られます）。パターンを修正するか、セクションを追加してください。"
 
-#: edit.php:888
+#: edit.php:820
+msgid "Switch to Text view to split a section."
+msgstr "セクションを分割するには、テキスト表示に切り替えてください。"
+
+#: edit.php:821
+msgid "Bracket problem on this line - fix it in the Text view"
+msgstr "この行の角括弧に問題があります - テキスト表示で修正してください"
+
+#: edit.php:822
+msgid "Romaji line"
+msgstr "ローマ字の行"
+
+#: edit.php:823
+msgid "Edit the words on this line"
+msgstr "この行の歌詞を編集"
+
+#: edit.php:1489
 msgid "Transpose failed. Please try again or check with the administrator."
 msgstr ""
 "移調に失敗しました。もう一度お試しいただくか、管理者にお問い合わせください。"
 
-#: edit.php:906
+#: edit.php:1507
 msgid "Saving..."
 msgstr "保存中..."
 
-#: edit.php:925
+#: edit.php:1526
 msgid "Saved."
 msgstr "保存しました。"
 
-#: edit.php:937
+#: edit.php:1538
 #, php-format
 msgid "Upload failed. The file may exceed the %s limit."
 msgstr ""
 "アップロードに失敗しました。ファイルが%sの上限を超えている可能性があります。"
 
-#: edit.php:938 song.php:650 song.php:703
+#: edit.php:1539 song.php:650 song.php:703
 msgid "Save failed. Please try again or check with the administrator."
 msgstr ""
 "保存に失敗しました。もう一度お試しいただくか、管理者にお問い合わせください。"
@@ -1795,6 +1895,18 @@ msgstr "確証のため、現在のパスワードを入力してください。
 #: user_settings.php:70
 msgid "The two new password entries do not match."
 msgstr "入力された二つのパスワードは異なります。"
+
+#~ msgid "Chord Formatting Help"
+#~ msgstr "コード記法ヘルプ"
+
+#~ msgid ""
+#~ "To mark a section that the \"Main sections only\" option leaves out (e.g. "
+#~ "a chorus with a repeated last line for the ending), precede it with a "
+#~ "line containing only hyphens:"
+#~ msgstr ""
+#~ "「本編のみ」オプションで除外されるセクション（例：曲の終わりにコーラスの最"
+#~ "後の行を繰り返す部分）を示すには、その前にハイフンのみの行を置いてくださ"
+#~ "い："
 
 #~ msgid "(never used)"
 #~ msgstr "（未使用）"
