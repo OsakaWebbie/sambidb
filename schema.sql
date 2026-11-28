@@ -56,7 +56,8 @@ CREATE TABLE `history` (
   `EventID` mediumint(8) unsigned NOT NULL DEFAULT 0,
   `UseDate` date NOT NULL DEFAULT '0000-00-00',
   `UseOrder` tinyint(4) NOT NULL DEFAULT 0,
-  `SectionID` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '0 = whole-song (legacy); else the section sung',
+  `Sections` varchar(1000) NOT NULL DEFAULT '' COMMENT 'Comma-delimited SectionIDs in sung order, repeats allowed; empty = whole song',
+  `Languages` varchar(10) NOT NULL DEFAULT '' COMMENT 'Languages sung: en, jp or en,jp',
   PRIMARY KEY (`EventID`,`UseDate`,`UseOrder`),
   KEY `fk_history_song` (`SongID`),
   CONSTRAINT `fk_history_event` FOREIGN KEY (`EventID`) REFERENCES `event` (`EventID`),
@@ -84,7 +85,7 @@ CREATE TABLE `pattern` (
   `Label` varchar(60) NOT NULL DEFAULT '' COMMENT 'e.g. "EN only", "Bilingual (JP primary)"',
   `IsDefault` tinyint(1) unsigned NOT NULL DEFAULT 0 COMMENT 'The arrangement task.php selects first',
   `Transpose` tinyint(4) NOT NULL DEFAULT 0 COMMENT 'Semitone offset -6..+6 preselected for this arrangement',
-  `Sections` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '' COMMENT 'Comma-delimited SectionIDs, repeats allowed',
+  `Sections` varchar(1000) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '' COMMENT 'Comma-delimited SectionIDs, repeats allowed',
   PRIMARY KEY (`PatternID`),
   KEY `SongID` (`SongID`),
   CONSTRAINT `fk_pattern_song` FOREIGN KEY (`SongID`) REFERENCES `song` (`SongID`)
@@ -220,4 +221,4 @@ CREATE TABLE `user` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
--- 2026-11-15 18:24:53 UTC
+-- 2026-11-28 09:41:26 UTC

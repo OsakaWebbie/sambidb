@@ -18,6 +18,7 @@ $sql = "SELECT SongID,OrigTitle,AltTitle,Composer,Copyright,SongKey,Lyrics,".
 $result = sqlquery_checked($sql);
 
 $songs = array();
+$songOf = array();
 while ($song = mysqli_fetch_object($result)) {
   if (!isset($_GET['trans'.$song->SongID])) {
     $_GET['trans'.$song->SongID] = 0;
@@ -31,10 +32,10 @@ while ($song = mysqli_fetch_object($result)) {
   (($song->Composer && $song->Copyright) ? ($_GET['copy2']?'\\\\*\n':'; ') : '').
   (($song->Copyright!='' && $song->Copyright!='Public Domain') ? '©' : '').escape_all($song->Copyright);
   $songs['s'.$song->SongID.'k'] = preg_replace('/^([A-G][#b]?m?).*$/','$1',$song->SongKey);
-  $i = 0;
   foreach (get_song_sections($song) as $s) {
-    $songs['s'.$song->SongID.chr($i+65)] = $s->lyrics;
-    $i++;
+    if ($s->id < 1) continue;
+    $songs[$s->id] = $s->lyrics;
+    $songOf[$s->id] = $song->SongID;   // for transposing a section's chords with its own song
   }
 }
 
@@ -135,11 +136,17 @@ foreach ($steps as $step) {
     echo ($format->NumColumns>1) ? "\\columnbreak\n" : "\\newpage\n";
     $step = substr($step,3);
   }
-  if (!preg_match('/s([0-9]*)(.)/',$step,$matches)) continue;
-  //print_r($matches);
-  $key = $matches[0];
-  $songid = $matches[1];
-  $piecetype = $matches[2];
+  // Steps: s123t / s123i / s123c = song 123's title / instructions / credit; a bare number such as
+  // 9999 = that SectionID. Optional "br-" prefix = column/page break before; "-ch" suffix = with chords.
+  if (preg_match('/^s([0-9]+)([tic])/',$step,$matches)) {
+    $key = $matches[0];
+    $songid = $matches[1];
+    $piecetype = $matches[2];
+  } elseif (preg_match('/^([0-9]+)/',$step,$matches) && isset($songOf[$matches[1]])) {   // not set = deleted since the layout page loaded
+    $key = $matches[1];
+    $songid = $songOf[$key];
+    $piecetype = 'section';
+  } else continue;
   $printchords = strpos($step,'-ch')!==FALSE;
   
   switch(substr($piecetype,0,1)) {

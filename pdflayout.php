@@ -15,18 +15,71 @@ if (isset($_GET['action']) && $_GET['action'] === 'PdfFormatData') {
   exit;
 }
 
+// Record the layout as a usage session. songs = JSON, in order: [{sid, secs:[SectionID,...]}, ...]
+if (($_POST['action'] ?? '') === 'UsageSave') {
+  header('Content-Type: application/json;charset=utf-8');
+  if ($_SESSION['access'] < 1) { echo json_encode(['success' => false, 'error' => _('Access denied.')]); exit; }
+  $event_id = intval($_POST['event_id'] ?? 0);
+  $use_date = $_POST['use_date'] ?? '';
+  $songs = json_decode($_POST['songs'] ?? '', true);
+  if (!$event_id || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $use_date) || !is_array($songs) || !$songs) {
+    echo json_encode(['success' => false, 'error' => 'Missing parameters.']);
+    exit;
+  }
+  if (empty($_POST['confirmed'])) {
+    $old = [];
+    $res = sqlquery_checked("SELECT song.OrigTitle, song.AltTitle FROM history LEFT JOIN song ON song.SongID=history.SongID ".
+                            "WHERE EventID=$event_id AND UseDate='$use_date' ORDER BY UseOrder");
+    while ($r = mysqli_fetch_object($res)) $old[] = title_combo($r->OrigTitle, $r->AltTitle);
+    if ($old) { echo json_encode(['success' => false, 'exists' => $old]); exit; }
+  }
+  $rows = [];
+  foreach ($songs as $s) {
+    $sid = intval($s['sid'] ?? 0);
+    $song = mysqli_fetch_object(sqlquery_checked("SELECT SongID, OrigTitle, OrigLang FROM song WHERE SongID=$sid"));
+    if (!$song) continue;
+    $langOf = [];   // SectionID => language, for this song only
+    $res = sqlquery_checked("SELECT SectionID, Language FROM section WHERE SongID=$sid");
+    while ($r = mysqli_fetch_object($res)) $langOf[(int)$r->SectionID] = $r->Language;
+    $secs = array_values(array_filter(array_map('intval', $s['secs'] ?? []), fn($id) => isset($langOf[$id])));
+    // No sections listed = the whole song: every language it has, or its original language if it has no sections.
+    $sung = $secs ? array_map(fn($id) => $langOf[$id], $secs) : ($langOf ? array_values($langOf) : [$song->OrigLang]);
+    $languages = implode(',', array_intersect(['en', 'jp'], $sung));
+    $sections = implode(',', $secs);
+    if ($languages === '' || strlen($sections) > 1000) {
+      echo json_encode(['success' => false, 'error' => sprintf(_('This song cannot be recorded as it is: %s'), $song->OrigTitle)]);
+      exit;
+    }
+    $rows[] = [$sid, $sections, $languages];
+  }
+  save_usage_session($event_id, $use_date, $rows);
+  echo json_encode(['success' => true, 'count' => count($rows)]);
+  exit;
+}
+
 pageheader(_("Layout Prep for PDF or Powerpoint"), 1);
 
 
-$sql = "SELECT * from song WHERE SongID IN ($sid_list) ORDER BY FIELD(SongID,$sid_list)";
-if (!$result = mysqli_query($db,$sql)) die("<b>SQL Error ".mysqli_errno($db).": ".mysqli_error($db)."</b><br><pre>[$sql]</pre>");
+// Two ways in: a list of songs (from task.php), or a recorded usage session (from event_use.php),
+// where each history row is one song with the sections and languages it was sung with.
+$session_eid = intval($_GET['eid'] ?? 0);
+$session_ud = preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['ud'] ?? '') ? $_GET['ud'] : '';
+$from_session = $session_eid && $session_ud !== '';
+if ($from_session) {
+  $result = sqlquery_checked("SELECT song.*, history.Sections AS UseSections, history.Languages AS UseLanguages ".
+      "FROM history JOIN song ON song.SongID=history.SongID ".
+      "WHERE history.EventID=$session_eid AND history.UseDate='$session_ud' ORDER BY history.UseOrder");
+  $session_sids = [];
+} else {
+  $sql = "SELECT * from song WHERE SongID IN ($sid_list) ORDER BY FIELD(SongID,$sid_list)";
+  if (!$result = mysqli_query($db,$sql)) die("<b>SQL Error ".mysqli_errno($db).": ".mysqli_error($db)."</b><br><pre>[$sql]</pre>");
+}
 
 ?>
 <script>
 var songs = {};
 <?php
 $html = '';
-$bad_songs = [];  // songs whose Pattern references nonexistent stanzas
 while ($song = mysqli_fetch_object($result)) {
   echo "songs['".$song->SongID."']={label:".json_encode(htmlspecialchars(title_combo($song->OrigTitle,$song->AltTitle),ENT_QUOTES)).",".
   "songkey:'".htmlspecialchars($song->SongKey,ENT_QUOTES)."',".
@@ -34,57 +87,31 @@ while ($song = mysqli_fetch_object($result)) {
   "copyright:'".($song->Copyright!="" && $song->Copyright!="Public Domain"?"©":"").htmlspecialchars($song->Copyright,ENT_QUOTES)."',".
   "instrshort:".json_encode(htmlspecialchars(mb_ereg_replace("\[[^\[]*\]","",$song->Instruction),ENT_QUOTES)).",".
   "instrlong:".json_encode(htmlspecialchars(mb_ereg_replace("\[|]","",$song->Instruction),ENT_QUOTES))."};\n";
+  if ($from_session) $session_sids[$song->SongID] = 1;
   $songpat = $_GET['pat'.$song->SongID] ?? ($_GET['pattern'] ?? 'allparts');
-  $is_conv = song_has_sections($song->SongID);
-  $letterOf = [];   // SectionID => letter (converted songs)
-  $langOf = [];     // letter => section language
-  $mainLetters = [];
-  if ($is_conv) {
-    $stanzas = [];
-    foreach (get_song_sections($song) as $i => $s) {
-      $stanzas[] = $s->lyrics;
-      $letterOf[$s->id] = chr($i + 65);
-      $langOf[chr($i + 65)] = $s->language;
-      if ($s->variant == 0) $mainLetters[] = chr($i + 65);
-    }
-  } elseif ($songpat=="basic") {
-    $tmp = preg_split("/\n-+\s*\n/u",rtrim($song->Lyrics));
-    $stanzas = preg_split("/\n\s*\n/u",rtrim($tmp[0]));
-  } else {
-    $stanzas = preg_split("/\n-*\s*\n/u",rtrim($song->Lyrics));
+  $secById = [];    // SectionID => section, in display order
+  foreach (get_song_sections($song) as $s) if ($s->id > 0) $secById[$s->id] = $s;
+  $main = array_keys(array_filter($secById, fn($s) => $s->variant == 0));
+  $seq = [];        // the SectionIDs to lay out, in order, repeats allowed
+  if ($from_session && $song->UseSections !== '') {                        // as recorded
+    $seq = array_map('intval', explode(',', $song->UseSections));
+  } elseif ($from_session) {                                               // whole-song use: each once, in the languages sung
+    $sung = explode(',', $song->UseLanguages);
+    $seq = array_filter($main, fn($id) => in_array($secById[$id]->language, $sung, true));
+  } elseif (substr($songpat,0,1)=="p" && ctype_digit(substr($songpat,1))) { // a specific stored pattern
+    $pid = intval(substr($songpat,1));
+    foreach (get_song_patterns($song) as $p) if ($p->id == $pid) { $seq = $p->sections; break; }
+  } elseif ($songpat=="pattern") {                                         // the default (first) stored pattern
+    $dp = get_song_patterns($song);
+    if ($dp) $seq = $dp[0]->sections;
   }
-  $linecounts = array();  //count lines excluding romaji ([r]...) lines
-  $stripped = array();  //version with chords/[r] brackets removed, for the tooltip and the (CSS-truncated) snippet
-  foreach ($stanzas as &$stanza) {
-    $nochords = preg_replace("#\[[^\[]*\]#","",$stanza);
-    $linecounts[] = count(preg_grep('/^\s*\[r\]/i', explode("\n", $stanza), PREG_GREP_INVERT));
-    $stripped[] = trim(mb_ereg_replace("  ","&nbsp;&nbsp;",htmlspecialchars($nochords,ENT_QUOTES)));
-    $stanza = trim(mb_ereg_replace("  ","&nbsp;&nbsp;",htmlspecialchars($stanza,ENT_QUOTES)));
-  }
-  if ($is_conv) {
-    $patternarray = array();
-    $seq = array();
-    if (substr($songpat,0,1)=="p" && ctype_digit(substr($songpat,1))) {    // a specific stored pattern
-      $pid = intval(substr($songpat,1));
-      foreach (get_song_patterns($song) as $p) if ($p->id == $pid) { $seq = $p->sections; break; }
-    } elseif ($songpat=="pattern") {                                        // the default (first) stored pattern
-      $dp = get_song_patterns($song);
-      if ($dp) $seq = $dp[0]->sections;
-    }
-    foreach ($seq as $secid) if (isset($letterOf[$secid])) $patternarray[] = $letterOf[$secid];
-    if (empty($patternarray))                                              // "all"/"allparts"/fallback: each once, no alternates
-      $patternarray = $mainLetters;
-  } elseif ($songpat=="pattern" && $song->Pattern!="") {
-    $patternarray = str_split(mb_ereg_replace("[^A-Z]","",$song->Pattern));
-  } else {
-    $patternarray = array();
-    for ($i=0;$i<count($stanzas);$i++) $patternarray[] = chr($i+65);
-  }
+  $seq = array_values(array_filter($seq, fn($id) => isset($secById[$id])));   // ids since deleted drop out
+  if (!$seq) $seq = $main;                                                  // "all"/"allparts"/fallback: each once, no alternates
   // Title choice ('o' original / 'a' translated / 'c' both): default to the language of the
   // arrangement's sections when they're all one language, otherwise both.
   $combo = title_combo($song->OrigTitle, $song->AltTitle);
   if ($combo !== $song->OrigTitle) {
-    $langs = array_unique(array_filter(array_map(fn($l) => $langOf[$l] ?? '', $patternarray)));
+    $langs = array_unique(array_map(fn($id) => $secById[$id]->language, $seq));
     $ttDefault = (count($langs) === 1 && $song->OrigLang !== '') ? (reset($langs) === $song->OrigLang ? 'o' : 'a') : 'c';
     $titleHtml = "<select name=\"tt".$song->SongID."\" class=\"title-choice\">";
     foreach (['o' => $song->OrigTitle, 'a' => $song->AltTitle, 'c' => $combo] as $v => $t)
@@ -93,8 +120,7 @@ while ($song = mysqli_fetch_object($result)) {
   } else {
     $titleHtml = "<span class=\"title\">".htmlspecialchars($song->OrigTitle, ENT_QUOTES)."</span>";
   }
-  $key = 65;  //the ASCII for "A"
-  $html .= "<li class=\"s".$song->SongID."t ui-state-default song".(trim($song->Lyrics)==""?" empty":"")."\">".
+  $html .= "<li class=\"s".$song->SongID."t song".($secById ? "" : " empty")."\">".
   "<div class=\"left\"><span class=\"drag-handle\">&#9776;</span><span class=\"songnum\"></span>".$titleHtml."<span class=\"songkey\"></span>";
   if (preg_match("/^[A-G]/",$song->SongKey)) {
     $html .= " <span class=\"keytrans\">(".htmlspecialchars(_('Key'),ENT_QUOTES).":".preg_replace("/^([A-G][#b]?m?).*$/","$1",$song->SongKey)."<select name='trans".$song->SongID."'>\n";
@@ -105,33 +131,29 @@ while ($song = mysqli_fetch_object($result)) {
   }
   $html .= "</div><div class=\"right\"><img src=\"graphics/copy.gif\" class=\"copy\" title=\"".htmlspecialchars(_('Duplicate'),ENT_QUOTES)."\">".
   "<img src=\"graphics/delete.gif\" class=\"delete\" title=\"".htmlspecialchars(_('Remove'),ENT_QUOTES)."\"></div><div class=\"clear\"></div>\n";
-  if (trim($song->Lyrics) != "") {
+  if ($secById) {
+    // Same codes as song.php's arrangement editor: language (and alternate) only when needed to tell rows apart.
+    $markLang = count(array_unique(array_column($secById, 'language'))) > 1 || array_filter($secById, fn($s) => $s->variant > 0);
     $html .= "  <ul>\n";
-    $has_bad_pattern = false;
-    foreach ($patternarray as $letter) {
-      $i = ord($letter)-65;
-      if (!isset($stanzas[$i])) {  // Pattern references a stanza that doesn't exist
-        $has_bad_pattern = true;
-        continue;
-      }
-      $html .= "    <li class='s".$song->SongID.$letter." ui-state-default stanza' title='".$stripped[$i].
-      "'>";
+    foreach ($seq as $id) {
+      $s = $secById[$id];
+      $code = ($s->abbr !== '' ? $s->abbr : '?').
+              ($markLang && $s->language !== '' ? '('.strtoupper($s->language[0]).($s->variant ?: '').')' : '');
+      $lines = count(preg_grep('/^\s*\[r\]/i', explode("\n", $s->lyrics), PREG_GREP_INVERT));   // romaji lines not counted
+      // Chords and [r] removed, for the tooltip and the (CSS-truncated) snippet
+      $plain = trim(mb_ereg_replace("  ","&nbsp;&nbsp;",htmlspecialchars(preg_replace("#\[[^\[]*\]#","",$s->lyrics),ENT_QUOTES)));
+      $html .= "    <li class='stanza' data-secid='".$id."' title='".$plain."'>";
       $html .= "<div class=\"left\"><span class=\"drag-handle\">&#9776;</span><img src=\"graphics/print.gif\" class=\"print\" title=\"".htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)."\">";
-      $html .= "<img src='graphics/".(preg_match('/\[[^rR]/ui',$stanzas[$i]) ? "guitar.gif' title=\"".htmlspecialchars(_('Turn chords on or off'),ENT_QUOTES)."\"" :
+      $html .= "<img src='graphics/".(preg_match('/\[[^rR]/ui',$s->lyrics) ? "guitar.gif' title=\"".htmlspecialchars(_('Turn chords on or off'),ENT_QUOTES)."\"" :
       "clear_pixel.gif' width='16'")." class='chords'>";
-      $html .= "[".$letter."]<span class=\"sec-snippet\">".$stripped[$i]."</span><span class=\"sec-lines\">(".$linecounts[$i].")</span>";
+      $html .= "<span class=\"sec-code\">".htmlspecialchars($code, ENT_QUOTES).":</span><span class=\"sec-snippet\">".$plain."</span><span class=\"sec-lines\">(".$lines.")</span>";
       $html .= "</div><div class=\"right\"><img src=\"graphics/copy.gif\" class=\"copy\" title=\"".htmlspecialchars(_('Duplicate'),ENT_QUOTES)."\"><img src=\"graphics/delete.gif\" class=\"delete\" title=\"".htmlspecialchars(_('Remove'),ENT_QUOTES)."\"></div><div class=\"clear\"></div></li>\n";
     }
     $html .= "  </ul>\n";
-    if ($has_bad_pattern) $bad_songs[] = $combo;
   }
   $html .= "</li>\n";
 }
-if (!empty($bad_songs)) {
-  echo "alert(".json_encode(_("These song(s) have a Pattern that references more sections than exist in the Lyrics ".
-      "(likely because the Lyrics were edited without updating the Pattern):")."\n\n".implode("\n", $bad_songs).
-      "\n\n"._("The output will skip the missing parts but may look wrong. You can edit the song(s) in another tab and then refresh this page.")).");\n";
-}
+if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdfgenerate/powerpoint still want it
 ?>
 </script>
 <style>
@@ -179,7 +201,10 @@ if (!empty($bad_songs)) {
   .drag-handle:active { cursor: grabbing; }
 
   #layout ul, #layout ul li ul { list-style-type: none; margin: 0; padding: 0; }
-  #layout ul li { margin: 3px 0 3px 0; padding: 4px; white-space:nowrap; background:#E0E0E0; }
+  #layout ul li { margin: 3px 0 3px 0; padding: 4px; white-space:nowrap; background:#E0E0E0;
+                  border: 1px solid var(--primary-medium); color: var(--primary-medium); }
+  #layout ul li.song > div.left { font-weight: bold; }
+  #layout .sec-code { flex: none; font-weight: bold; }
   #layout ul li.empty { background:#f0c0c0; border-color:#906060; }
   #layout ul li ul li { margin: 2px 3px 0px 10px; padding: 4px; white-space:nowrap; background:White; display:flex; align-items:center; }
   /* Section rows: the text shrinks (ellipsis) so the line count and icons stay on one line;
@@ -199,6 +224,8 @@ if (!empty($bad_songs)) {
   #layout ul li.song > div.left { white-space: normal; }
   #layout .keytrans { white-space: nowrap; }
   .ui-accordion .ui-accordion-content { padding: 0.5em !important; }
+  #usage-status { margin-left: 1em; padding: 4px 10px; border: 1px solid #2e7d32; border-radius: 4px;
+                  background: #e6f4ea; color: #1b5e20; font-weight: bold; white-space: nowrap; }
 </style>
 <div id="help-section">
   <div class="help" id="pdf-help" title="<?=_('How to make a PDF for printing or tablet')?>">
@@ -369,6 +396,30 @@ while ($row = mysqli_fetch_object($result)) {
                   class="ui-button ui-corner-all" style="font-size:120%; font-weight:bold; margin-top: 10px;">
       </div>
     </div>
+
+<?php if ($_SESSION['access'] > 0) { ?>
+    <!-- These controls have no name on purpose: they must not ride along to pdfgenerate/powerpoint. -->
+    <div id="usage-controls" class="output-section">
+      <label><strong><?=_('Event:')?></strong>
+        <select id="usage-event">
+          <option value=""><?=_('Select...')?></option>
+<?php
+  $default_event = $from_session ? $session_eid : intval($_SESSION['default_event'] ?? 0);
+  $result = sqlquery_checked("SELECT EventID, Event FROM event WHERE Active=1 ORDER BY IF(EventID=$default_event,0,1), Event");
+  while ($row = mysqli_fetch_object($result)) {
+    echo '          <option value="'.$row->EventID.'"'.($row->EventID == $default_event ? ' selected' : '').'>'.
+         htmlspecialchars($row->Event, ENT_QUOTES, 'UTF-8')."</option>\n";
+  }
+?>
+        </select></label>
+      <label style="margin-left:1em; white-space:nowrap;"><strong><?=_('Date Used:')?></strong>
+        <input type="text" id="usage-date" size="12" maxlength="10" value="<?=$session_ud?>"></label>
+      <div>
+        <button type="button" id="usage-save" class="ui-button ui-corner-all" style="font-size:120%; font-weight:bold; margin-top: 10px;"><?=_('Save as song usage')?></button>
+        <span id="usage-status" style="display:none;">&#10004; <?=_('Song usage saved.')?></span>
+      </div>
+    </div>
+<?php } ?>
   </div>
 </form>
 
@@ -471,7 +522,7 @@ while ($row = mysqli_fetch_object($result)) {
       $("#layout ul li.song").each(function() {
         thisid = this.className.match(/s([0-9]+)/)[1];
         if (songs[thisid][linkid].length) {
-          $(this).children("ul").prepend('<li class="s'+thisid+'i ui-state-default instr" title="'+songs[thisid][linkid]+
+          $(this).children("ul").prepend('<li class="s'+thisid+'i instr" title="'+songs[thisid][linkid]+
               '"><div class="left"><span class="drag-handle">&#9776;</span><img src="graphics/print.gif" class="print" title="<?=htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)?>"><span class="sec-snippet"><?=htmlspecialchars(_('Instructions'),ENT_QUOTES)?> ('+
               songs[thisid].label+')</span></div><div class="right"><img src="graphics/delete.gif" class="delete" title="<?=htmlspecialchars(_('Remove'),ENT_QUOTES)?>"></div><div class="clear"></div></li>');
         }
@@ -488,7 +539,7 @@ while ($row = mysqli_fetch_object($result)) {
       $("#layout ul li.song").each(function() {
         thisid = this.className.match(/s([0-9]+)/)[1];
         if (songs[thisid].composer.length || songs[thisid].copyright.length) {
-          html = '<li class="s'+thisid+'c ui-state-default copyright" title="'+
+          html = '<li class="s'+thisid+'c copyright" title="'+
               songs[thisid].composer+(linkid.match(/twoline/)?'\n':'; ')+songs[thisid].copyright+
               '"><div class="left"><span class="drag-handle">&#9776;</span><img src="graphics/print.gif" class="print" title="<?=htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)?>"><span class="sec-snippet"><?=htmlspecialchars(_('Copyright info'),ENT_QUOTES)?> ('+
               songs[thisid].label+')</span></div><div class="right"><img src="graphics/delete.gif" class="delete" title="<?=htmlspecialchars(_('Remove'),ENT_QUOTES)?>"></div><div class="clear"></div></li>';
@@ -540,6 +591,57 @@ while ($row = mysqli_fetch_object($result)) {
     $(this).toggleClass("colbreak");
   });
 
+// RECORD THE LAYOUT AS SONG USAGE
+  $("#usage-date").datepicker({ dateFormat: "yy-mm-dd" });
+
+  // Out: the songs as laid out, each with its section ids in order (output on/off is ignored).
+  function usage_songs() {
+    var list = [];
+    $("#layout > ul > li.song").each(function() {
+      var secs = [];
+      $(this).find("li.stanza").each(function() { secs.push($(this).data("secid")); });
+      list.push({ sid: this.className.match(/s([0-9]+)/)[1], secs: secs });
+    });
+    return list;
+  }
+
+  function usage_save(confirmed) {
+    $.post("pdflayout.php", {
+      action: "UsageSave",
+      event_id: $("#usage-event").val(),
+      use_date: $("#usage-date").val(),
+      songs: JSON.stringify(usage_songs()),
+      confirmed: confirmed ? 1 : ""
+    }, function(r) {
+      if (r.success) {
+        $("#usage-status").show();
+      } else if (r.exists) {
+        if (confirm(<?=json_encode(_('There is already a song session for this event and date. Replace it?'))?> + "\n\n" + r.exists.join("\n"))) usage_save(true);
+      } else {
+        alert(r.error);
+      }
+    }, "json");
+  }
+
+  // "Saved" stays until something that would be saved differently changes.
+  function usage_unsaved() { $("#usage-status").hide(); }
+  $("#usage-event, #usage-date").on("change", usage_unsaved);
+  $("#layout").on("sortupdate", usage_unsaved);
+  $("#layout").on("click", "img.copy, img.delete", usage_unsaved);
+
+  $("#usage-save").click(function() {
+    usage_unsaved();
+    if ($("#usage-event").val() === "") { alert(<?=json_encode(_('Please select an event.'))?>); return; }
+    try {
+      if ($("#usage-date").val() === "") throw 0;
+      $.datepicker.parseDate("yy-mm-dd", $("#usage-date").val());
+    } catch (err) {
+      alert(<?=json_encode(_('Date is invalid.'))?>);
+      return;
+    }
+    usage_save(false);
+  });
+
 // DIFFERENTIATE BETWEEN PDF AND TXT GENERATION
   $("#layoutform input[type='submit']").click(function(e) {
     $("#layoutform").attr("action", $(this).attr("id")+'.php');
@@ -558,8 +660,9 @@ while ($row = mysqli_fetch_object($result)) {
     var items = [];
     $('#layout ul li').each(function() { // For each song title
       if (!$(this).children("div").children("img[src='graphics/noprint.gif']").length) {  //build the form field with the parts in order
+        // A section is its bare SectionID; a song's title/instructions/credit is s<SongID>t/i/c.
         items.push(($(this).hasClass("colbreak") ? "br-" : "")+
-            this.className.match(/(s[0-9]+[A-Za-z-]*)/)[1]+
+            ($(this).hasClass("stanza") ? $(this).data("secid") : this.className.match(/(s[0-9]+[tic])/)[1])+
             ($(this).children("div").children("img[src='graphics/guitar.gif']").length ? "-ch" : ""));
       }
     });

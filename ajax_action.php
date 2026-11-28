@@ -374,6 +374,33 @@ switch ($_REQUEST['action'] ?? '') {
             sqlquery_checked("UPDATE pattern SET Sections='".h2d($newsec)."' WHERE PatternID=".intval($pid)." LIMIT 1");
         }
       }
+
+      // Usage history lists. A removed section drops out. A section combined into another
+      // becomes that one — unless it was sung right after it, where the pair is now one section.
+      if ($deleted) {
+        $into = array();   // deleted id => id of the section that absorbed it (0 = none)
+        foreach ($rows as $r) {
+          $id = intval($r['id'] ?? 0);
+          if (empty($r['delete']) || $id < 1) continue;
+          $t = (string)($r['combine_into'] ?? '');
+          for ($hop = 0; $hop < 50 && $t !== '' && !empty($rows[$t]['delete']); $hop++)   // absorber was itself combined away
+            $t = (string)($rows[$t]['combine_into'] ?? '');
+          $into[$id] = ($t !== '') ? ($idx_to_id[$t] ?? 0) : 0;
+        }
+        $hres = sqlquery_checked("SELECT EventID, UseDate, UseOrder, Sections FROM history WHERE SongID=$sid AND Sections<>''");
+        while ($h = mysqli_fetch_object($hres)) {
+          $out = array(); $prev = 0;
+          foreach (array_map('intval', explode(',', $h->Sections)) as $x) {
+            if (!isset($into[$x])) $out[] = $x;
+            elseif ($into[$x] && $prev !== $into[$x]) $out[] = $into[$x];
+            $prev = $x;
+          }
+          $newsec = implode(',', $out);
+          if ($newsec !== $h->Sections)
+            sqlquery_checked("UPDATE history SET Sections='$newsec' WHERE EventID=".intval($h->EventID).
+                             " AND UseDate='".$h->UseDate."' AND UseOrder=".intval($h->UseOrder));
+        }
+      }
     }
 
     // One upload slot per language (audiofile_en, audiofile_jp).

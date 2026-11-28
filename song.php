@@ -260,6 +260,14 @@ label.tag {
 #arr-seq img.arr-copy, #arr-seq img.arr-remove { cursor: pointer; flex: 0 0 auto; }
 .arr-placeholder { border: 1px dashed #999; border-radius: 4px; height: 30px; margin-bottom: 4px; }
 
+/* Usage history: event name beside its dates, dropping underneath when there's no room */
+#use-list { list-style: none; margin: 10px 0 0 0; padding: 0; max-width: 40em; }
+#use-list li { display: flex; flex-wrap: wrap; gap: 0 1.5em; padding: 5px 0; border-bottom: 1px solid #ccc; }
+#use-list .use-event { flex: 0 0 13em; font-weight: bold; color: var(--h4); }
+#use-list .use-event.has-remarks { cursor: help; }
+#use-list .use-detail { flex: 1 1 15em; }
+#use-list .use-remarks { display: none; font-style: italic; margin-bottom: 3px; }
+
 /* Mobile responsive */
 @media (max-width: 900px) {
   .song-content {
@@ -446,8 +454,9 @@ if ($isConverted) {
 <!-- Usage History -->
 <?php
 $sql = "SELECT e.Event, min(u.UseDate) AS first, max(u.UseDate) AS last,".
-    " COUNT(u.UseDate) AS times, e.Remarks FROM event e, history u WHERE e.EventID = u.EventID".
-    " AND u.SongID = ".$sid." GROUP BY e.Event ORDER BY last";
+    " COUNT(u.UseDate) AS times, SUM(FIND_IN_SET('en',u.Languages)>0) AS en, SUM(FIND_IN_SET('jp',u.Languages)>0) AS jp,".
+    " e.Remarks FROM event e, history u WHERE e.EventID = u.EventID".
+    " AND u.SongID = ".$sid." GROUP BY e.EventID ORDER BY IF(e.EventID=".intval($_SESSION['default_event'] ?? 0).",0,1), last";
 $result = mysqli_query($db,$sql);
 if (!$result) {
   echo ("<b>SQL Error ".mysqli_errno($db).": ".mysqli_error($db)."</b><br>($sql)");
@@ -457,21 +466,31 @@ if (!$result) {
 ?>
   <section>
     <h2 class="section-title"><?=_('Usage History')?></h2>
-    <table>
+    <ul id="use-list">
       <?php while ($row = mysqli_fetch_object($result)) { ?>
-        <tr>
-          <td nowrap><?=d2h($row->Event)?></td>
-          <td nowrap>
-            <?php if ($row->first == $row->last) {
-              echo $row->first;
-            } else {
-              echo sprintf(_('%s to<br>%s (%sx)'), $row->first, $row->last, $row->times);
+        <li>
+          <?php if ($row->Remarks !== '') { ?>
+            <span class="use-event has-remarks" title="<?=htmlspecialchars($row->Remarks, ENT_QUOTES, 'UTF-8')?>"><?=d2h($row->Event)?></span>
+          <?php } else { ?>
+            <span class="use-event"><?=d2h($row->Event)?></span>
+          <?php } ?>
+          <div class="use-detail">
+            <?php if ($row->Remarks !== '') { ?>
+              <div class="use-remarks"><?=d2h($row->Remarks)?></div>
+            <?php }
+            echo '<div>'.($row->first == $row->last ? $row->first
+                : sprintf(_('%1$s to %2$s (%3$dx)'), $row->first, $row->last, $row->times)).'</div>';
+            // Per language, for a song that has more than one; a bilingual use counts for both.
+            if (count(array_unique(array_column($sections, 'language'))) > 1) {
+              $tally = [];
+              if ($row->en) $tally[] = sprintf(_('%1$s %2$dx'), _('English'), $row->en);
+              if ($row->jp) $tally[] = sprintf(_('%1$s %2$dx'), _('Japanese'), $row->jp);
+              echo '<div>'.implode(', ', $tally).'</div>';
             } ?>
-          </td>
-          <td><?=d2h($row->Remarks)?>&nbsp;</td>
-        </tr>
+          </div>
+        </li>
       <?php } ?>
-    </table>
+    </ul>
   </section>
 <?php } ?>
 
@@ -500,6 +519,11 @@ var arrPatterns = <?= json_encode($arrPatterns, JSON_UNESCAPED_UNICODE | JSON_HE
 $(document).ready(function(){
   // Audio player context menu prevention
   $('audio').bind('contextmenu',function() { return false; });
+
+  // Usage history: a tap on an event name shows its description (hover does too, via title)
+  $('#use-list').on('click', '.has-remarks', function() {
+    $(this).siblings('.use-detail').children('.use-remarks').toggle();
+  });
 
   // Basket toggle
   $('#basket-toggle').click(function() {

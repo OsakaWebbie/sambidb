@@ -113,16 +113,20 @@ if (!empty($_REQUEST['action'])) {
     $ud = mysqli_real_escape_string($db, $_REQUEST['ud'] ?? '');
     if (!$eid || !$ud) { exit; }
     $result = sqlquery_checked(
-      "SELECT UseOrder, history.SongID, OrigTitle, AltTitle, Tempo, SongKey, Remarks, Audio, " .
+      "SELECT UseOrder, history.SongID, history.Languages, OrigTitle, AltTitle, Tempo, SongKey, Remarks, Audio, " .
       "IF(EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID)," .
       "EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID AND s2.Lyrics REGEXP '\\\\[[^rR]')," .
       "song.Lyrics REGEXP '\\\\[[^rR]') AS Chords FROM history LEFT JOIN song ON song.SongID = history.SongID " .
       "WHERE EventID=$eid AND UseDate='$ud' ORDER BY UseOrder"
     );
-    echo "<table>\n";
+    // For the popup title. Any section detail means the layout page saved it (task.php never does);
+    // a title-only placeholder such as "*** MESSAGE ***" has no sections either way, so it doesn't count.
+    $detail = (int)sql_single("SELECT EXISTS(SELECT 1 FROM history WHERE EventID=$eid AND UseDate='$ud' AND Sections<>'')");
+    echo "<table id='session-table' data-detail='$detail'>\n";
     echo "<tr><th></th><th>" . _('Title') . "</th>" .
       "<th><input type='checkbox' id='checkall' title='" . htmlspecialchars(_('Check/uncheck all'), ENT_QUOTES, 'UTF-8') . "'></th>" .
-      "<th>" . _('Key') . "</th><th>" . _('Tempo') . "</th><th>" . _('Remarks') . "</th></tr>\n";
+      "<th>" . _('Language') . "</th><th>" . _('Key') . "</th><th>" . _('Tempo') . "</th><th>" . _('Remarks') . "</th></tr>\n";
+    $langLabel = ['en' => _('English'), 'jp' => _('Japanese'), 'en,jp' => _('Both')];
     while ($r = mysqli_fetch_object($result)) {
       $sid = intval($r->SongID);
       $checked = in_array($sid, $_SESSION['basket'] ?? [], true) ? ' checked' : '';
@@ -134,6 +138,7 @@ if (!empty($_REQUEST['action'])) {
       if (!empty($r->Chords)) echo "&nbsp;<img src='graphics/guitar.gif' height='16' width='16' alt=''>";
       echo "</td>\n";
       echo "  <td style='text-align:center'><input type='checkbox' class='row-cb' name='$sid'$checked></td>\n";
+      echo "  <td style='white-space:nowrap'>" . ($langLabel[$r->Languages] ?? '') . "</td>\n";
       echo "  <td style='white-space:nowrap'>" . d2h($r->SongKey) . "</td>\n";
       // _('') would return the catalog header, so an empty Tempo is left alone.
       echo "  <td>" . ($r->Tempo != '' ? d2h(_($r->Tempo)) : '') . "</td>\n";
@@ -258,6 +263,8 @@ function song_session(eventid, usedate) {
   $dlg.dialog('open');
   $.get('event_use.php', {action: 'loadSession', eid: eventid, ud: usedate}, function(html) {
     $('#session-dialog-content').html(html);
+    var detail = $('#session-table').data('detail') ? '<?=_('(section detail included)')?>' : '<?=_('(songs/languages only)')?>';
+    $dlg.dialog('option', 'title', usedate + ' — ' + eventName + ' ' + detail);
     // Reposition after content loads (height may have changed)
     $dlg.dialog('widget').position({my: 'center top', at: 'center top+70', of: window});
     // Widen to fit table if it overflows horizontally
@@ -526,6 +533,12 @@ $(function() {
           var sids = [];
           $('#session-dialog-content .row-cb').each(function() { sids.push($(this).attr('name')); });
           if (sids.length) window.location.href = 'task.php?sid_list=' + sids.join(',');
+        }
+      },
+      {
+        text: '<?=_('Go to layout page with this session')?>',
+        click: function() {
+          window.location.href = 'pdflayout.php?eid=' + currentSession.eid + '&ud=' + currentSession.ud;
         }
       }
 <?php if ($_SESSION['access'] > 0): ?>

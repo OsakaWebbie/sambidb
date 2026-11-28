@@ -15,6 +15,7 @@ $sql = "SELECT SongID,OrigTitle,AltTitle,Composer,Copyright,Lyrics FROM song WHE
 $result = sqlquery_checked($sql);
 
 $songs = array();
+$songOf = array();
 while ($song = mysqli_fetch_object($result)) {
   if (!isset($_GET['trans'.$song->SongID])) {
     $_GET['trans'.$song->SongID] = 0;
@@ -22,10 +23,10 @@ while ($song = mysqli_fetch_object($result)) {
   $songs['s'.$song->SongID.'t'] = output_title($song, $_GET['tt'.$song->SongID] ?? '');
   $songs['s'.$song->SongID.'c'] = ($song->Composer!=''?'By '.$song->Composer:'').(($song->Composer && $song->Copyright)?'; ':'').
       (($song->Copyright!='' && $song->Copyright!='Public Domain')?'©':'').$song->Copyright;
-  $i = 0;
   foreach (get_song_sections($song) as $s) {
-    $songs['s'.$song->SongID.chr($i+65)] = $s->lyrics;
-    $i++;
+    if ($s->id < 1) continue;
+    $songs[$s->id] = $s->lyrics;
+    $songOf[$s->id] = $song->SongID;
   }
 }
 
@@ -35,19 +36,25 @@ $slidenum = 1; //just in case
 
 foreach ($steps as $step) {
   if (substr($step,0,3)=='br-')  $step = substr($step,3);  // Remove unused break indicator
-  if (!preg_match('/s([0-9]*)(.)/',$step,$matches)) continue;
-  //print_r($matches);
-  $prev_key = empty($key) ? '' : $key;
-  $key = $matches[0];
-  $songid = $matches[1];
-  $piecetype = $matches[2];
+  // Steps: s123t / s123i / s123c = song 123's title / instructions / credit; a bare number such as
+  // 9999 = that SectionID. The "-ch" (chords) suffix doesn't apply here.
+  $prev_songid = $songid ?? '';
+  if (preg_match('/^s([0-9]+)([tic])/',$step,$matches)) {
+    $key = $matches[0];
+    $songid = $matches[1];
+    $piecetype = $matches[2];
+  } elseif (preg_match('/^([0-9]+)/',$step,$matches) && isset($songOf[$matches[1]])) {   // not set = deleted since the layout page loaded
+    $key = $matches[1];
+    $songid = $songOf[$key];
+    $piecetype = 'section';
+  } else continue;
 
   switch(substr($piecetype,0,1)) {
   case 't':
     if (!empty($thistitle) && count($thisslide)) { //New song
       //Dump the last of the previous song plus its credits
       $output .= $thistitle.(empty($_GET['pp_slidenum']) ? '' : ' ['.$slidenum++.'/]').$linebreak.implode($linebreak,$thisslide).$linebreak;
-      if (!empty($songs[substr($prev_key,0,-1).'c'])) $output .= "\t\t\t".$songs[substr($prev_key,0,-1).'c'].$linebreak; //uses 3rd outline level
+      if (!empty($songs['s'.$prev_songid.'c'])) $output .= "\t\t\t".$songs['s'.$prev_songid.'c'].$linebreak; //uses 3rd outline level
       $thisslide = [];
     }
     $thistitle = $songs[$key];
@@ -90,7 +97,7 @@ foreach ($steps as $step) {
 //output remaining content
 if (!empty($thistitle) && count($thisslide)) {
   $output .= $thistitle.(empty($_GET['pp_slidenum']) ? '' : ' ['.$slidenum.'/]').$linebreak.implode($linebreak,$thisslide).$linebreak;
-  if (!empty($songs[substr($key,0,-1).'c'])) $output .= "\t\t\t".$songs[substr($key,0,-1).'c'].$linebreak; //uses 3rd outline level
+  if (!empty($songs['s'.$songid.'c'])) $output .= "\t\t\t".$songs['s'.$songid.'c'].$linebreak; //uses 3rd outline level
 }
 
 // Insert slides-per-song in output string

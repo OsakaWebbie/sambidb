@@ -14,19 +14,40 @@ if (!empty($_REQUEST['ajax'])) {
 }
 
 function task_usage() {
-  global $db, $sid_list;
+  global $db;
   if ($_SESSION['access'] < 1) {
     echo '<p class="alert">'._('Access denied.').'</p>';
     return;
   }
+  $sids = array_values(array_filter(array_map('intval', explode(',', $_POST['sid_list'] ?? ''))));
+  if (!$sids) { echo '<p class="alert">'._('Your list is empty.').'</p>'; return; }
+  $sid_list = implode(',', $sids);
+
+  // A song with sections in exactly one language needs no asking; any other gets a choice.
+  $titles = []; $known = [];
+  $result = sqlquery_checked("SELECT SongID, OrigTitle, AltTitle FROM song WHERE SongID IN ($sid_list)");
+  while ($row = mysqli_fetch_object($result)) {
+    $titles[$row->SongID] = title_combo($row->OrigTitle, $row->AltTitle);
+    $langs = song_languages((object)['SongID' => $row->SongID, 'Lyrics' => '']);
+    if (count($langs) == 1) $known[$row->SongID] = $langs[0];
+  }
+
   if (isset($_POST['save_history'])) {
+    $event_id = intval($_POST['event_id'] ?? 0);
+    $use_date = $_POST['use_date'] ?? '';
+    $rows = [];
+    foreach ($sids as $i => $sid) {
+      $lang = $known[$sid] ?? ($_POST['lang'][$i] ?? '');
+      if (!in_array($lang, ['en', 'jp', 'en,jp'], true)) $event_id = 0;
+      $rows[] = [$sid, '', $lang];
+    }
+    if (!$event_id || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $use_date)) {
+      echo '<p class="alert">'._('Choose an event, a date, and a language for each song that asks for one.').'</p>';
+      return;
+    }
     if (!isset($_POST['confirmed'])) {
-      $sql = "SELECT song.OrigTitle, song.AltTitle, history.UseOrder FROM history LEFT JOIN song".
-      " ON history.SongID=song.SongID WHERE EventID=".$_POST['event_id']." AND UseDate='".$_POST['use_date']."' ORDER BY UseOrder";
-      if (!$result = mysqli_query($db,$sql)) {
-        echo("<b>SQL Error ".mysqli_errno($db).": ".mysqli_error($db)."</b><br>($sql)");
-        return;
-      }
+      $result = sqlquery_checked("SELECT song.OrigTitle, song.AltTitle, history.UseOrder FROM history LEFT JOIN song".
+      " ON history.SongID=song.SongID WHERE EventID=$event_id AND UseDate='$use_date' ORDER BY UseOrder");
       if (mysqli_num_rows($result) > 0) {
         ?>
         <h4><?=_('There is already a song session for this event and date that will be overwritten:')?></h4>
@@ -42,8 +63,11 @@ function task_usage() {
           <input type="hidden" name="action" value="usage">
           <input type="hidden" name="ajax" value="1">
           <input type="hidden" name="sid_list" value="<?=$sid_list?>">
-          <input type="hidden" name="event_id" value="<?=$_POST['event_id']?>">
-          <input type="hidden" name="use_date" value="<?=$_POST['use_date']?>">
+          <input type="hidden" name="event_id" value="<?=$event_id?>">
+          <input type="hidden" name="use_date" value="<?=$use_date?>">
+<?php foreach ($rows as $i => $r) { ?>
+          <input type="hidden" name="lang[<?=$i?>]" value="<?=$r[2]?>">
+<?php } ?>
           <input type="hidden" name="confirmed" value="1">
           <input type="submit" name="save_history" class="ui-button ui-corner-all" value="<?=_('Yes, replace with new selected songs')?>">
         </form>
@@ -53,25 +77,8 @@ function task_usage() {
     }
 
     echo "<h3>";
-    if (isset($_POST['confirmed'])) {
-      $sql = "DELETE FROM history WHERE EventID=".$_POST['event_id']." AND UseDate='".$_POST['use_date']."'";
-      if (!$result = mysqli_query($db,$sql)) {
-        echo("<b>SQL Error ".mysqli_errno($db).": ".mysqli_error($db)."</b><br>($sql)");
-        return;
-      }
-      echo _("Old usage records deleted.").'<br>';
-    }
-    $sid_array = explode(",",$sid_list);
-    $num_sids = count($sid_array);
-    for ($i=0; $i<$num_sids; $i++) {
-      $sql = "INSERT INTO history (SongID,EventID,UseDate,UseOrder) VALUES (".
-      $sid_array[$i].",".$_POST['event_id'].",'".$_POST['use_date']."',".($i+1).")";
-      if (!$result = mysqli_query($db,$sql)) {
-        echo("<b>SQL Error ".mysqli_errno($db).": ".mysqli_error($db)."</b><br>($sql)");
-        return;
-      }
-    }
-    echo sprintf(_('%s new usage records added.'), $num_sids);
+    if (save_usage_session($event_id, $use_date, $rows) > 0) echo _("Old usage records deleted.").'<br>';
+    echo sprintf(_('%s new usage records added.'), count($rows));
     echo "</h3>";
     return;
   }
@@ -99,6 +106,25 @@ function task_usage() {
           <h5><label><?=_('Date Used:')?> <input type="text" name="use_date" id="use_date" value="" size="12" maxlength="10"></label></h5>
           <div style="margin-top:1em"><input type="submit" name="save_history" class="ui-button ui-corner-all" value="<?=_('Save song usage')?>"></div>
         </div>
+        <div>
+          <h5><?=_('Language sung:')?></h5>
+          <table class="pat-picker">
+<?php foreach ($sids as $i => $sid) {
+        if (!isset($titles[$sid])) continue; ?>
+            <tr><td class="pat-title"><?=htmlspecialchars($titles[$sid], ENT_QUOTES, 'UTF-8')?></td>
+<?php   if (isset($known[$sid])) { ?>
+              <td><?=$known[$sid] === 'jp' ? _('Japanese') : _('English')?></td></tr>
+<?php   } else { ?>
+              <td><select name="lang[<?=$i?>]" class="lang-choice">
+                <option value=""><?=_('Select...')?></option>
+                <option value="en"><?=_('English')?></option>
+                <option value="jp"><?=_('Japanese')?></option>
+                <option value="en,jp"><?=_('Both')?></option>
+              </select></td></tr>
+<?php   }
+      } ?>
+          </table>
+        </div>
       </div>
     </form>
   </div>
@@ -116,6 +142,12 @@ function task_usage() {
     try { $.datepicker.parseDate('yy-mm-dd', date.val()); }
     catch(error) {
       alert('<?=_("Date is invalid.")?>');
+      return false;
+    }
+    var unchosen = $('select.lang-choice').filter(function() { return $(this).val() === ''; });
+    if (unchosen.length) {
+      alert('<?=_("Choose a language for each song in the list.")?>');
+      unchosen.first().focus();
       return false;
     }
   }
@@ -414,6 +446,7 @@ $(document).ready(function(){
   $("#ResultFrame").on("submit", "form", function(e) {
     var target = $(this).attr("target") || "";
     if (target === "_blank" || target === "_top") return;
+    if (e.isDefaultPrevented()) return;   // the form's own validate() said no
     e.preventDefault();
     var url  = $(this).attr("action") || "task.php";
     var data = $(this).serialize();

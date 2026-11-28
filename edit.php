@@ -103,6 +103,14 @@ if ($useSections) {
   $tr = sqlquery_checked("SELECT SectionTypeID, LabelEN, LabelJP FROM sectiontype ORDER BY ListOrder");
   while ($t = mysqli_fetch_object($tr)) $sectionTypes[] = $t;
   $sectionRows = $isNew ? array() : get_song_sections($rec);
+  // How many usage records include each section, for the Remove question.
+  if (!$isNew) {
+    $uses = array();
+    $hr = sqlquery_checked("SELECT Sections FROM history WHERE SongID=".intval($rec->SongID)." AND Sections<>''");
+    while ($h = mysqli_fetch_object($hr))
+      foreach (array_unique(explode(',', $h->Sections)) as $x) $uses[$x] = ($uses[$x] ?? 0) + 1;
+    foreach ($sectionRows as $s) $s->uses = $uses[$s->id] ?? 0;
+  }
   $sectionJP   = ($_SESSION['lang'] ?? '') === 'ja_JP';
 }
 
@@ -138,10 +146,11 @@ function section_row($idx, $sec, $types, $jp) {
   $variant = $sec ? $sec->variant : 0;
   $lyrics = $sec ? $sec->lyrics : '';
   ob_start(); ?>
-  <div class="sec-row" data-idx="<?=$idx?>">
+  <div class="sec-row" data-idx="<?=$idx?>" data-uses="<?=$sec ? (int)($sec->uses ?? 0) : 0?>">
     <input type="hidden" name="sec[<?=$idx?>][id]" value="<?=$id?>" class="sec-id">
     <input type="hidden" name="sec[<?=$idx?>][delete]" value="0" class="sec-del-flag">
     <input type="hidden" name="sec[<?=$idx?>][split_parent]" value="" class="sec-split-parent">
+    <input type="hidden" name="sec[<?=$idx?>][combine_into]" value="" class="sec-combine-into">
     <div class="sec-controls">
       <label><?=_('Type')?><select name="sec[<?=$idx?>][type]"><?=section_type_options($types, $jp, $type)?></select></label>
       <label><?=_('Language')?><select name="sec[<?=$idx?>][lang]">
@@ -1208,6 +1217,8 @@ $(document).ready(function() {
 
     $('#sections-list').on('click', '.sec-remove', function() {
       var $row = $(this).closest('.sec-row');
+      var uses = parseInt($row.data('uses'), 10) || 0;
+      if (uses > 0 && !confirm(<?=json_encode(_('This section is in %d usage records and will be taken out of them. Remove it?'))?>.replace('%d', uses))) return;
       if (parseInt($row.find('.sec-id').val(), 10) > 0) {
         $row.find('.sec-del-flag').val('1');   // existing row: mark for deletion, keep in POST
         $row.slideUp(150);
@@ -1232,6 +1243,7 @@ $(document).ready(function() {
       visRefresh($prevTa[0]);
       if (parseInt($row.find('.sec-id').val(), 10) > 0) {
         $row.find('.sec-del-flag').val('1');
+        $row.find('.sec-combine-into').val($prev.data('idx'));   // usage history follows it on save
         $row.slideUp(150);
       } else {
         $row.remove();

@@ -560,6 +560,25 @@ function get_song_patterns($song) {
   return $patterns;
 }
 
+// Replace the usage session for one event + date. $rows, in sung order, each
+// [SongID, Sections, Languages]; Sections '' = whole song. Returns how many old rows went.
+function save_usage_session($eventid, $usedate, $rows) {
+  global $db;
+  $eventid = intval($eventid);
+  mysqli_begin_transaction($db);
+  sqlquery_checked("DELETE FROM history WHERE EventID=$eventid AND UseDate='".mysqli_real_escape_string($db, $usedate)."'");
+  $deleted = mysqli_affected_rows($db);
+  $st = mysqli_prepare($db, "INSERT INTO history (SongID,EventID,UseDate,UseOrder,Sections,Languages) VALUES (?,?,?,?,?,?)");
+  foreach (array_values($rows) as $i => [$songid, $sections, $languages]) {
+    $order = $i + 1;
+    mysqli_stmt_bind_param($st, 'iisiss', $songid, $eventid, $usedate, $order, $sections, $languages);
+    mysqli_stmt_execute($st);
+  }
+  mysqli_stmt_close($st);
+  mysqli_commit($db);
+  return $deleted;
+}
+
 // STUFF THAT GETS RUN RIGHT AWAY
 
 $hostarray = explode(".",$_SERVER['HTTP_HOST']);
