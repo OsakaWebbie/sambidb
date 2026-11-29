@@ -129,6 +129,15 @@ $tableopt = (object)[
 
 $histJoin = "LEFT JOIN history ON song.SongID=history.SongID AND history.EventID=$eid";
 
+// SongID
+$tableopt->cols[] = (object)[
+    'key' => 'songid',
+    'sel' => 'song.SongID',
+    'label' => _('ID'),
+    'show' => (stripos($showcols, ',songid,') !== FALSE),
+    'classes' => 'songid'
+];
+
 $tableopt->cols[] = (object)[
   'key'   => 'title',
   'sel'   => "CONCAT('<a href=\"song.php?sid=',song.SongID,'\">',song.Title,'</a>'"
