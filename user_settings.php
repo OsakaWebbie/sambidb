@@ -4,23 +4,27 @@ include("accesscontrol.php");
 
 // ********** MY USER **********
 if (!empty($_POST['user_lang_upd'])) {
-  sqlquery_checked("UPDATE user set Language = '".$_POST['language']."' WHERE UserID = '".$_SESSION['userid']."'");
+  $language   = in_array($_POST['language'] ?? '', array('en_US', 'ja_JP')) ? $_POST['language'] : 'en_US';
+  $userid_esc = mysqli_real_escape_string($db, $_SESSION['userid']);
+  sqlquery_checked("UPDATE user set Language = '$language' WHERE UserID = '$userid_esc'");
   if (mysqli_affected_rows($db) == 1) {
-    $_SESSION['lang'] = $_POST['language'];
+    $_SESSION['lang'] = $language;
     setlocale(LC_ALL, $_SESSION['lang'].".utf8");
     header("Location: ".$_SERVER['PHP_SELF'].'?msg='._("Language successfully changed."));
   }
 
 // ********** MY PASSWORD **********
 } elseif (!empty($_POST['user_pwd_upd'])) {
-  $result = sqlquery_checked("SELECT * FROM user WHERE UserID = '" . $_SESSION['userid'] . "'" .
-      " AND Password = PASSWORD('" . $_POST['old_pw'] . "')");
+  $userid_esc = mysqli_real_escape_string($db, $_SESSION['userid']);
+  $old_pw_esc = mysqli_real_escape_string($db, $_POST['old_pw'] ?? '');
+  $result = sqlquery_checked("SELECT * FROM user WHERE UserID = '$userid_esc' AND Password = PASSWORD('$old_pw_esc')");
   if (mysqli_num_rows($result) == 0) {
     header('Location: '.$_SERVER['PHP_SELF'].'?err='._('The old password entry was incorrect. Password was not changed.'));
   } elseif ($_POST['new_pw1'] != $_POST['new_pw2']) {
     header('Location: '.$_SERVER['PHP_SELF'].'?err='._('The two new password entries do not match. Password was not changed.'));
   } else {
-    sqlquery_checked("UPDATE user SET Password = PASSWORD('" . $_POST['new_pw1'] . "') WHERE UserID = '" . $_SESSION['userid'] . "'");
+    $new_pw1_esc = mysqli_real_escape_string($db, $_POST['new_pw1'] ?? '');
+    sqlquery_checked("UPDATE user SET Password = PASSWORD('$new_pw1_esc') WHERE UserID = '$userid_esc'");
     if (mysqli_affected_rows($db) == 1) {
       header('Location: '.$_SERVER['PHP_SELF'].'?msg='._("Password successfully changed."));
     }
@@ -33,8 +37,8 @@ $default_lang = $row->Language;
 pageheader(_("User Settings"), 1);
 ?>
 <h1><?=_("User Settings")?></h1>
-<?php if (!empty($_GET['err'])) echo '<h4>'.$_GET['err'].'</h4>';
-    elseif (!empty($_GET['msg'])) echo '<h4>'.$_GET['msg'].'</h4>';
+<?php if (!empty($_GET['err'])) echo '<h4>'.htmlspecialchars($_GET['err']).'</h4>';
+    elseif (!empty($_GET['msg'])) echo '<h4>'.htmlspecialchars($_GET['msg']).'</h4>';
 ?>
 
 <!-- USER LANGUAGE -->
