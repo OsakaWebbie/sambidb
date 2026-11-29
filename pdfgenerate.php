@@ -61,7 +61,7 @@ strrpos($format->LayoutParams,'paper'))) : $format->LayoutParams?>]{geometry}
 
 \newcommand\Sharp{\ensuremath{^{\sharp}}}
 \newcommand\Flat{\ensuremath{^{\flat}}}
-\newcommand\Bass[1]{{<?=!empty($_GET['color'])?'\color[rgb]{1,0.5,0.9}':''?>{\kern -0.4ex/\kern -0.2ex}#1}}
+\newcommand\Bass[1]{{<?=!empty($_GET['color'])?'\color[rgb]{1,0.5,0.9}':''?>{\kern -0.05ex/\kern -0.1ex}#1}}
 \newcommand\Sup[1]{\textsuperscript{#1}}
 \newcommand{\songtitle}[1]{\pagebreak[2]{\color<?=!empty($_GET['color'])?'[rgb]{0,0.3,0.8}':'{black}'?>%
   \fontsize{<?=str_replace(',','}{',$format->TitleSizeSpace)?>}\selectfont<?=$format->TitleStyle?><?php
