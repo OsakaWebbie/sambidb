@@ -116,7 +116,10 @@ switch ($_REQUEST['action'] ?? '') {
     if ($new_userid === '') {
       die(json_encode(array('success' => false, 'error' => _('UserID cannot be blank.'))));
     }
-    $adminlevel        = intval($_REQUEST['accesslevel'] ?? 1);
+    if (!preg_match('/^[A-Za-z0-9._-]+$/', $new_userid)) {
+      die(json_encode(array('success' => false, 'error' => _('UserID may only contain letters A-Z, numbers, periods, hyphens and underscores.'))));
+    }
+    $adminlevel       = intval($_REQUEST['accesslevel'] ?? 1);
     $lang_in           = $_REQUEST['language'] ?? '';
     $language          = in_array($lang_in, array('en_US', 'ja_JP')) ? $lang_in : 'en_US';
     $new_pw1           = $_REQUEST['new_pw1'] ?? '';
