@@ -176,6 +176,16 @@ pageheader(sprintf(_('Song: %s'), htmlspecialchars($song->OrigTitle, ENT_QUOTES,
   width: 1px;
   top: 2px;
 }
+/* ♯, ♭ and chord numbers: raised and small, without making the line taller */
+.chordlyrics rt sup, .chords sup, #remarks sup {
+  font-size: 80%;
+  line-height: 0;
+  vertical-align: 0.4em;
+}
+.chordlyrics rt sup.acc, .chords sup.acc, #remarks sup.acc {
+  font-size: 85%;
+  vertical-align: 0.35em;
+}
 
 .smallspace {
   font-size: 11px;
@@ -319,6 +329,14 @@ label.tag {
 
     <div class="lyrics-panel">
 <?php
+// Remarks are free text, so only a word that is a chord in its entirety (brackets or trailing
+// punctuation allowed) gets chord formatting: "(C#m)" and "Am7," do; "Abide" and URLs don't.
+function remarks_html($text) {
+  $html = preg_replace_callback('/(?<!\S)([(\[{]?)('.CHORD_PATTERN.')([)\]},:;.|]*)(?!\S)/u',
+    fn($m) => $m[1].chord_html($m[2]).$m[3], htmlspecialchars($text, ENT_QUOTES, mb_internal_encoding()));
+  return url2link(nl2br($html));
+}
+
 function render_song_line($line) {
   $romajiclass = preg_match('/\[r\]/iu', $line) ? ' romaji' : '';
   $line = preg_replace('/\[r\]/iu', '', $line);
@@ -327,7 +345,7 @@ function render_song_line($line) {
   } elseif (strpos($line, "[") === FALSE) {  //no chords in this line
     return '      <div class="lyrics'.$romajiclass.'">'.htmlspecialchars($line, ENT_QUOTES, 'UTF-8')."</div>\n";
   } elseif (substr_count($line, "[")==1 && substr($line,0,1)=="[" && substr($line,-1)=="]") {  //chords only
-    return '      <div class="chords">'.htmlspecialchars(substr($line,1,-1), ENT_QUOTES, 'UTF-8')."</div>\n";
+    return '      <div class="chords">'.chord_html(substr($line,1,-1))."</div>\n";
   }
   return '      <div class="chordlyrics'.$romajiclass.'">'.chordsToRuby($line)."</div>\n".
          '      <div class="lyrics chordshidden'.$romajiclass.'">'.htmlspecialchars(preg_replace('/\[[^\[]*\]/u','',$line), ENT_QUOTES, 'UTF-8')."</div>\n";
@@ -368,7 +386,7 @@ if ($isConverted) {
 
     <?php if ($song->Remarks) { ?>
       <strong><?=_('Remarks:')?></strong>
-      <div style="margin-left: 20px;"><?=url2link(d2h($song->Remarks))?></div>
+      <div id="remarks" style="margin-left: 20px;"><?=remarks_html($song->Remarks)?></div>
     <?php } ?>
     </div>
 

@@ -89,7 +89,7 @@ function css_bundle() {
   $favfs  = is_file("$customfs/favicon.ico") ? "$customfs/favicon.ico" : "$dir/favicon.ico";
   $favurl = is_file("$customfs/favicon.ico") ? "$customurl/favicon.ico" : "favicon.ico";
   echo '<link rel="icon" type="image/x-icon" href="'.$favurl.'?v='.filemtime($favfs).'">'."\n";
-  echo '<link rel="stylesheet" type="text/css" href="css/reset.css">'."\n";
+  echo '<link rel="stylesheet" type="text/css" href="css/reset.css?v='.filemtime("$dir/css/reset.css").'">'."\n";
   echo '<link rel="stylesheet" type="text/css" href="css/jquery-ui-14.css">'."\n";
   if (is_file("$customfs/jquery-ui-theme.css"))   // a client's own ThemeRoller theme
     echo '<link rel="stylesheet" type="text/css" href="'.$customurl.'/jquery-ui-theme.css?v='.filemtime("$customfs/jquery-ui-theme.css").'">'."\n";
@@ -374,6 +374,29 @@ function url2link($text) {
       '<a href="$1">$1</a>', $text);
 }
 
+// True if the text has kana, kanji, hangul, CJK punctuation or full-width characters: text that is about
+// twice as wide as Latin letters and can wrap between any two characters. Curly quotes and accented
+// letters are multi-byte too, but they behave like Latin letters, so a byte-length test is not enough.
+function contains_cjk($text) {
+  return (bool)preg_match('/[\x{1100}-\x{11FF}\x{3000}-\x{30FF}\x{3130}-\x{318F}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{AC00}-\x{D7AF}\x{F900}-\x{FAFF}\x{FF00}-\x{FFEF}]/u', $text);
+}
+
+// One chord, for regexes delimited by "/" (same pattern as transpose.php's chord detection).
+const CHORD_PATTERN = '[A-G][#b]?(?:maj|min|aug|dim|sus|add|alt|[mM#b0-9+()])*(?:\/[A-G][#b]?)?';
+
+// Chord text as HTML, styled like the PDFs: # and b become raised ♯ and ♭, and numbers are superscript.
+// Only chord-shaped text is touched, so notes like [x2] stay as typed.
+function chord_html($chord) {
+  preg_match_all('/'.CHORD_PATTERN.'/', $chord, $m, PREG_OFFSET_CAPTURE);
+  $html = ''; $pos = 0;
+  foreach ($m[0] as [$tok, $at]) {
+    $html .= htmlspecialchars(substr($chord, $pos, $at - $pos), ENT_QUOTES, 'UTF-8');
+    $html .= preg_replace('/[0-9]+/', '<sup>$0</sup>', strtr($tok, ['#' => '<sup class="acc">♯</sup>', 'b' => '<sup class="acc">♭</sup>']));
+    $pos = $at + strlen($tok);
+  }
+  return $html.htmlspecialchars(substr($chord, $pos), ENT_QUOTES, 'UTF-8');
+}
+
 //Function parseLyrics: takes in lyrics (in the format from the database) and parses to use ruby
 function chordsToRuby($unfmt){
   $ruby = "<ruby>";
@@ -388,8 +411,8 @@ function chordsToRuby($unfmt){
     $rt = $parts[0];
     $rb = $parts[1] ?? "";
     if ($rb=="") $rb="&nbsp;";
-    //if ASCII and no spaces on either side of the chord, then treat as inside a word (needs nowrap span)
-    if (!$insideword && mb_strlen($rb)==strlen($rb) && mb_substr($rb,0,1)!=" ") {
+    //if not Japanese and no spaces on either side of the chord, then treat as inside a word (needs nowrap span)
+    if (!$insideword && !contains_cjk($rb) && mb_substr($rb,0,1)!=" ") {
       if ($nonruby && mb_substr($nonruby,mb_strlen($nonruby)-1)!=" ") {
         $nonruby = substr_replace($nonruby,"<span nowrap>",(strrpos(" ",$nonruby)?strrpos(" ",$nonruby):0),0);
         $insideword = TRUE;
@@ -401,14 +424,14 @@ function chordsToRuby($unfmt){
       }
     }
     //add old stuff with markup to formatted string (non-breaking space is to spread chords out - margin-right not honored in FF extension)
-    if ($oldrb) $fmt .= $ruby."<rb>$oldrb</rb><rt><span class='chord'>$oldrt&nbsp;</span></rt></ruby>";
+    if ($oldrb) $fmt .= $ruby."<rb>$oldrb</rb><rt><span class='chord'>".chord_html($oldrt)."&nbsp;</span></rt></ruby>";
     if ($insideword && (mb_substr($oldrb,-1)==" " || mb_strpos($nonruby," ") !== false)) {  //found a space, so let it wrap
       $fmt .= "</span>";
       $insideword = FALSE;
     }
     $fmt .= $nonruby;
-    //if inside a word, only ASCII, and no spaces, we can't finish the nowrap, so we don't need to do the fancy calculation
-    if ($insideword && strlen($rb)==mb_strlen($rb) && strpos($rb," ")===FALSE) {
+    //if inside a word, not Japanese, and no spaces, we can't finish the nowrap, so we don't need to do the fancy calculation
+    if ($insideword && !contains_cjk($rb) && strpos($rb," ")===FALSE) {
       $oldrb = $rb;
       $nonruby = "";
     } else {
@@ -417,12 +440,12 @@ function chordsToRuby($unfmt){
       $rbcounter = 0.0;
       for ($index=0; $index < mb_strlen($rb); $index++)  {
         $thischar = mb_substr($rb, $index, 1);
-        if (strlen($thischar) > 1) {  //multi-byte character
+        if (contains_cjk($thischar)) {  //Japanese character
           $rbcounter += 1.0;  //adjust this value to balance between allowing wrapping and avoiding unneeded spacing
           if ($rbcounter >= $rblimit) {
             break;
           }
-        } else {  //single-byte character
+        } else {  //Latin character
           $rbcounter += 0.4;  //adjust this value to balance between allowing wrapping and avoiding unneeded spacing
           if ($rbcounter >= $rblimit && $thischar == " ") {
             break;
@@ -440,7 +463,7 @@ function chordsToRuby($unfmt){
     $oldrt = $rt;
   }  //end of while loop that goes through each ruby group in the line
   //add final stuff left over (same as code inside for loop)
-  if ($oldrb) $fmt .= "<ruby><rb>$oldrb</rb><rt><span class='chord'>$oldrt&nbsp;</span></rt></ruby>";
+  if ($oldrb) $fmt .= "<ruby><rb>$oldrb</rb><rt><span class='chord'>".chord_html($oldrt)."&nbsp;</span></rt></ruby>";
   if ($insideword && (mb_substr($oldrb,-1)==" " || mb_strpos($nonruby," ") !== false)) {  //found a space, so let it wrap
     $fmt .= "</span>";
     $insideword = FALSE;

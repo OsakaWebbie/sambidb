@@ -23,9 +23,19 @@ caption {
   vertical-align: baseline;
 }
 
+/* ♭ and ♯ only (unicode-range): Arial lacks them, and the Japanese fonts below would make them
+   full-width with wide gaps around them. accidentals.woff holds just these two glyphs from FreeSans
+   (GNU FreeFont, GPLv3 with font exception: https://www.gnu.org/software/freefont/license.html);
+   browsers draw the bold themselves. Segoe UI Symbol is only a fallback if the file can't load. */
+@font-face {
+  font-family: "Chord Accidentals";
+  src: url("fonts/accidentals.woff") format("woff"), local("Segoe UI Symbol");
+  unicode-range: U+266D, U+266F;
+}
+
 body {
   line-height: 1.2;
-  font-family: Arial, Helvetica, "Yu Gothic UI", "Hiragino Sans",
+  font-family: "Chord Accidentals", Arial, Helvetica, "Yu Gothic UI", "Hiragino Sans",
                "Noto Sans CJK JP", Meiryo, sans-serif;
 }
 

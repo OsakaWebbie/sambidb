@@ -203,7 +203,7 @@ foreach ($steps as $step) {
           if (strpos($chordset,']')===false) {  //plain lyrics at beginning of line
             echo str_replace(' ','\\ ',escape_most($chordset));
             $lastchar = mb_substr($chordset,mb_strlen($chordset)-1,1);
-            $insideword = (strlen($lastchar)==1 && $lastchar!=' ');  //ASCII character and not space
+            $insideword = ($lastchar!='' && $lastchar!=' ' && !contains_cjk($lastchar));  //Latin character, not space
           } else {  //expecting chord + closing bracket + lyric
             $clpair = explode(']',$chordset);  //chord is #0, lyric is #1
             if ($cs_index < $lastset) $clpair[0] .= ' ';
@@ -216,24 +216,27 @@ foreach ($steps as $step) {
               echo '\\linebreak[0]';  //I don't actually know why this is needed, but without it crazy things happen
             }
             if ($chordsize > $lyricsize) {  //the whole lyric will be inside the chordset
-              if ($insideword && ($chordsize > $lyricsize+4) && ($cs_index < $lastset) && (strlen(mb_substr($clpair[1],0,1))>1)
-              && (mb_substr($clpair[1],0,1) != '')) //inside a word with roman characters and chord is extra long
+              //chord is extra long and the next chord splits the word: hyphenate the gap (roman characters only)
+              $last = mb_substr($clpair[1],-1);
+              $next = ($cs_index < $lastset) ? mb_substr(explode(']',$chordsets[$cs_index+1],2)[1] ?? '',0,1) : '';
+              if (($chordsize > $lyricsize+3) && $last!='' && $last!=' ' && !contains_cjk($last)
+              && $next!='' && $next!=' ' && !contains_cjk($next))
                   $clpair[1] .= ' - ';
               echo makechordset(transpose($clpair[0],$songs['s'.$songid.'k'],$_GET['trans'.$songid]), $clpair[1], $thislineromaji);
             } else {  //might be able to leave some of the lyric outside the chordset (to allow wrapping)
               for ($charindex=0; $charindex < $lyricsize; $charindex++)  {
                 $char = mb_substr($clpair[1], $charindex, 1);
-                if (strlen($char) > 1) {  //multi-byte character
+                if (contains_cjk($char)) {  //Japanese character
                   $lyriccounter += 1.1;  //adjust this value to balance between allowing wrapping and avoiding unneeded spacing
                   if ($lyriccounter >= $chordsize) break;
-                } else {  //single-byte character
+                } else {  //Latin character
                   $lyriccounter += 0.5;  //adjust this value to balance between allowing wrapping and avoiding unneeded spacing
                   if ($lyriccounter >= $chordsize && $char == ' ') break;
                 }
               } //end of for loop to choose what goes inside chordset
               echo makechordset(transpose($clpair[0],$songs['s'.$songid.'k'],$_GET['trans'.$songid]),
                   mb_substr($clpair[1],0,$charindex+1),$thislineromaji) . str_replace(' ','\\ ',escape_most(mb_substr($clpair[1],$charindex+1)));
-              $insideword = (strlen(rtrim($chordset)) == mb_strlen($chordset));
+              $insideword = (!contains_cjk($chordset) && rtrim($chordset) === $chordset);
             } //end of if/else re: relative length of chord and lyric
           }
         }
@@ -251,7 +254,9 @@ foreach ($steps as $step) {
 if ($format->NumColumns > 1)  echo "\\end{multicols}\n";
 echo "\\end{document}\n";
 
-file_put_contents($tmppath.$fileroot.'.tex',ob_get_contents()) or die('Failed to write to '.$tmppath.$fileroot.'.tex');
+// upLaTeX sets curly quotes in the Japanese font, full-width ("It’ s"); TeX's own quotes look right.
+$tex = strtr(ob_get_contents(), ['’' => "'", 'ʼ' => "'", '‘' => '`', '“' => '\textquotedblleft{}', '”' => '\textquotedblright{}']);
+file_put_contents($tmppath.$fileroot.'.tex',$tex) or die('Failed to write to '.$tmppath.$fileroot.'.tex');
 ob_end_clean();
 
 // RUN TEX COMMANDS TO MAKE PDF

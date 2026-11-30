@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SambiDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 17:18+0900\n"
-"PO-Revision-Date: 2026-11-28 18:43+0900\n"
+"POT-Creation-Date: 2026-11-29 21:29+0900\n"
+"PO-Revision-Date: 2026-11-29 21:30+0900\n"
 "Last-Translator: Karen Ellrick <osakawebbie@gmail.com>\n"
 "Language-Team: Karen Ellrick\n"
 "Language: ja\n"
@@ -17,15 +17,15 @@ msgstr ""
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPathExcluded-0: *.js\n"
 
-#: accesscontrol.php:19
+#: accesscontrol.php:21
 msgid "A database error occurred while checking your login details."
 msgstr "ログイン情報の確認中にデータベースエラーが発生しました。"
 
-#: accesscontrol.php:19
+#: accesscontrol.php:21
 msgid "If this error persists, please contact the webservant."
 msgstr "このエラーが続く場合は、管理者にお問い合わせください。"
 
-#: accesscontrol.php:102 accesscontrol.php:104
+#: accesscontrol.php:104 accesscontrol.php:106
 msgid "Login Required"
 msgstr "ログインしてください"
 
@@ -38,8 +38,8 @@ msgstr ""
 "必要があります。"
 
 #: ajax_action.php:25 ajax_action.php:47 ajax_action.php:66 ajax_action.php:90
-#: ajax_action.php:109 ajax_action.php:182 ajax_action.php:202
-#: ajax_action.php:422 ajax_action.php:460 ajax_request.php:53
+#: ajax_action.php:109 ajax_action.php:185 ajax_action.php:205
+#: ajax_action.php:425 ajax_action.php:463 ajax_request.php:53
 #: event_use.php:153 pdflayout.php:21 task.php:19 task.php:201
 #: tools/merge_report.php:18
 msgid "Access denied."
@@ -101,46 +101,52 @@ msgstr "ユーザー名を入力してください。"
 msgid "UserID cannot be blank."
 msgstr "ユーザーIDを入力してください。"
 
-#: ajax_action.php:127 db_settings.php:437
+#: ajax_action.php:120
+msgid ""
+"UserID may only contain letters A-Z, numbers, periods, hyphens and "
+"underscores."
+msgstr "ユーザーIDには半角英数字と記号「.」「-」「_」のみ使用できます。"
+
+#: ajax_action.php:130 db_settings.php:437
 msgid "You must enter a password for a new user."
 msgstr "新規ユーザーのために、パスワードの入力は必要です。"
 
-#: ajax_action.php:133 ajax_action.php:149
+#: ajax_action.php:136 ajax_action.php:152
 #, php-format
 msgid "UserID '%s' is already in use by %s. Please choose a different UserID."
 msgstr ""
 "ユーザーID「%s」はすでに%sに使用されています。別のユーザーIDを選択してくださ"
 "い。"
 
-#: ajax_action.php:140
+#: ajax_action.php:143
 msgid "New user successfully added."
 msgstr "ユーザーを作成しました。"
 
-#: ajax_action.php:174
+#: ajax_action.php:177
 msgid "User information successfully updated."
 msgstr "ユーザー情報を変更しました。"
 
-#: ajax_action.php:186
+#: ajax_action.php:189
 msgid "Invalid user ID"
 msgstr "無効なユーザーID"
 
-#: ajax_action.php:189
+#: ajax_action.php:192
 msgid "You cannot delete your own user."
 msgstr "自分のユーザーを削除できません。"
 
-#: ajax_action.php:195
+#: ajax_action.php:198
 msgid "User successfully deleted."
 msgstr "ユーザーを削除しました。"
 
-#: ajax_action.php:197
+#: ajax_action.php:200
 msgid "User not found."
 msgstr "ユーザーは見つかりませんでした。"
 
-#: ajax_action.php:219 edit.php:733
+#: ajax_action.php:222 edit.php:733
 msgid "Please choose a type for every section."
 msgstr "すべてのセクションの種類を選択してください。"
 
-#: ajax_action.php:224
+#: ajax_action.php:227
 msgid ""
 "Two sections have the same type and language. Give each a distinct type, or "
 "mark one as an alternate."
@@ -148,7 +154,7 @@ msgstr ""
 "種類と言語が同じセクションが二つあります。それぞれ別の種類にするか、片方を別"
 "バージョンにしてください。"
 
-#: ajax_action.php:231
+#: ajax_action.php:234
 #, php-format
 msgid ""
 "One section is too long (%1$d characters, maximum %2$d). Please shorten it "
@@ -157,35 +163,35 @@ msgstr ""
 "セクションの一つが長すぎます（%1$d文字、最大%2$d文字）。短くするか、分割して"
 "ください。"
 
-#: ajax_action.php:240 edit.php:776
+#: ajax_action.php:243 edit.php:776
 msgid "Remarks is too long (maximum 2000 characters). Please shorten it."
 msgstr "備考が長すぎます。2000文字以内にしてください。"
 
-#: ajax_action.php:245 edit.php:759
+#: ajax_action.php:248 edit.php:759
 msgid "Please choose the original language."
 msgstr "原曲の言語を選択してください。"
 
-#: ajax_action.php:284
+#: ajax_action.php:287
 msgid "The song was not added for some reason."
 msgstr "何らかの理由で曲が追加されませんでした。"
 
-#: ajax_action.php:410
+#: ajax_action.php:413
 msgid "File upload failed."
 msgstr "ファイルのアップロードに失敗しました。"
 
-#: ajax_action.php:426
+#: ajax_action.php:429
 msgid "Invalid song ID."
 msgstr "無効な曲ID"
 
-#: ajax_action.php:438 song.php:666
+#: ajax_action.php:441 song.php:666
 msgid "An arrangement needs at least one section."
 msgstr "構成にはセクションが一つ以上必要です。"
 
-#: ajax_action.php:442 event_use.php:454
+#: ajax_action.php:445 event_use.php:454
 msgid "Untitled"
 msgstr "無題"
 
-#: ajax_action.php:465
+#: ajax_action.php:468
 msgid "Invalid request."
 msgstr "無効なリクエスト"
 
@@ -317,13 +323,13 @@ msgstr "インタフェースの言語"
 
 #: db_settings.php:86 edit.php:157 edit.php:473 edit.php:550 event_use.php:129
 #: list.php:177 list.php:271 song.php:385 song.php:486 task.php:116
-#: task.php:120 user_settings.php:45
+#: task.php:120 user_settings.php:49
 msgid "English"
 msgstr "英語"
 
 #: db_settings.php:87 edit.php:158 edit.php:474 edit.php:550 event_use.php:129
 #: list.php:178 list.php:272 song.php:385 song.php:487 task.php:116
-#: task.php:121 user_settings.php:46
+#: task.php:121 user_settings.php:50
 msgid "Japanese"
 msgstr "日本語"
 
@@ -439,7 +445,7 @@ msgstr "「%s」を編集"
 msgid "Save Song"
 msgstr "新規曲を保存"
 
-#: edit.php:95 user_settings.php:48
+#: edit.php:95 user_settings.php:52
 msgid "Save Changes"
 msgstr "変更を保存"
 
@@ -1057,7 +1063,7 @@ msgstr "(SQL直接実行)"
 msgid "User"
 msgstr "ユーザー"
 
-#: functions.php:158 user_settings.php:33 user_settings.php:35
+#: functions.php:158 user_settings.php:37 user_settings.php:39
 msgid "User Settings"
 msgstr "私のユーザー設定"
 
@@ -1251,7 +1257,7 @@ msgstr "この順番で作業ページへ移動"
 msgid "Error updating basket."
 msgstr "かごの更新中にエラーが発生しました。"
 
-#: pdfgenerate.php:261 pdfgenerate.php:269
+#: pdfgenerate.php:270 pdfgenerate.php:278
 msgid ""
 "Failed to create the PDF. Please send the following text to the developer."
 msgstr "PDFの作成に失敗しました。次のテキストを開発者に送ってください。"
@@ -1889,57 +1895,57 @@ msgstr "PDF・Powerpointのレイアウト準備"
 msgid "Add a Tag to all"
 msgstr "すべてにタグを付ける"
 
-#: user_settings.php:11
+#: user_settings.php:13
 msgid "Language successfully changed."
 msgstr "言語を変更しました。"
 
-#: user_settings.php:19
+#: user_settings.php:22
 msgid "The old password entry was incorrect. Password was not changed."
 msgstr ""
 "現在のパスワードは一致していませんので、パスワードは変更されませんでした。"
 
-#: user_settings.php:21
+#: user_settings.php:24
 msgid "The two new password entries do not match. Password was not changed."
 msgstr ""
 "入力された二つのパスワードは異なります。パスワードは変更されませんでした。"
 
-#: user_settings.php:25
+#: user_settings.php:29
 msgid "Password successfully changed."
 msgstr "パスワードを変更しました。"
 
-#: user_settings.php:43
+#: user_settings.php:47
 msgid "My User Settings"
 msgstr "私のユーザー設定"
 
-#: user_settings.php:44
+#: user_settings.php:48
 msgid "Default Language"
 msgstr "初期の言語"
 
-#: user_settings.php:54
+#: user_settings.php:58
 msgid "Change My Password"
 msgstr "私のパスワードを変更"
 
-#: user_settings.php:55
+#: user_settings.php:59
 msgid "Old:"
 msgstr "現在のパスワード："
 
-#: user_settings.php:56
+#: user_settings.php:60
 msgid "New:"
 msgstr "新しいパスワード："
 
-#: user_settings.php:57
+#: user_settings.php:61
 msgid "New again:"
 msgstr "新しいパスワード（確認用）："
 
-#: user_settings.php:58
+#: user_settings.php:62
 msgid "Change Password"
 msgstr "パスワードを変更"
 
-#: user_settings.php:66
+#: user_settings.php:70
 msgid "You must enter your current password for validation."
 msgstr "確証のため、現在のパスワードを入力してください。"
 
-#: user_settings.php:70
+#: user_settings.php:74
 msgid "The two new password entries do not match."
 msgstr "入力された二つのパスワードは異なります。"
 
