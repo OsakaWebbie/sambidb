@@ -33,13 +33,13 @@ if (!empty($_GET['basket'])) {
     $where .= ($where ? " AND " : "") . "(Composer LIKE '%" . preg_replace('/[\W]+/u', '%', $_GET['credit']) . "%' ".
     "OR Copyright LIKE '%" . preg_replace('/[\W]+/u', '%', $_GET['credit']) . "%')";
   }
-  if (!empty($_GET['tempo'])) {
+  if (!empty($_GET['tempo']) && in_array($_GET['tempo'], ['Fast', 'Medium', 'Slow'], true)) {
     $criteria .= "<li>" . sprintf(_('"%s" tempo'), $_GET['tempo']) . "</li>\n";
     $where .= ($where ? " AND " : "") . "Tempo='" . $_GET['tempo'] . "'";
   }
   if (!empty($_GET['key'])) {
     $criteria .= "<li>" . sprintf(_('Key contains "%s"'), d2h($_GET['key'])) . "</li>\n";
-    $where .= ($where ? " AND " : "") . "SongKey LIKE '%" . $_GET['key'] . "%'";
+    $where .= ($where ? " AND " : "") . "SongKey LIKE '%" . mysqli_real_escape_string($db, $_GET['key']) . "%'";
   }
   if (!empty($_GET['tagid'])) {
     $tagids = implode(',', array_map('intval', $_GET['tagid']));
@@ -47,18 +47,28 @@ if (!empty($_GET['basket'])) {
     $criteria .= "<li>" . sprintf(_("Contains one or more of these tags: %s"), $tags) . "</li>\n";
     $where .= ($where ? " AND " : "") . "song.SongID IN (SELECT SongID FROM songtag WHERE TagID IN ($tagids))";
   }
+  if (!empty($_GET['stype'])) {
+    $stype = (int)$_GET['stype'];
+    $st = mysqli_fetch_object(sqlquery_checked("SELECT Abbreviation, LabelEN, LabelJP FROM sectiontype WHERE SectionTypeID=$stype"));
+    $stlabel = $st ? (($_SESSION['lang'] ?? '') === 'ja_JP' ? $st->LabelJP : $st->LabelEN)." ($st->Abbreviation)" : '?';
+    $criteria .= "<li>" . sprintf(_('Has a section of type "%s"'), d2h($stlabel)) . "</li>\n";
+    $where .= ($where ? " AND " : "") . "song.SongID IN (SELECT SongID FROM section WHERE SectionTypeID=$stype)";
+  }
   if (!empty($_GET['freesql'])) {
-    $criteria .= "<li>" . $_GET['freesql'] . "</li>\n";
+    $criteria .= "<li>" . d2h($_GET['freesql']) . "</li>\n";
     $where .= ($where ? " AND " : "") . $_GET['freesql'];
+  }
+  if (!empty($_GET['nofilter']) && (!empty($_SESSION['intags']) || !empty($_SESSION['extags']))) {
+    $criteria .= "<li>" . _('Ignoring your tag filters') . "</li>\n";
   }
   $criteria = "<ul id='criteria'>\n" . $criteria . "</ul>\n";
 }
 
-/* FILTERS */
-if (!empty($_SESSION['intags'])) {
+/* FILTERS (skipped with "ignoring filters" on index.php, and for db_settings.php's song-count links) */
+if (!empty($_SESSION['intags']) && empty($_GET['nofilter'])) {
   $where .= ($where ? " AND " : "") . "song.SongID IN (SELECT SongID FROM songtag WHERE TagID IN (" . $_SESSION['intags'] . "))";
 }
-if (!empty($_SESSION['extags'])) {
+if (!empty($_SESSION['extags']) && empty($_GET['nofilter'])) {
   $where .= ($where ? " AND " : "") . "NOT song.SongID IN (SELECT SongID FROM songtag WHERE TagID IN (" . $_SESSION['extags'] . "))";
 }
 
@@ -68,7 +78,7 @@ $result = sqlquery_checked($idsql);
 $numrecords = mysqli_num_rows($result);
 
 if ($numrecords == 0) {
-  header("Location: index.php?text=" . urlencode(_('No songs found for this search.') . (($_SESSION['access'] == 2) ? "<br>" . $idsql : "")));
+  header("Location: index.php?text=" . urlencode(_('No songs found for this search.') . (($_SESSION['access'] == 2) ? "\n" . $idsql : "")));
   exit;
 } elseif ($numrecords == 1) {
   $single = mysqli_fetch_object($result);

@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SambiDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 21:29+0900\n"
-"PO-Revision-Date: 2026-11-29 21:30+0900\n"
+"POT-Creation-Date: 2026-12-04 12:50+0900\n"
+"PO-Revision-Date: 2026-12-04 13:30+0900\n"
 "Last-Translator: Karen Ellrick <osakawebbie@gmail.com>\n"
 "Language-Team: Karen Ellrick\n"
 "Language: ja\n"
@@ -40,12 +40,12 @@ msgstr ""
 #: ajax_action.php:25 ajax_action.php:47 ajax_action.php:66 ajax_action.php:90
 #: ajax_action.php:109 ajax_action.php:185 ajax_action.php:205
 #: ajax_action.php:425 ajax_action.php:463 ajax_request.php:53
-#: event_use.php:153 pdflayout.php:21 task.php:19 task.php:201
-#: tools/merge_report.php:18
+#: db_settings.php:9 event_use.php:153 pdflayout.php:21 task.php:19
+#: task.php:201 tools/merge_report.php:18
 msgid "Access denied."
 msgstr "アクセスが拒否されました。"
 
-#: ajax_action.php:29 db_settings.php:419 task.php:283
+#: ajax_action.php:29 db_settings.php:608 task.php:283
 msgid "Tag name cannot be blank."
 msgstr "タグ名を入力してください。"
 
@@ -69,7 +69,7 @@ msgstr "タグが正常に削除されました。"
 msgid "Tag not found."
 msgstr "タグが見つかりません。"
 
-#: ajax_action.php:70 db_settings.php:425
+#: ajax_action.php:70 db_settings.php:614
 msgid "Event name cannot be blank."
 msgstr "イベント名を入力してください。"
 
@@ -93,11 +93,11 @@ msgstr "イベントが正常に削除されました。"
 msgid "Event not found."
 msgstr "イベントが見つかりません。"
 
-#: ajax_action.php:114 db_settings.php:431
+#: ajax_action.php:114 db_settings.php:620
 msgid "User Name cannot be blank."
 msgstr "ユーザー名を入力してください。"
 
-#: ajax_action.php:117 db_settings.php:434
+#: ajax_action.php:117 db_settings.php:623
 msgid "UserID cannot be blank."
 msgstr "ユーザーIDを入力してください。"
 
@@ -107,7 +107,7 @@ msgid ""
 "underscores."
 msgstr "ユーザーIDには半角英数字と記号「.」「-」「_」のみ使用できます。"
 
-#: ajax_action.php:130 db_settings.php:437
+#: ajax_action.php:130 db_settings.php:626
 msgid "You must enter a password for a new user."
 msgstr "新規ユーザーのために、パスワードの入力は必要です。"
 
@@ -183,7 +183,7 @@ msgstr "ファイルのアップロードに失敗しました。"
 msgid "Invalid song ID."
 msgstr "無効な曲ID"
 
-#: ajax_action.php:441 song.php:666
+#: ajax_action.php:441 song.php:684
 msgid "An arrangement needs at least one section."
 msgstr "構成にはセクションが一つ以上必要です。"
 
@@ -213,15 +213,43 @@ msgstr "最後のログイン：%s"
 msgid "Total: %d"
 msgstr "合計：%d回"
 
-#: db_settings.php:5 db_settings.php:14
+#: db_settings.php:19
+#, php-format
+msgid "Section type \"%s\" is used by a song, so it cannot be deleted."
+msgstr "セクションタイプ「%s」は曲で使われているため、削除できません。"
+
+#: db_settings.php:32
+msgid "Every section type needs an abbreviation."
+msgstr "すべてのセクションタイプに略称を入力してください。"
+
+#: db_settings.php:34
+#, php-format
+msgid "An abbreviation cannot contain spaces: \"%s\""
+msgstr "略称にスペースは使えません：「%s」"
+
+#: db_settings.php:36
+#, php-format
+msgid "Two section types have the abbreviation \"%s\"."
+msgstr "略称「%s」が2つのセクションタイプで使われています。"
+
+#: db_settings.php:39
+#, php-format
+msgid "Section type \"%s\" needs both an English and a Japanese label."
+msgstr "セクションタイプ「%s」には英語と日本語の両方の表示名が必要です。"
+
+#: db_settings.php:68
+msgid "Section types saved."
+msgstr "セクションタイプを保存しました。"
+
+#: db_settings.php:73 db_settings.php:104
 msgid "Database Settings"
 msgstr "基本データ設定"
 
-#: db_settings.php:20
+#: db_settings.php:110
 msgid "Tag Management"
 msgstr "タグ管理"
 
-#: db_settings.php:21
+#: db_settings.php:111
 msgid ""
 "Select a tag to rename, and type its new name.&nbsp; Or select &quot;New "
 "Tag&quot; and type a new tag name.  Or select a tag to delete, and press "
@@ -231,28 +259,28 @@ msgstr ""
 "を選択して、新しいタグ名を入力してください。または削除するタグを選択して、"
 "「削除」を押してください。"
 
-#: db_settings.php:23
+#: db_settings.php:113
 msgid "New Tag..."
 msgstr "新規タグ..."
 
-#: db_settings.php:29
+#: db_settings.php:119
 msgid "Tag Name:"
 msgstr "タグ名："
 
-#: db_settings.php:32
+#: db_settings.php:122
 msgid "Add or Rename"
 msgstr "追加または名前変更"
 
-#: db_settings.php:33 db_settings.php:56 db_settings.php:102 edit.php:646
-#: song.php:635
+#: db_settings.php:123 db_settings.php:146 db_settings.php:170
+#: db_settings.php:224 edit.php:646 song.php:653
 msgid "Delete"
 msgstr "削除"
 
-#: db_settings.php:40
+#: db_settings.php:130
 msgid "Event Management"
 msgstr "イベント管理"
 
-#: db_settings.php:41
+#: db_settings.php:131
 msgid ""
 "Fill in the information to add a new event.  Or select an event, and modify "
 "its info (name, remarks, and/or active status).  Or select an event to "
@@ -262,35 +290,83 @@ msgstr ""
 "て、その情報（名前、備考、現在開催中かどうか）を変更してください。または削除"
 "するイベントを選択して「削除」をクリックしてください。"
 
-#: db_settings.php:43
+#: db_settings.php:133
 msgid "New Event..."
 msgstr "新規イベント..."
 
-#: db_settings.php:50 event_use.php:217 pdflayout.php:403 task.php:93
+#: db_settings.php:140 event_use.php:217 pdflayout.php:403 task.php:93
 msgid "Event:"
 msgstr "イベント："
 
-#: db_settings.php:51
+#: db_settings.php:141
 msgid "Currently Occurring Event"
 msgstr "現在開催中のイベント"
 
-#: db_settings.php:52
+#: db_settings.php:142
 msgid "Description:"
 msgstr "説明："
 
-#: db_settings.php:55 db_settings.php:101
+#: db_settings.php:145 db_settings.php:223
 msgid "Add or Update"
 msgstr "追加または更新"
 
-#: db_settings.php:60
+#: db_settings.php:150
 msgid "Caution"
 msgstr "注意"
 
-#: db_settings.php:70
+#: db_settings.php:157
+msgid "Section Types"
+msgstr "セクションタイプ"
+
+#: db_settings.php:158
+#, php-format
+msgid ""
+"Edit abbreviations and labels, drag &#9776; to change the order of the Type "
+"menu on the song edit page, add a section type, or delete one with %s (only "
+"possible when no song uses it). Nothing changes until you press Save; "
+"leaving the page without saving discards your changes. The abbreviation is "
+"the short code shown in arrangements, and the number of songs opens a list "
+"of them."
+msgstr ""
+"略称と表示名の編集、&#9776; のドラッグで曲の編集ページの「種類」メニューの並"
+"べ替え、セクションタイプの追加、%s での削除（どの曲にも使われていない場合の"
+"み）ができます。「保存」を押すまで何も変更されません。保存せずにページを離れ"
+"ると、変更は破棄されます。略称は構成に表示される短いコードで、曲数をクリック"
+"するとその曲の一覧が開きます。"
+
+#: db_settings.php:161
+msgid "Abbreviation"
+msgstr "略称"
+
+#: db_settings.php:161 db_settings.php:208 edit.php:157 edit.php:473
+#: edit.php:550 event_use.php:129 list.php:187 list.php:281 song.php:403
+#: song.php:504 task.php:116 task.php:120 user_settings.php:49
+msgid "English"
+msgstr "英語"
+
+#: db_settings.php:161 db_settings.php:209 edit.php:158 edit.php:474
+#: edit.php:550 event_use.php:129 list.php:188 list.php:282 song.php:403
+#: song.php:505 task.php:116 task.php:121 user_settings.php:50
+msgid "Japanese"
+msgstr "日本語"
+
+#: db_settings.php:161
+msgid "Songs"
+msgstr "曲数"
+
+#: db_settings.php:182
+msgid "Add a Section Type"
+msgstr "セクションタイプを追加"
+
+#: db_settings.php:183
+msgid "Save"
+msgstr "保存"
+
+#: db_settings.php:192
 msgid "User Management"
 msgstr "ユーザー（ログイン）管理"
 
-#: db_settings.php:71
+#: db_settings.php:193
 msgid ""
 "Fill in the information to add a new user. Or select an existing user to "
 "make changes or delete. NOTE: You cannot see the existing password, but you "
@@ -301,82 +377,70 @@ msgstr ""
 "れませんが、ユーザーがパスワードを忘れた場合は新しいパスワードを入力できま"
 "す。"
 
-#: db_settings.php:73
+#: db_settings.php:195
 msgid "New User..."
 msgstr "新規ユーザー…"
 
-#: db_settings.php:80 song.php:501
+#: db_settings.php:202 song.php:519
 msgid "Name"
 msgstr "名前"
 
-#: db_settings.php:82
+#: db_settings.php:204
 msgid "UserID (to log in)"
 msgstr "UserID （ログインする時に使う）"
 
-#: db_settings.php:84
+#: db_settings.php:206
 msgid "(max. 16 characters, no spaces)"
 msgstr "（最大16文字、スペースなし）"
 
-#: db_settings.php:85
+#: db_settings.php:207
 msgid "Language for Interface"
 msgstr "インタフェースの言語"
 
-#: db_settings.php:86 edit.php:157 edit.php:473 edit.php:550 event_use.php:129
-#: list.php:177 list.php:271 song.php:385 song.php:486 task.php:116
-#: task.php:120 user_settings.php:49
-msgid "English"
-msgstr "英語"
-
-#: db_settings.php:87 edit.php:158 edit.php:474 edit.php:550 event_use.php:129
-#: list.php:178 list.php:272 song.php:385 song.php:487 task.php:116
-#: task.php:121 user_settings.php:50
-msgid "Japanese"
-msgstr "日本語"
-
-#: db_settings.php:89
+#: db_settings.php:211
 msgid "Access Level"
 msgstr "アクセス権限"
 
-#: db_settings.php:90
+#: db_settings.php:212
 msgid "Read-only"
 msgstr "読み取り専用"
 
-#: db_settings.php:91
+#: db_settings.php:213
 msgid "Standard (can edit)"
 msgstr "標準（編集可能）"
 
-#: db_settings.php:92
+#: db_settings.php:214
 msgid "Admin"
 msgstr "管理者"
 
-#: db_settings.php:94
+#: db_settings.php:216
 msgid "New Password"
 msgstr "新しいパスワード"
 
-#: db_settings.php:96
+#: db_settings.php:218
 msgid "(leave blank if not changing password)"
 msgstr "（パスワード変更しない場合、空けておいてください。）"
 
-#: db_settings.php:97
+#: db_settings.php:219
 msgid "New Password again"
 msgstr "新しいパスワード（確認用）"
 
-#: db_settings.php:232
+#: db_settings.php:354
 #, php-format
 msgid "Are you sure you want to delete tag \"%s\"?"
 msgstr "タグ「%s」を削除してよろしいですか。"
 
-#: db_settings.php:233
+#: db_settings.php:355
 #, php-format
 msgid "It is currently applied to %d songs, which will also lose this tag."
 msgstr "現在このタグは%d曲に付いており、それらの曲からもタグが外れます。"
 
-#: db_settings.php:282 db_settings.php:290
+#: db_settings.php:404 db_settings.php:412
 #, php-format
 msgid "Are you sure you want to delete event \"%s\"?"
 msgstr "イベント「%s」を削除してよろしいですか。"
 
-#: db_settings.php:284
+#: db_settings.php:406
 #, php-format
 msgid ""
 "This event has usage records for %1$d dates (%2$s), for a total of %3$d song "
@@ -385,20 +449,20 @@ msgstr ""
 "このイベントには%1$dの日付（%2$s）の使用記録があり、曲の使用合計は%3$d回で"
 "す。"
 
-#: db_settings.php:317
+#: db_settings.php:439
 msgid "Yes, delete the event and all usage history"
 msgstr "はい、イベントと使用履歴データを削除します"
 
-#: db_settings.php:326 song.php:687
+#: db_settings.php:448 song.php:705
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: db_settings.php:396
+#: db_settings.php:585
 #, php-format
 msgid "Are you sure you want to delete user \"%1$s\" (UserID: %2$s)?"
 msgstr "ユーザー「%1$s」（ユーザーID：%2$s）を削除してよろしいですか。"
 
-#: db_settings.php:440
+#: db_settings.php:629
 msgid "The two password entries do not match."
 msgstr "入力された二つのパスワードは異なります。"
 
@@ -490,7 +554,7 @@ msgid "Combine with Previous"
 msgstr "前のセクションと結合"
 
 #: edit.php:171 pdflayout.php:133 pdflayout.php:150 pdflayout.php:527
-#: pdflayout.php:545 song.php:645 task.php:364
+#: pdflayout.php:545 song.php:663 task.php:364
 msgid "Remove"
 msgstr "削除"
 
@@ -506,7 +570,7 @@ msgstr "ビジュアル"
 msgid "Save & Mark Reviewed"
 msgstr "保存して確認済みにする"
 
-#: edit.php:461 event_use.php:238 list.php:163
+#: edit.php:461 event_use.php:238 list.php:173
 msgid "Original Title"
 msgstr "原曲名"
 
@@ -514,11 +578,11 @@ msgstr "原曲名"
 msgid "The title in the language the song was written in"
 msgstr "曲が書かれた言語での曲名"
 
-#: edit.php:468 list.php:179
+#: edit.php:468 list.php:189
 msgid "Original Language"
 msgstr "原曲の言語"
 
-#: edit.php:478 event_use.php:239 list.php:171
+#: edit.php:478 event_use.php:239 list.php:181
 msgid "Translated Title"
 msgstr "翻訳曲名"
 
@@ -526,11 +590,11 @@ msgstr "翻訳曲名"
 msgid "The title in the other language, if the song has been translated"
 msgstr "曲が翻訳されている場合、もう一方の言語での曲名"
 
-#: edit.php:487 event_use.php:128 index.php:123 list.php:204 pdflayout.php:126
+#: edit.php:487 event_use.php:128 index.php:123 list.php:214 pdflayout.php:126
 msgid "Key"
 msgstr "調"
 
-#: edit.php:493 event_use.php:128 index.php:115 list.php:197
+#: edit.php:493 event_use.php:128 index.php:115 list.php:207
 msgid "Tempo"
 msgstr "テンポ"
 
@@ -546,11 +610,11 @@ msgstr "中"
 msgid "Slow"
 msgstr "ゆっくり"
 
-#: edit.php:509 list.php:239
+#: edit.php:509 list.php:249
 msgid "Composer"
 msgstr "作曲家"
 
-#: edit.php:514 list.php:246
+#: edit.php:514 list.php:256
 msgid "Copyright"
 msgstr "著作権"
 
@@ -577,7 +641,7 @@ msgstr ""
 "イントロなど。フルパターンで出力する時に不要なパターン指示やその他のテキスト"
 "は［角括弧］で囲んでください。"
 
-#: edit.php:540 event_use.php:128 index.php:124 list.php:253
+#: edit.php:540 event_use.php:128 index.php:124 list.php:263
 msgid "Remarks"
 msgstr "備考"
 
@@ -835,16 +899,16 @@ msgid "Upload failed. The file may exceed the %s limit."
 msgstr ""
 "アップロードに失敗しました。ファイルが%sの上限を超えている可能性があります。"
 
-#: edit.php:1551 song.php:674 song.php:727
+#: edit.php:1551 song.php:692 song.php:745
 msgid "Save failed. Please try again or check with the administrator."
 msgstr ""
 "保存に失敗しました。もう一度お試しいただくか、管理者にお問い合わせください。"
 
-#: event_use.php:126 list.php:156
+#: event_use.php:126 list.php:166
 msgid "Title"
 msgstr "曲名"
 
-#: event_use.php:127 list.php:299
+#: event_use.php:127 list.php:309
 msgid "Check/uncheck all"
 msgstr "全部にチェックを付ける"
 
@@ -860,7 +924,7 @@ msgstr "曲使用の表"
 msgid "Select an event..."
 msgstr "イベントを選択..."
 
-#: event_use.php:227 list.php:112
+#: event_use.php:227 list.php:122
 msgid "archive"
 msgstr "過去"
 
@@ -892,7 +956,7 @@ msgstr "（曲・言語のみ）"
 msgid "Song (Count)"
 msgstr "曲名（使用数）"
 
-#: event_use.php:515 list.php:307
+#: event_use.php:515 list.php:317
 msgid "Update basket according to checkboxes"
 msgstr "チェックボックスに合わせてかごを更新する"
 
@@ -953,7 +1017,7 @@ msgstr "含んでは<br>ならない"
 msgid "Column Selector"
 msgstr "表示する列の選択"
 
-#: flextable.php:633 list.php:298
+#: flextable.php:633 list.php:308
 msgid "Basket"
 msgstr "かご"
 
@@ -1027,7 +1091,7 @@ msgstr ""
 msgid "Cleanup (%1$d)"
 msgstr "要確認（%1$d）"
 
-#: functions.php:136 index.php:29 index.php:58 index.php:99 index.php:161
+#: functions.php:136 index.php:29 index.php:58 index.php:99 index.php:166
 msgid "Search"
 msgstr "検索"
 
@@ -1099,7 +1163,7 @@ msgstr ""
 "あなたのユーザーステータスは「読み取り専用」なので、編集権限が必要な場合は、"
 "管理者に問い合わせてください。"
 
-#: index.php:68 index.php:186
+#: index.php:68 index.php:191
 msgid "You are not currently filtering data (you are seeing all songs)."
 msgstr "現在、フィルターは適用されていません（すべての曲が表示されます）。"
 
@@ -1131,7 +1195,7 @@ msgstr "曲名／原曲名"
 msgid "Lyrics"
 msgstr "歌詞"
 
-#: index.php:104 song.php:419
+#: index.php:104 song.php:437
 msgid "Tags"
 msgstr "タグ"
 
@@ -1139,31 +1203,35 @@ msgstr "タグ"
 msgid "Composer/Copyright"
 msgstr "作曲家・著作権"
 
-#: index.php:138
+#: index.php:139
 msgid "in Basket only"
 msgstr "かご内のみ"
 
-#: index.php:140
+#: index.php:143
+msgid "ignoring filters"
+msgstr "フィルターを無視"
+
+#: index.php:145
 msgid "Search!"
 msgstr "検索！"
 
-#: index.php:156 pdflayout.php:301 pdflayout.php:405 task.php:119
+#: index.php:161 pdflayout.php:301 pdflayout.php:405 task.php:119
 msgid "Select..."
 msgstr "選択…"
 
-#: index.php:157
+#: index.php:162
 msgid "# selected"
 msgstr "# 選択された"
 
-#: index.php:158
+#: index.php:163
 msgid "Check all"
 msgstr "全部にチェックを付ける"
 
-#: index.php:159
+#: index.php:164
 msgid "Uncheck all"
 msgstr "全部にチェックを外す"
 
-#: index.php:194
+#: index.php:200
 msgid "Filters cleared."
 msgstr "フィルターを解除しました。"
 
@@ -1202,62 +1270,71 @@ msgstr "調は「%s」を含んでいる"
 msgid "Contains one or more of these tags: %s"
 msgstr "これらのタグが1つ以上含まれています： %s"
 
-#: list.php:71
+#: list.php:54
+#, php-format
+msgid "Has a section of type \"%s\""
+msgstr "セクションタイプ「%s」を含んでいる"
+
+#: list.php:62
+msgid "Ignoring your tag filters"
+msgstr "タグのフィルターは適用されていません"
+
+#: list.php:81
 msgid "No songs found for this search."
 msgstr "この検索では曲が見つかりませんでした。"
 
-#: list.php:84
+#: list.php:94
 msgid "Search Results"
 msgstr "検索の結果"
 
-#: list.php:101
+#: list.php:111
 #, php-format
 msgid "%d songs in Basket"
 msgstr "かごに入っている%d曲"
 
-#: list.php:103
+#: list.php:113
 #, php-format
 msgid "%d songs of these criteria:"
 msgstr "この条件の結果（%d曲）："
 
-#: list.php:115
+#: list.php:125
 #, php-format
 msgid "Show usage history for: %s"
 msgstr "%sの使用履歴を表示"
 
-#: list.php:140
+#: list.php:150
 msgid "ID"
 msgstr "ID"
 
-#: list.php:186 song.php:295
+#: list.php:196 song.php:305
 msgid "In Basket"
 msgstr "かごに入っている"
 
-#: list.php:214
+#: list.php:224
 msgid "First Line"
 msgstr "最初の行"
 
-#: list.php:221
+#: list.php:231
 msgid "Last Use"
 msgstr "最新の使用"
 
-#: list.php:230
+#: list.php:240
 msgid "Uses"
 msgstr "使用数"
 
-#: list.php:274
+#: list.php:284
 msgid "Audio"
 msgstr "オーディオ"
 
-#: list.php:281
+#: list.php:291
 msgid "Go to task page with this list in this order"
 msgstr "この順番で作業ページへ移動"
 
-#: list.php:335 song.php:555
+#: list.php:345 song.php:573
 msgid "Error updating basket."
 msgstr "かごの更新中にエラーが発生しました。"
 
-#: pdfgenerate.php:270 pdfgenerate.php:278
+#: pdfgenerate.php:275 pdfgenerate.php:283
 msgid ""
 "Failed to create the PDF. Please send the following text to the developer."
 msgstr "PDFの作成に失敗しました。次のテキストを開発者に送ってください。"
@@ -1271,7 +1348,7 @@ msgstr "この曲はこのままでは記録できません：%s"
 msgid "Layout Prep for PDF or Powerpoint"
 msgstr "PDF・Powerpointのレイアウト準備"
 
-#: pdflayout.php:132 pdflayout.php:150 song.php:644 task.php:363
+#: pdflayout.php:132 pdflayout.php:150 song.php:662 task.php:363
 msgid "Duplicate"
 msgstr "複製"
 
@@ -1308,7 +1385,7 @@ msgstr ""
 "%1$s をクリックすると項目を複製、%2$s をクリックすると削除、%3$s をクリックす"
 "ると削除せずに一時的に無効にできます。"
 
-#: pdflayout.php:240 song.php:309
+#: pdflayout.php:240 song.php:319
 msgid "Chords"
 msgstr "コード"
 
@@ -1607,67 +1684,67 @@ msgstr "%1$s 別%2$d"
 msgid "Song: %s"
 msgstr "曲：%s"
 
-#: song.php:296
+#: song.php:306
 msgid "Not in Basket"
 msgstr "かごに入っていない"
 
-#: song.php:299
+#: song.php:309
 msgid "Click to toggle"
 msgstr "クリックで切り替え"
 
-#: song.php:307
+#: song.php:317
 msgid "Show:"
 msgstr "表示："
 
-#: song.php:312
+#: song.php:322
 msgid "Romaji"
 msgstr "ローマ字"
 
-#: song.php:315
+#: song.php:325
 msgid "Alternates"
 msgstr "別バージョン"
 
-#: song.php:354
+#: song.php:372
 msgid "Key:"
 msgstr "調："
 
-#: song.php:356
+#: song.php:374
 msgid "Tempo:"
 msgstr "テンポ："
 
-#: song.php:362
+#: song.php:380
 msgid "Composer:"
 msgstr "作曲家："
 
-#: song.php:366
+#: song.php:384
 msgid "Copyright:"
 msgstr "著作権："
 
-#: song.php:370
+#: song.php:388
 msgid "Remarks:"
 msgstr "備考："
 
-#: song.php:376
+#: song.php:394
 msgid "Pattern of Sections:"
 msgstr "セクションのパターン："
 
-#: song.php:380
+#: song.php:398
 msgid "Instruction (intro, etc.):"
 msgstr "指示（イントロなど）："
 
-#: song.php:386
+#: song.php:404
 msgid "Audio for learning:"
 msgstr "練習用オーディオ："
 
-#: song.php:393 song.php:604
+#: song.php:411 song.php:622
 msgid "Play in loop"
 msgstr "ループ再生"
 
-#: song.php:401
+#: song.php:419
 msgid "Edit This Song"
 msgstr "この曲を編集"
 
-#: song.php:408
+#: song.php:426
 msgid ""
 "Named orderings of this song's sections (with repeats) for output — e.g. "
 "English-only or bilingual. The default (★) sets the section display order."
@@ -1676,81 +1753,81 @@ msgstr ""
 "きます（例：英語のみ、二か国語）。デフォルト（★）の構成がセクションの表示順を"
 "決めます。"
 
-#: song.php:408
+#: song.php:426
 msgid "Arrangements"
 msgstr "構成"
 
-#: song.php:410
+#: song.php:428
 msgid "New arrangement"
 msgstr "新規構成"
 
-#: song.php:421
+#: song.php:439
 msgid "Save Tag Changes"
 msgstr "タグの変更を保存"
 
-#: song.php:464
+#: song.php:482
 msgid "No history records."
 msgstr "使用記録はありません。"
 
-#: song.php:468
+#: song.php:486
 msgid "Usage History"
 msgstr "使用履歴"
 
-#: song.php:482
+#: song.php:500
 #, php-format
 msgid "%1$s to %2$s (%3$dx)"
 msgstr "%1$s〜%2$s（%3$d回）"
 
-#: song.php:486 song.php:487
+#: song.php:504 song.php:505
 #, php-format
 msgid "%1$s %2$dx"
 msgstr "%1$s %2$d回"
 
-#: song.php:499
+#: song.php:517
 msgid "Edit Arrangement"
 msgstr "構成を編集"
 
-#: song.php:502 song.php:628
+#: song.php:520 song.php:646
 msgid "Make default"
 msgstr "デフォルトにする"
 
-#: song.php:504
+#: song.php:522
 msgid "Drag to reorder; use the icons to repeat or remove a section."
 msgstr "ドラッグして並べ替え、アイコンでセクションの繰り返しや削除ができます。"
 
-#: song.php:506
+#: song.php:524
 msgid "Add omitted sections"
 msgstr "含まれていないセクションを追加"
 
-#: song.php:604
+#: song.php:622
 msgid "Disable looping"
 msgstr "ループ再生をオフにする"
 
-#: song.php:624
+#: song.php:642
 msgid "No arrangements yet."
 msgstr "構成はまだありません。"
 
-#: song.php:628
+#: song.php:646
 msgid "Default arrangement"
 msgstr "デフォルトの構成"
 
-#: song.php:631
+#: song.php:649
 msgid "(untitled)"
 msgstr "（無題）"
 
-#: song.php:634
+#: song.php:652
 msgid "Edit"
 msgstr "編集"
 
-#: song.php:686
+#: song.php:704
 msgid "Save arrangement"
 msgstr "構成を保存"
 
-#: song.php:712
+#: song.php:730
 msgid "Delete arrangement"
 msgstr "構成を削除"
 
-#: song.php:714
+#: song.php:732
 msgid "Delete failed."
 msgstr "削除に失敗しました。"
 

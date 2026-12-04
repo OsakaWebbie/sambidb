@@ -45,8 +45,8 @@ pageheader(_('Search'), 1);
 </style>
 <style>
   #submit-row { display:flex; flex-wrap:wrap; gap:1em; align-items:center; margin-top:0.5em; }
-  #basket-only-label { white-space:nowrap; }
-  #basket-only-label.basket-empty { color:#BBB; }
+  #basket-only-label, #nofilter-label { white-space:nowrap; }
+  #basket-only-label.basket-empty, #nofilter-label.no-filters { color:#BBB; }
   #searchbutton { max-width:15em; width:80%; }
 </style>
 
@@ -59,7 +59,7 @@ pageheader(_('Search'), 1);
 <?php if ($_SESSION['access'] == 0)  echo '<div style="font-weight:bold; margin:10px 20px 10px 0">'.
     _('Your user status is "read-only"; if you need editing privileges, ask the administrator.').'</div>';
 ?>
-<?php if (!empty($text)) echo "<h3 class='alert'>$text</h3>"; ?>
+<?php if (!empty($_GET['text'])) echo "<h3 class='alert'>".d2h($_GET['text'])."</h3>"; ?>
 
 <div id="filter-status">
   <div id="filter-text">
@@ -132,10 +132,15 @@ if ($_SESSION['access'] == 2) {
 
 ?>
 <?php $basket_empty = empty($_SESSION['basket']); ?>
+<?php $no_filters = empty($_SESSION['intags']) && empty($_SESSION['extags']); ?>
     <div id="submit-row">
       <label id="basket-only-label"<?=$basket_empty?' class="basket-empty"':''?>>
         <input type="checkbox" name="basket" value="1"<?=$basket_empty?' disabled':''?>>
         <?=_('in Basket only')?>
+      </label>
+      <label id="nofilter-label"<?=$no_filters?' class="no-filters"':''?>>
+        <input type="checkbox" name="nofilter" value="1"<?=$no_filters?' disabled':''?>>
+        <?=_('ignoring filters')?>
       </label>
       <input type="submit" class="bigbutton ui-button ui-corner-all" name="search" id="searchbutton" value="<?=_('Search!')?>">
     </div>
@@ -185,6 +190,7 @@ if ($_SESSION['access'] == 2) {
           if (resp && resp.success) {
             $('#filter-text').html('<?=addslashes(_("You are not currently filtering data (you are seeing all songs)."))?>');
             $('#clear-filter').remove();
+            $('#nofilter-label').addClass('no-filters').find('input').prop({ checked: false, disabled: true });
             // Filtered tags were excluded from the search dropdown; restore the full list
             var $sel = $('#tagselect').empty();
             $.each(allTags, function(i, t) {

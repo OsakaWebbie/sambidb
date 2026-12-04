@@ -215,7 +215,7 @@ CREATE TABLE `user` (
   `Language` varchar(6) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'ja_JP' COMMENT 'en_US or ja_JP',
   `IncludeTags` varchar(100) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '' COMMENT 'for filter',
   `ExcludeTags` varchar(100) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '' COMMENT 'for filter',
-  `DefaultEvent` smallint(3) NOT NULL COMMENT 'EventID this user uses most',
+  `DefaultEvent` smallint(3) NOT NULL DEFAULT 0 COMMENT 'EventID this user uses most',
   `Basket` varchar(2000) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '' COMMENT 'persistent save of session variable',
   PRIMARY KEY (`UserID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
