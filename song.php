@@ -2,22 +2,43 @@
 include("functions.php");
 include("accesscontrol.php");
 
-if ((!isset($_GET['sid']) && !isset($_POST['sid'])) || !(is_numeric($_GET['sid']) || is_numeric($_POST['sid']))) {
-  die("SongID not passed.");
-}
-$sid = isset($_POST['sid']) ? $_POST['sid'] : $_GET['sid'];
+$sid = $_POST['sid'] ?? $_GET['sid'] ?? '';
+if (!ctype_digit((string)$sid)) die("SongID not passed.");
+$sid = (int)$sid;
 
-//Tag changes
-if (isset($_POST['newtag'])) {
-  $result = sqlquery_checked("SELECT t.TagID, t.Tag, st.SongID ".
-      "FROM tag t LEFT JOIN songtag st ON t.TagID=st.TagID and st.SongID=$sid ".
-      "ORDER BY case when st.SongID is null then 1 else 0 end, t.Tag");
+// The Tags box contents: [the song's own tags, all the others (editors only)], as checkbox labels.
+// Japanese runs get lang="ja" so word-break: auto-phrase can break them at phrase boundaries; a
+// slash may end a line. The name is one <span> so it is one flex item: separate items would lose
+// the space before the Japanese.
+function tag_boxes($sid) {
+  $mine = $other = '';
+  $result = sqlquery_checked("SELECT t.TagID, t.Tag, st.SongID FROM tag t ".
+      "LEFT JOIN songtag st ON t.TagID=st.TagID AND st.SongID=".(int)$sid." ORDER BY t.Tag");
   while ($row = mysqli_fetch_object($result)) {
-    $tagid = $row->TagID;
-    if ($row->SongID && empty($_POST[$tagid])) sqlquery_checked("DELETE from songtag WHERE TagID=$tagid and SongID=$sid");
-    elseif (!$row->SongID && !empty($_POST[$tagid])) sqlquery_checked("INSERT INTO songtag(TagID,SongID) VALUES($tagid,$sid)");
+    $name = preg_replace('/[\p{Han}\p{Hiragana}\p{Katakana}\x{3000}-\x{303F}\x{30FB}\x{30FC}\x{FF00}-\x{FFEF}]+/u',
+                         '<span lang="ja">$0</span>', str_replace('/', '/<wbr>', d2h($row->Tag)));
+    $item = '<label class="label-n-checkbox"><input type="checkbox" name="tags[]" value="'.$row->TagID.'"'.
+            ($row->SongID ? ' checked' : '').'><span>'.$name."</span></label>\n";
+    if ($row->SongID) $mine .= $item;
+    elseif ($_SESSION['access'] > 0) $other .= $item;
   }
-  header("Location: song.php?sid=".$sid);
+  return [$mine, $other];
+}
+
+// Tag changes, saved by AJAX from the Tags box: the ticked boxes become the song's tags.
+if (($_POST['action'] ?? '') === 'TagsSave') {
+  header('Content-Type: application/json; charset=utf-8');
+  if ($_SESSION['access'] < 1) { echo json_encode(['success' => false, 'error' => _('Access denied.')]); exit; }
+  $have = [];
+  $res = sqlquery_checked("SELECT TagID FROM songtag WHERE SongID=$sid");
+  while ($r = mysqli_fetch_row($res)) $have[] = (int)$r[0];
+  $want = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['tags'] ?? [])))));
+  $st = mysqli_prepare($db, "DELETE FROM songtag WHERE SongID=? AND TagID=?");
+  foreach (array_diff($have, $want) as $tagid) { mysqli_stmt_bind_param($st, 'ii', $sid, $tagid); mysqli_stmt_execute($st); }
+  $st = mysqli_prepare($db, "INSERT INTO songtag (SongID, TagID) VALUES (?, ?)");
+  foreach (array_diff($want, $have) as $tagid) { mysqli_stmt_bind_param($st, 'ii', $sid, $tagid); mysqli_stmt_execute($st); }
+  [$mine, $other] = tag_boxes($sid);
+  echo json_encode(['success' => true, 'message' => _('Tag changes saved.'), 'mine' => $mine, 'other' => $other]);
   exit;
 }
 
@@ -31,6 +52,7 @@ $effectiveLyrics = $isConverted ? implode("\n", array_map(fn($s) => $s->lyrics, 
 $haschords = preg_match('/\[[^rR]/u', $effectiveLyrics);
 $hasromaji = preg_match('/\[r\]/iu', $effectiveLyrics);
 $hasalt = (bool)array_filter($sections, fn($s) => $s->variant > 0);
+$langs = array_values(array_unique(array_filter(array_column($sections, 'language'))));   // in display order
 
 // "JP", or "JP alt 1" for an alternate lyric set (section.Variant > 0).
 function section_lang_tag($s) {
@@ -44,9 +66,6 @@ $arrPool     = array();
 $arrPatterns = array();
 if ($arrEnabled) {
   $arrJP = ($_SESSION['lang'] ?? '') === 'ja_JP';
-  $langs = array();
-  foreach ($sections as $s)
-    if ($s->language !== '' && !in_array($s->language, $langs, true)) $langs[] = $s->language;
   $markLang = count($langs) > 1 || $hasalt;
   foreach ($sections as $s) {
     if ($s->id < 1) continue;
@@ -235,19 +254,33 @@ if (!$showRomaji) {
   padding: 10px;
 }
 
-label.tag {
-  white-space: nowrap;
-  margin-right: 2em;
-  display: inline-block;
+/* Tags in newspaper columns, alphabetical reading down; JS sets column-width from the labels
+   themselves (12em is only the no-JS fallback). The song's own tags show; the rest wait for
+   "Show unassigned tags". auto-phrase is Chromium-only; other browsers keep normal breaking. */
+.tag-columns { column-width: 12em; column-gap: 1.5em; }
+.tag-columns .label-n-checkbox {
+  display: flex; margin: 0 0 3px; break-inside: avoid;
+  word-break: auto-phrase; overflow-wrap: anywhere; text-wrap: pretty;
 }
+.tag-columns .label-n-checkbox input { flex: none; }
+#tags > .ui-button { margin-bottom: 6px; }   /* room between the two when they wrap on a phone */
+#status-msg {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  padding: 10px 16px; background: #2e7d32; color: white; border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2); z-index: 10000; display: none;
+}
+#tags-other { display: none; }
+#tags.show-other #tags-other { display: block; }
+#tags.measuring #tags-other { display: block; visibility: hidden; }
+#tags.measuring .label-n-checkbox { display: inline-flex; white-space: nowrap; }
 
 /* section wrappers (enable live reorder when the default arrangement changes) */
 .song-section + .song-section { margin-top: 0.9em; }
 .lyrics-panel:not(.show-alts) .alt-section { display: none; }
+.song-section.lang-hidden { display: none; }
+#show-options { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em 1rem; }
 
 /* arrangements editor (sidebar) */
-#arrangements { border-top: 2px solid #85001f; margin-top: 1em; padding-top: 0.6em; }
-#arrangements h3 { margin: 0 0 4px; font-size: 1em; }
 #arr-list { list-style: none; margin: 4px 0 8px; padding: 0; }
 #arr-list .arr-row { display: flex; align-items: center; gap: 5px; padding: 3px 0; }
 #arr-list .arr-star { cursor: pointer; color: #51579A; width: 1.2em; text-align: center; font-size: 16px; flex: 0 0 auto; }
@@ -312,18 +345,23 @@ label.tag {
 
 <div class="song-content">
   <div>
-    <?php if ($haschords || $hasromaji || $hasalt) { ?>
-    <div style="margin-bottom: 15px; font-weight: bold;">
+    <?php if ($haschords || $hasromaji || $hasalt || count($langs) > 1) { ?>
+    <div id="show-options" style="margin-bottom: 15px; font-weight: bold;">
       <?=_('Show:')?>
       <?php if ($haschords) { ?>
-        <label style="margin-right: 15px; cursor: pointer;"><input type="checkbox" id="showchords" <?=($showChords ? 'checked' : '')?>><?=_('Chords')?></label>
+        <label class="label-n-checkbox"><input type="checkbox" id="showchords" <?=($showChords ? 'checked' : '')?>><?=_('Chords')?></label>
       <?php } ?>
       <?php if ($hasromaji) { ?>
-        <label style="margin-right: 15px; cursor: pointer;"><input type="checkbox" id="showromaji" <?=($showRomaji ? 'checked' : '')?>><?=_('Romaji')?></label>
+        <label class="label-n-checkbox"><input type="checkbox" id="showromaji" <?=($showRomaji ? 'checked' : '')?>><?=_('Romaji')?></label>
       <?php } ?>
       <?php if ($hasalt) { ?>
-        <label style="margin-right: 15px; cursor: pointer;"><input type="checkbox" id="showalts"><?=_('Alternates')?></label>
+        <label class="label-n-checkbox"><input type="checkbox" id="showalts"><?=_('Alternates')?></label>
       <?php } ?>
+      <?php if (count($langs) > 1) {
+        $langNames = ['en' => _('English'), 'jp' => _('Japanese')];
+        foreach ($langs as $l) { ?>
+        <label class="label-n-checkbox"><input type="checkbox" class="showlang" value="<?=htmlspecialchars($l, ENT_QUOTES)?>" checked><?=$langNames[$l] ?? htmlspecialchars(strtoupper($l), ENT_QUOTES)?></label>
+      <?php } } ?>
     </div>
     <?php } ?>
 
@@ -354,7 +392,7 @@ function render_song_line($line) {
 if ($isConverted) {
   $jp = ($_SESSION['lang'] ?? '') === 'ja_JP';
   foreach ($sections as $s) {
-    echo '      <div class="song-section'.($s->variant ? ' alt-section' : '').'">'."\n";
+    echo '      <div class="song-section'.($s->variant ? ' alt-section' : '').'" data-lang="'.htmlspecialchars($s->language, ENT_QUOTES).'">'."\n";
     $label = $jp ? ($s->label_jp ?: $s->label_en) : ($s->label_en ?: $s->label_jp);
     if ($s->language !== '') $label = ltrim($label.' ('.section_lang_tag($s).')');
     if ($label !== '') echo '      <div class="section-label">'.htmlspecialchars($label, ENT_QUOTES, 'UTF-8')."</div>\n";
@@ -415,57 +453,37 @@ if ($isConverted) {
 
     <?php if ($_SESSION['access'] > 0) { ?>
       <div style="margin-top: 1em;">
-        <button type="button" class="ui-button ui-corner-all" onclick="window.location='edit.php?sid=<?=$sid?>'">
+        <button type="button" id="edit-song" class="ui-button ui-corner-all" onclick="window.location='edit.php?sid=<?=$sid?>'">
           <?=_('Edit This Song')?><?=($song->NeedsWork ? ' ⚠' : '')?>
         </button>
       </div>
     <?php } ?>
 
     <?php if ($arrEnabled) { ?>
-      <div id="arrangements">
-        <h3 title="<?=htmlspecialchars(_('Named orderings of this song\'s sections (with repeats) for output — e.g. English-only or bilingual. The default (★) sets the section display order.'), ENT_QUOTES, 'UTF-8')?>"><?=_('Arrangements')?></h3>
+      <section id="arrangements">
+        <h2 class="section-title" title="<?=htmlspecialchars(_('Named orderings of this song\'s sections (with repeats) for output — e.g. English-only or bilingual. The default (★) is chosen first when you plan a service.'), ENT_QUOTES, 'UTF-8')?>"><?=_('Arrangements')?></h2>
         <ul id="arr-list"></ul>
         <button type="button" id="arr-new" class="ui-button ui-corner-all"><?=_('New arrangement')?></button>
-      </div>
+      </section>
     <?php } ?>
   </div>
 </div>
 
 <!-- Tags Section -->
-<form action="song.php" method="POST">
-  <section>
+<?php [$mine, $other] = tag_boxes($sid); ?>
+<form id="tags-form">
+  <section id="tags">
     <h2 class="section-title"><?=_('Tags')?></h2>
     <?php if ($_SESSION['access'] > 0) { ?>
-      <input type="submit" value="<?=_('Save Tag Changes')?>" name="newtag" class="ui-button ui-corner-all" style="margin:0 0 0 20px;">
+      <input type="submit" value="<?=_('Save Tag Changes')?>" class="ui-button ui-corner-all" style="margin-left:20px;">
+      <button type="button" id="tags-toggle" class="ui-button ui-corner-all" style="margin-left:10px;<?=$other === '' ? ' display:none;' : ''?>"
+              data-show="<?=_('Show unassigned tags')?>" data-hide="<?=_('Hide unassigned tags')?>"><?=_('Show unassigned tags')?></button>
     <?php } ?>
     <input type="hidden" name="sid" value="<?=$sid?>">
-
-    <?php
-    $result = mysqli_query($db,"SELECT t.TagID, t.Tag, st.SongID ".
-        "FROM tag t LEFT JOIN songtag st ON t.TagID=st.TagID and st.SongID=$sid ".
-        "ORDER BY case when st.SongID is null then 1 else 0 end, t.Tag");
-    if (!$result) {
-      echo("<b>SQL Error ".mysqli_errno($db).": ".mysqli_error($db)."</b>");
-    } else {
-      echo '<div class="checkboxes" style="margin-top:10px;">'."\n";
-      while ($row = mysqli_fetch_object($result)) {
-        if (!($row->SongID)) {
-          if ($_SESSION['access'] > 0) {
-            echo '<div class="clear"></div></div><div class="checkboxes">'."\n".
-                '<label class="tag"><input type="checkbox" name="'.$row->TagID.'">'.d2h($row->Tag).'</label>'."\n";
-          }
-          break;
-        }
-        echo '<label class="tag"><input type="checkbox" name="'.$row->TagID.'" checked>'.d2h($row->Tag).'</label>'."\n";
-      }
-      if ($_SESSION['access'] > 0) {
-        while ($row = mysqli_fetch_object($result)) {
-          echo '<label class="tag"><input type="checkbox" name="'.$row->TagID.'">'.d2h($row->Tag).'</label>'."\n";
-        }
-      }
-      echo '<div class="clear"></div></div>';
-    }
-    ?>
+    <div id="tags-mine" class="checkboxes tag-columns" style="margin-top:10px;"><?=$mine?></div>
+    <?php if ($_SESSION['access'] > 0) { ?>
+    <div id="tags-other" class="checkboxes tag-columns"><?=$other?></div>
+    <?php } ?>
   </section>
 </form>
 
@@ -613,6 +631,63 @@ $(document).ready(function(){
   $('#showalts').change(function() {
     $('.lyrics-panel').toggleClass('show-alts', this.checked);
   }).trigger('change');
+
+  // Per page too: every language shows on load. The last language still showing can't be unticked.
+  $('.showlang').change(function() {
+    $('.song-section[data-lang="' + this.value + '"]').toggleClass('lang-hidden', !this.checked);
+    var $on = $('.showlang:checked');
+    $('.showlang').prop('disabled', false);
+    if ($on.length === 1) $on.prop('disabled', true);
+  }).trigger('change');
+
+  // In: nothing. Out: both tag boxes share one column width, wide enough for 85% of all tags (and
+  // any within 15% of that) on one line; the browser fits as many columns as there is room for.
+  function fitTagColumns() {
+    var $tags = $('#tags').addClass('measuring');
+    var widths = $tags.find('.label-n-checkbox').map(function() { return this.getBoundingClientRect().width; }).get();
+    $tags.removeClass('measuring');
+    if (!widths.length) return;
+    widths.sort(function(a, b) { return a - b; });
+    var base = widths[Math.floor((widths.length - 1) * 0.85)];
+    var colw = Math.max.apply(null, widths.filter(function(w) { return w <= base * 1.15; }));
+    $tags.find('.tag-columns').css('column-width', Math.ceil(colw) + 'px');
+  }
+  document.fonts.ready.then(fitTagColumns);
+
+  // Per page: the tags this song doesn't have stay hidden until asked for.
+  $('#tags-toggle').click(function() {
+    var show = !$('#tags').hasClass('show-other');
+    $('#tags').toggleClass('show-other', show);
+    $(this).text($(this).data(show ? 'hide' : 'show'));
+  });
+
+  // In: a message. Out: shows it briefly mid-screen (successes only; errors use alert()).
+  function showStatus(msg) {
+    var $s = $('#status-msg');
+    if (!$s.length) $s = $('<div id="status-msg">').appendTo('body');
+    $s.text(msg).fadeIn(100).delay(1500).fadeOut(400);
+  }
+
+  // Saved without a reload, so the page stays put and the unassigned list stays open.
+  // The server sends both boxes back rebuilt, so ticked tags move up and unticked ones down.
+  $('#tags-form').submit(function(e) {
+    e.preventDefault();
+    var $btn = $(this).find('input[type=submit]').prop('disabled', true);
+    $.post('song.php', $(this).serialize() + '&action=TagsSave', function(data) {
+      $btn.prop('disabled', false);
+      if (!data.success) { alert(data.error); return; }
+      $('#tags-mine').html(data.mine);
+      $('#tags-other').html(data.other);
+      if (data.other === '') {   // every tag is now assigned: nothing left to show
+        $('#tags').removeClass('show-other');
+        $('#tags-toggle').text($('#tags-toggle').data('show'));
+      }
+      $('#tags-toggle').toggle(data.other !== '');
+      showStatus(data.message);
+    }, 'json').fail(function() {
+      $btn.prop('disabled', false);
+    });
+  });
 
   // Audio loop toggle
   $(".audioloop").click(function(){

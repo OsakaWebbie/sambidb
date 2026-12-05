@@ -355,7 +355,9 @@ fieldset, input, select, label, label textarea { vertical-align: middle; }
 .label-n-input select, .label-n-input textarea {
   max-width: 100%; box-sizing: border-box;
 }
-.label-n-checkbox { display: inline-block; white-space: nowrap; margin: 0.4em 2em 0.4em 0; }
+/* Checkbox + its text as one flex item: never split, and long text wraps beside the box. Space
+   between items comes from the container (gap) or the neighbor, not a trailing margin here. */
+.label-n-checkbox { display: inline-flex; align-items: baseline; cursor: pointer; }
 td.button-in-table { text-align: center; }
 
 div#actions { margin: 8px 0; text-align: center; }
