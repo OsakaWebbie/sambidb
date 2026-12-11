@@ -249,6 +249,7 @@ switch ($_REQUEST['action'] ?? '') {
     }
     $origtitle = h2d(str_replace("\n"," ",jtrim($_POST['origtitle'])));
     $alttitle  = h2d(str_replace("\n"," ",jtrim($_POST['alttitle'] ?? '')));
+    $capo      = max(0, min(7, intval($_POST['capo'] ?? 0)));
 
     // Save the song row. In sections mode the Lyrics blob and legacy Pattern are
     // left untouched — they are not the source of truth for a converted song.
@@ -258,7 +259,7 @@ switch ($_REQUEST['action'] ?? '') {
       $set = "OrigTitle='$origtitle',AltTitle='$alttitle',OrigLang='$origlang',".
         "Composer='".h2d(str_replace("\n"," ",jtrim($_POST['composer'])))."',".
         "Copyright='".h2d(str_replace("\n"," ",jtrim($_POST['copyright'])))."',".
-        "SongKey='".h2d(jtrim($_POST['songkey']))."',".
+        "SongKey='".h2d(jtrim($_POST['songkey']))."',Capo=$capo,".
         "Tempo='".h2d(jtrim($_POST['tempo']))."',".
         "Instruction='".h2d(jtrim($_POST['instruction']))."',".
         "Remarks='".h2d($remarks)."'";
@@ -272,11 +273,11 @@ switch ($_REQUEST['action'] ?? '') {
     } else {
       // Source is still TEXT NOT NULL with no default, so it has to be named until it's dropped.
       // Title is filled from OrigTitle only so the legacy column isn't blank until it drops.
-      sqlquery_checked("INSERT INTO song (Title,OrigTitle,AltTitle,OrigLang,Composer,Copyright,SongKey,Tempo,Source,Lyrics,Pattern,Instruction,Remarks) VALUES (".
+      sqlquery_checked("INSERT INTO song (Title,OrigTitle,AltTitle,OrigLang,Composer,Copyright,SongKey,Capo,Tempo,Source,Lyrics,Pattern,Instruction,Remarks) VALUES (".
         "'$origtitle','$origtitle','$alttitle','$origlang',".
         "'".h2d(str_replace("\n"," ",jtrim($_POST['composer'])))."',".
         "'".h2d(str_replace("\n"," ",jtrim($_POST['copyright'])))."',".
-        "'".h2d(jtrim($_POST['songkey']))."',".
+        "'".h2d(jtrim($_POST['songkey']))."',$capo,".
         "'".h2d(jtrim($_POST['tempo']))."',".
         "'',".
         "'".h2d(str_replace(chr(0x2019),"'",jtrim($_POST['lyrics'] ?? '')))."',".

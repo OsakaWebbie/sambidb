@@ -1,6 +1,7 @@
 <?php
 include("functions.php");
 include("accesscontrol.php");
+include("transpose.php");
 
 $sid = $_POST['sid'] ?? $_GET['sid'] ?? '';
 if (!ctype_digit((string)$sid)) die("SongID not passed.");
@@ -408,6 +409,11 @@ if ($isConverted) {
 
   <div class="info-sidebar">
     <p style="margin-bottom:1em"><strong><?=_('Key:')?></strong> <span style="color: var(--secondary-dark);"><?=($song->SongKey ? d2h($song->SongKey) : "?")?></span>
+    <?php if ($song->Capo) {
+      $capoKey = base_key($song->SongKey); ?>
+      &nbsp;&nbsp;<strong><?=_('Capo:')?></strong> <span style="color: var(--secondary-dark);"><?=$capoKey === '' ? $song->Capo
+          : sprintf(_('%1$d → chords in %2$s'), $song->Capo, transpose($capoKey, $capoKey, -$song->Capo))?></span>
+    <?php } ?>
     <?php if ($song->Tempo) { ?>
       &nbsp;&nbsp;<strong><?=_('Tempo:')?></strong> <span style="color: var(--secondary-dark);"><?=_($song->Tempo)?></span>
     <?php } ?>

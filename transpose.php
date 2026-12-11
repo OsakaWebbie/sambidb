@@ -76,28 +76,52 @@ function base_key($songkey) {
   return isset($keyarray[$key]) ? $key : '';
 }
 
-/* Transposes every chord in a block of lyrics, leaving the words and the [r] romaji markers alone.
-   Run chord_problems() over the text first - anything bracketed that is not a chord gets mangled. */
+/* Whether a run of letters (and #) reads as chord names: "C", "Bbmaj", "F#m", "Esus", "CD". */
+function is_chord_word($w) {
+  return (bool)preg_match('/^(?:[A-G][#b]?(?:maj|min|aug|dim|sus|add|alt|m|M)*)+$/',$w);
+}
+
+/* Sets aside the words in one chord bracket's text that transpose() would wrongly change: a word
+   with a capital A-G that does not read as chords ("End", "Coda", the typo "Gmj7"), or a dotted
+   abbreviation ("N.C.", "D.S."). Everything else - parentheses, "/B", "or", arrows, Japanese - is
+   safe, since transpose() only touches capital A-G. Each word becomes \x01n\x02, which transpose()
+   passes through untouched; $words gets the originals, in order. */
+function mask_non_chords($text,&$words) {
+  $words = array();
+  return preg_replace_callback('/[A-Za-z](?:\.[A-Za-z])+\.?|[A-Za-z#]+/', function($m) use (&$words) {
+    $w = $m[0];
+    if (!preg_match('/[A-G]/',$w)) return $w;
+    if (strpos($w,'.') === false && is_chord_word($w)) return $w;
+    $words[] = $w;
+    return "\x01".(count($words)-1)."\x02";
+  }, $text);
+}
+
+/* transpose() for one chord bracket's text, leaving the words mask_non_chords() finds as they are:
+   "(C)" -> "(D)", "End: D" -> "End: E". */
+function transpose_chord_text($text,$key,$offset) {
+  $out = transpose(mask_non_chords($text,$words),$key,$offset);
+  return preg_replace_callback('/\x01(\d+)\x02/', fn($m) => $words[$m[1]], $out);
+}
+
+/* Transposes every chord in a block of lyrics, leaving the words and the [r] romaji markers alone. */
 function transpose_lyrics($text,$key,$offset) {
   if ($offset == 0) return $text;
   return preg_replace_callback('/\[([^\]]*)\]/u',
-    fn($m) => preg_match('/^[rR]$/',$m[1]) ? $m[0] : '['.transpose($m[1],$key,$offset).']',
+    fn($m) => preg_match('/^[rR]$/',$m[1]) ? $m[0] : '['.transpose_chord_text($m[1],$key,$offset).']',
     $text);
 }
 
-/* Bracketed text that transpose_lyrics() would corrupt: it contains a note letter but does not
-   parse as chords, so "[Chorus]" would come back "[Dhorus]". Brackets holding no A-G at all
-   ("[Verse1]", "[Instrumental]") are left out - transpose() only ever touches those letters. */
-function chord_problems($text) {
-  $tok = '[A-G][#b]?(?:maj|min|aug|dim|sus|add|alt|[mM#b0-9+()])*(?:\/[A-G][#b]?)?';
-  $sep = '[\s,\-|*]*';
-  $bad = array();
+/* The chord brackets in a block of lyrics that hold words transpose_chord_text() leaves alone, each once. */
+function chord_brackets_with_words($text) {
+  $list = array();
   preg_match_all('/\[([^\]]*)\]/u',$text,$found);
   foreach ($found[1] as $c) {
-    if (preg_match('/^[rR]$/',$c) || !preg_match('/[A-G]/',$c)) continue;
-    if (!preg_match('/^'.$sep.'(?:'.$tok.$sep.')+$/u',$c)) $bad[] = $c;
+    if (preg_match('/^[rR]$/',$c)) continue;
+    mask_non_chords($c,$words);
+    if ($words) $list[] = $c;
   }
-  return array_values(array_unique($bad));
+  return array_values(array_unique($list));
 }
 
 /* Transposition targets offered in the UI: the spellings $notearray actually emits, matching the

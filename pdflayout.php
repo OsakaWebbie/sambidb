@@ -1,11 +1,12 @@
 <?php
 include("functions.php");
 include("accesscontrol.php");
+include("transpose.php");
 
 if (isset($_GET['action']) && $_GET['action'] === 'PdfFormatData') {
   header('Content-Type: application/json;charset=utf-8');
   $name = mysqli_real_escape_string($db, $_GET['value'] ?? '');
-  $sql = "SELECT TitleNumbering, TitleWithKey, Instruction, Credit, Chords, Romaji, UseColor FROM pdfformat WHERE FormatName = '$name'";
+  $sql = "SELECT TitleNumbering, TitleWithKey, Instruction, Credit, Chords, UseCapo, Romaji, UseColor FROM pdfformat WHERE FormatName = '$name'";
   $result = mysqli_query($db, $sql);
   if (!$result || mysqli_num_rows($result) == 0) {
     echo json_encode(['success' => false]);
@@ -75,6 +76,24 @@ if ($from_session) {
   if (!$result = mysqli_query($db,$sql)) die("<b>SQL Error ".mysqli_errno($db).": ".mysqli_error($db)."</b><br><pre>[$sql]</pre>");
 }
 
+// One section's row in a song's list; also what "Add omitted sections" copies back in. data-lang and
+// data-variant let that button tell which kinds of section (regular / which alternate set) are present.
+function section_row($s, $markLang) {
+  // Same codes as song.php's arrangement editor: language (and alternate) only when needed to tell rows apart.
+  $code = ($s->abbr !== '' ? $s->abbr : '?').
+          ($markLang && $s->language !== '' ? '('.strtoupper($s->language[0]).($s->variant ?: '').')' : '');
+  $lines = count(preg_grep('/^\s*\[r\]/i', explode("\n", $s->lyrics), PREG_GREP_INVERT));   // romaji lines not counted
+  // Chords and [r] removed, for the tooltip and the (CSS-truncated) snippet
+  $plain = trim(mb_ereg_replace("  ","&nbsp;&nbsp;",htmlspecialchars(preg_replace("#\[[^\[]*\]#","",$s->lyrics),ENT_QUOTES)));
+  $row = "    <li class='stanza' data-secid='".$s->id."' data-lang='".htmlspecialchars($s->language, ENT_QUOTES)."' data-variant='".(int)$s->variant."' title='".$plain."'>";
+  $row .= "<div class=\"left\"><span class=\"drag-handle\">&#9776;</span><img src=\"graphics/print.gif\" class=\"print\" title=\"".htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)."\">";
+  $row .= "<img src='graphics/".(preg_match('/\[[^rR]/ui',$s->lyrics) ? "guitar.gif' title=\"".htmlspecialchars(_('Turn chords on or off'),ENT_QUOTES)."\"" :
+  "clear_pixel.gif' width='16'")." class='chords'>";
+  $row .= "<span class=\"sec-code\">".htmlspecialchars($code, ENT_QUOTES).":</span><span class=\"sec-snippet\">".$plain."</span><span class=\"sec-lines\">(".$lines.")</span>";
+  $row .= "</div><div class=\"right\"><img src=\"graphics/copy.gif\" class=\"copy\" title=\"".htmlspecialchars(_('Duplicate'),ENT_QUOTES)."\"><img src=\"graphics/delete.gif\" class=\"delete\" title=\"".htmlspecialchars(_('Remove'),ENT_QUOTES)."\"></div><div class=\"clear\"></div></li>\n";
+  return $row;
+}
+
 ?>
 <script>
 var songs = {};
@@ -127,29 +146,30 @@ while ($song = mysqli_fetch_object($result)) {
     for ($i=-6;$i<6;$i++) {
       $html .= ($i==0 ? "<option value=\"0\" selected> </option>" : ("<option value=\"".($i<0?$i+12:$i)."\">".($i>0 ? ("+".$i) : $i)."</option>"));
     }
-    $html .= "</select>)</span>\n";
+    $html .= "</select>";
+    // Capo, preset from the song. data-keys = the song's key moved 0..11 semitones, so the JS can
+    // name the chord shapes for any transpose + capo.
+    $bk = base_key($song->SongKey);
+    if ($bk !== '') {
+      $keys = array_map(fn($k) => transpose($bk, $bk, $k), range(0, 11));
+      $html .= " "._('Capo')."<select name=\"capo".$song->SongID."\" class=\"capo\" data-keys=\"".implode(',', $keys)."\">";
+      for ($c = 0; $c <= 7; $c++)
+        $html .= "<option value=\"$c\"".($c == $song->Capo ? " selected" : "").">".($c ? "$c → ".$keys[(12 - $c) % 12] : _('None'))."</option>";
+      $html .= "</select>";
+    }
+    $html .= ")</span>\n";
   }
-  $html .= "</div><div class=\"right\"><img src=\"graphics/copy.gif\" class=\"copy\" title=\"".htmlspecialchars(_('Duplicate'),ENT_QUOTES)."\">".
+  $html .= "</div><div class=\"right\">".
+  ($secById ? "<span class=\"add-omitted plus-icon\" title=\"".htmlspecialchars(_('Add omitted sections'),ENT_QUOTES)."\">+</span>" : "").
+  "<img src=\"graphics/copy.gif\" class=\"copy\" title=\"".htmlspecialchars(_('Duplicate'),ENT_QUOTES)."\">".
   "<img src=\"graphics/delete.gif\" class=\"delete\" title=\"".htmlspecialchars(_('Remove'),ENT_QUOTES)."\"></div><div class=\"clear\"></div>\n";
   if ($secById) {
-    // Same codes as song.php's arrangement editor: language (and alternate) only when needed to tell rows apart.
     $markLang = count(array_unique(array_column($secById, 'language'))) > 1 || array_filter($secById, fn($s) => $s->variant > 0);
     $html .= "  <ul>\n";
-    foreach ($seq as $id) {
-      $s = $secById[$id];
-      $code = ($s->abbr !== '' ? $s->abbr : '?').
-              ($markLang && $s->language !== '' ? '('.strtoupper($s->language[0]).($s->variant ?: '').')' : '');
-      $lines = count(preg_grep('/^\s*\[r\]/i', explode("\n", $s->lyrics), PREG_GREP_INVERT));   // romaji lines not counted
-      // Chords and [r] removed, for the tooltip and the (CSS-truncated) snippet
-      $plain = trim(mb_ereg_replace("  ","&nbsp;&nbsp;",htmlspecialchars(preg_replace("#\[[^\[]*\]#","",$s->lyrics),ENT_QUOTES)));
-      $html .= "    <li class='stanza' data-secid='".$id."' title='".$plain."'>";
-      $html .= "<div class=\"left\"><span class=\"drag-handle\">&#9776;</span><img src=\"graphics/print.gif\" class=\"print\" title=\"".htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)."\">";
-      $html .= "<img src='graphics/".(preg_match('/\[[^rR]/ui',$s->lyrics) ? "guitar.gif' title=\"".htmlspecialchars(_('Turn chords on or off'),ENT_QUOTES)."\"" :
-      "clear_pixel.gif' width='16'")." class='chords'>";
-      $html .= "<span class=\"sec-code\">".htmlspecialchars($code, ENT_QUOTES).":</span><span class=\"sec-snippet\">".$plain."</span><span class=\"sec-lines\">(".$lines.")</span>";
-      $html .= "</div><div class=\"right\"><img src=\"graphics/copy.gif\" class=\"copy\" title=\"".htmlspecialchars(_('Duplicate'),ENT_QUOTES)."\"><img src=\"graphics/delete.gif\" class=\"delete\" title=\"".htmlspecialchars(_('Remove'),ENT_QUOTES)."\"></div><div class=\"clear\"></div></li>\n";
-    }
+    foreach ($seq as $id) $html .= section_row($secById[$id], $markLang);
     $html .= "  </ul>\n";
+    // Every section once, for the + to copy back whichever are missing (it decides which kinds count).
+    $html .= "  <template class=\"omitted-pool\">\n".implode('', array_map(fn($s) => section_row($s, $markLang), $secById))."  </template>\n";
   }
   $html .= "</li>\n";
 }
@@ -210,6 +230,7 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
   /* Section rows: the text shrinks (ellipsis) so the line count and icons stay on one line;
      a tap on the text shows all of it. */
   #layout ul li ul li > div.left { float:none; flex:1 1 auto; min-width:0; display:flex; align-items:center; }
+  #layout ul li ul li > div.left > img { flex:none; }   /* else the 1px spacer standing in for the chord icon shrinks with long text */
   #layout ul li ul li > div.right { float:none; flex:none; }
   #layout ul li ul li > div.clear { display:none; }
   #layout .sec-snippet { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; margin:0 0.3em; cursor:pointer; }
@@ -220,6 +241,8 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
   #layout ul li img, #layout ul li ul li img { margin:0 0 0 1em; }
   #layout ul li.colbreak, #layout ul li ul li.colbreak { border-top: 3px black solid; }
   #layout img.print, #layout img.chords { margin:0 0.5em 0 0; }
+  .plus-icon { font-weight: bold; font-size: 1.3em; line-height: 1; color: steelblue; cursor: pointer; }
+  #layout .add-omitted { display: none; margin: 0 0 0 1em; }   /* JS shows it when the song has sections to add */
   #layout select.title-choice { max-width: min(22em, 55vw); font-weight: bold; }
   #layout ul li.song > div.left { white-space: normal; }
   #layout .keytrans { white-space: nowrap; }
@@ -237,12 +260,14 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
       '<img src="graphics/delete.gif">',
       '<img src="graphics/print.gif">'
     )?></p>
+    <p><?=sprintf(_('Click %s on a song to add back any of its sections that are not in the list.'), '<span class="plus-icon">+</span>')?></p>
     <h4><?=_('Chords')?></h4>
     <p><?=sprintf(
       _('Selecting a layout preset will enable or disable all chords, but after that, you can show/hide them individually by clicking %s.'),
       '<img src="graphics/guitar.gif">'
     )?></p>
     <p><?=_('Next to the song title and key is a menu you can use to transpose the chords of that song in the PDF.')?></p>
+    <p><?=_('The Capo menu next to it starts at the capo setting saved with the song, and writes the chords as a guitarist with that capo plays them. "Use capo settings" in PDF Layout Options turns all the Capo menus on or off.')?></p>
     <h4><?=_('Preset and options')?></h4>
     <p><?=_('First select a PDF Layout Preset. Then you can optionally click on "PDF Layout Options" and'
       .' change any of those settings to customize your output.')?></p>
@@ -259,6 +284,7 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
       '<img src="graphics/delete.gif">',
       '<img src="graphics/print.gif">'
     )?></p>
+    <p><?=sprintf(_('Click %s on a song to add back any of its sections that are not in the list.'), '<span class="plus-icon">+</span>')?></p>
     <p><?=_('(Chords are never used for Powerpoint.)')?></p>
     <h4><?=_('Options')?></h4>
     <p><?=_('You can optionally click on "Powerpoint Text Options" and'
@@ -320,6 +346,7 @@ while ($row = mysqli_fetch_object($result)) {
                 <label><input type="radio" id="title-numbasic" name="tnum" value="basic">"1."</label>
                 <label><input type="radio" id="title-numcircle" name="tnum" value="circle">"①"</label></div>
                 <label style="display:block; margin-top:1em;"><input type="checkbox" id="title-key" name="tkey"><?=_('Include "[key]" after titles')?></label>
+                <label style="display:block; margin-top:0.5em;"><input type="checkbox" id="use-capo" checked><?=_('Use capo settings (guitar chord sheet)')?></label>
               </div>
               <div>
                 <h5><?=_('Romaji (lines prefaced with "[r]")')?>:</h5>
@@ -483,6 +510,7 @@ while ($row = mysqli_fetch_object($result)) {
       $('#instr'+r.data.Instruction).click();
       $('#copyright-'+r.data.Credit).click();
       if (r.data.Chords=="1") $('#allchords').click(); else $('#nochords').click();
+      $('#use-capo').prop('checked', r.data.UseCapo=="1").change();
       $('#romaji-'+r.data.Romaji).click();
       $('#usecolor').prop('checked',(r.data.UseColor=="1"));
     });
@@ -511,6 +539,38 @@ while ($row = mysqli_fetch_object($result)) {
       thisid = this.className.match(/s([0-9]+)/)[1];
       $(this).children("div.left").children("span.songkey").html( $('#title-key').is(':checked') && songs[thisid].songkey.length ? (" ["+songs[thisid].songkey+"]") : "");
     });
+  });
+
+// CAPO MENUS
+  // Names the chord shapes in a song's capo menu for transpose t (the trans select's 0..11).
+  function relabelCapo($capo, t) {
+    var keys = $capo.attr('data-keys').split(',');
+    $capo.children('option').each(function(c) {
+      if (c) $(this).text(c + ' → ' + keys[(t - c + 12) % 12]);
+    });
+  }
+  // A transpose change moves the capo so the guitarist keeps the same chord shapes, unless that
+  // would take it past fret 7; then it comes off. Same rule as edit.php's Transpose tool.
+  $("select[name^=trans]").each(function() {
+    var $capo = $(this).siblings('select.capo');
+    $(this).data('prev', +$(this).val());
+    if ($capo.length) relabelCapo($capo, +$(this).val());
+  }).on('change', function() {
+    var $capo = $(this).siblings('select.capo');
+    var t = +$(this).val();
+    if ($capo.length) {
+      var c = +$capo.val();
+      if (c) {
+        c = ((c + t - $(this).data('prev')) % 12 + 12) % 12;
+        $capo.val(c > 7 ? 0 : c);
+      }
+      relabelCapo($capo, t);
+    }
+    $(this).data('prev', t);
+  });
+  // Off = a sheet for the rest of the band: the capo menus are greyed out and not sent.
+  $('#use-capo').change(function() {
+    $('select.capo').prop('disabled', !this.checked);
   });
 
 
@@ -581,6 +641,39 @@ while ($row = mysqli_fetch_object($result)) {
   $("#layout").on("click","img.delete",function() {
     $(this).closest("li").remove();
   });
+
+// ACTIONS RELATED TO ADDING OMITTED SECTIONS
+  // In: a song's <li>. Out: the rows its + would add: sections missing from its list; regular ones
+  // only, unless the list has alternates, and then only kinds (language + alternate set) already there.
+  function omitted_rows($song) {
+    var pool = $song.children("template.omitted-pool")[0];
+    if (!pool) return $();
+    var have = {}, kinds = {}, hasAlt = false;
+    $song.find("> ul > li.stanza").each(function() {
+      have[$(this).data("secid")] = true;
+      kinds[$(this).data("lang") + "/" + $(this).data("variant")] = true;
+      if ($(this).data("variant") > 0) hasAlt = true;
+    });
+    return $(pool.content.querySelectorAll("li.stanza")).filter(function() {
+      var $row = $(this);
+      if (have[$row.data("secid")]) return false;
+      return hasAlt ? kinds[$row.data("lang") + "/" + $row.data("variant")] === true : $row.data("variant") == 0;
+    });
+  }
+  // In: nothing. Out: each song's + shows only while it has something to add.
+  function refresh_add_omitted() {
+    $("#layout > ul > li.song").each(function() {
+      $(this).find("> div.right > .add-omitted").toggle(omitted_rows($(this)).length > 0);
+    });
+  }
+  $("#layout").on("click", ".add-omitted", function() {
+    var $song = $(this).closest("li.song");
+    $song.children("ul").append(omitted_rows($song).clone()).sortable("refresh");
+    refresh_add_omitted();
+    usage_unsaved();
+  });
+  $("#layout").on("click", "img.copy, img.delete", refresh_add_omitted);
+  refresh_add_omitted();
 // TAP A SECTION'S TEXT TO SEE ALL OF IT
   $("#layout").on("click", ".sec-snippet", function() {
     $(this).toggleClass("expanded");
@@ -667,16 +760,17 @@ while ($row = mysqli_fetch_object($result)) {
       }
     });
     $("#order").val(items);
-    // DISABLE TRANSPOSE SETTINGS THAT ARE SIMPLY ZERO (to save space in URL)
-    $("select[name^=trans]").each(function(){
+    // DISABLE TRANSPOSE AND CAPO SETTINGS THAT ARE SIMPLY ZERO (to save space in URL)
+    $("select[name^=trans], select.capo").each(function(){
       if ($(this).val() == 0)  $(this).prop('disabled', true);
     });
 
     /* $(this).submit();  //now go ahead and send the URL */
 
-    // REENABLE THE TRANSPOSE SETTINGS AFTER SUBMISSION (in case the user wants to use this page again)
+    // REENABLE THE TRANSPOSE AND CAPO SETTINGS AFTER SUBMISSION (in case the user wants to use this page again)
     setTimeout(function(){
       $("select[name^=trans]").prop('disabled', false);
+      $('#use-capo').change();
     },1000);
   })
 });

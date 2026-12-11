@@ -84,7 +84,6 @@ CREATE TABLE `pattern` (
   `SongID` int(11) unsigned NOT NULL DEFAULT 0,
   `Label` varchar(60) NOT NULL DEFAULT '' COMMENT 'e.g. "EN only", "Bilingual (JP primary)"',
   `IsDefault` tinyint(1) unsigned NOT NULL DEFAULT 0 COMMENT 'The arrangement task.php selects first',
-  `Transpose` tinyint(4) NOT NULL DEFAULT 0 COMMENT 'Semitone offset -6..+6 preselected for this arrangement',
   `Sections` varchar(1000) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '' COMMENT 'Comma-delimited SectionIDs, repeats allowed',
   PRIMARY KEY (`PatternID`),
   KEY `SongID` (`SongID`),
@@ -123,6 +122,7 @@ CREATE TABLE `pdfformat` (
   `Instruction` varchar(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'none' COMMENT 'Whether to include song instruction line:"long", "short", or "none"',
   `Credit` varchar(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'none' COMMENT 'Composer and copyright: "before", "before-twoline", "after", "after-twoline", or "none"',
   `Chords` tinyint(1) unsigned NOT NULL DEFAULT 1 COMMENT 'Chords enabled by default?',
+  `UseCapo` tinyint(1) unsigned NOT NULL DEFAULT 1 COMMENT 'Whether to apply song capo settings by default',
   `Romaji` varchar(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'chordless' COMMENT 'Default display of romaji: "chordless", "hide", "only", "showall"',
   `UseColor` tinyint(1) unsigned NOT NULL DEFAULT 1 COMMENT 'Whether to use color in PDF by default',
   PRIMARY KEY (`FormatName`)
@@ -169,6 +169,7 @@ CREATE TABLE `song` (
   `Composer` varchar(240) NOT NULL DEFAULT '',
   `Copyright` varchar(240) NOT NULL DEFAULT '',
   `SongKey` varchar(20) NOT NULL DEFAULT '',
+  `Capo` tinyint(3) unsigned NOT NULL DEFAULT 0 COMMENT 'Capo fret 0..7 for guitar chord sheets',
   `Tempo` varchar(8) NOT NULL DEFAULT '',
   `Source` text NOT NULL COMMENT 'What albums, videos, sheet music, etc. is referenced',
   `Lyrics` text NOT NULL,
@@ -221,4 +222,4 @@ CREATE TABLE `user` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
--- 2026-11-28 09:41:26 UTC
+-- 2026-12-11 06:44:00 UTC

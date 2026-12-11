@@ -15,8 +15,9 @@ if ($_SESSION['access'] < 1) {
 
 /* Transposes the lyrics currently sitting in the edit form. Touches nothing in the database - the
    caller drops the result back into the textareas, so a transposition is saved, or abandoned, like
-   any other edit. Refuses rather than corrupt anything bracketed that is not a chord. */
-function transpose_preview($fromkey, $target, $texts) {
+   any other edit. Brackets holding words as well as chords get only their chords changed, and the
+   user is asked first, with each one shown before and after. */
+function transpose_preview($fromkey, $target, $texts, $capo, $confirmed) {
   global $keyarray;
   $from = base_key($fromkey);
   if ($from === '')
@@ -33,18 +34,27 @@ function transpose_preview($fromkey, $target, $texts) {
     $lyrics[] = (string)$t;
   }
 
-  $bad = [];
-  foreach ($lyrics as $t) $bad = array_merge($bad, chord_problems($t));
-  if ($bad) {
-    $list = implode(', ', array_unique($bad));
-    return ['success' => false, 'error' => sprintf(
-      _('Nothing was changed. These are in brackets but are not chords, so transposing would corrupt them: %s'), $list)];
+  if (!$confirmed) {
+    $mixed = [];
+    foreach ($lyrics as $t) $mixed = array_merge($mixed, chord_brackets_with_words($t));
+    if ($mixed) {
+      $list = implode("\n", array_map(fn($c) => "[$c] → [".transpose_chord_text($c, $from, $offset).']', array_unique($mixed)));
+      return ['success' => false, 'confirm' => sprintf(
+        _('Some brackets hold words that are not chords. Only the chords in them will change:%1$sTranspose the song?'), "\n\n$list\n\n")];
+    }
   }
 
   $out = [];
   foreach ($lyrics as $t) $out[] = transpose_lyrics($t, $from, $offset);
+  // A capo moves with the key so the guitarist keeps the same chord shapes, unless that would take
+  // it past fret 7; then it comes off and the chords show in the real key.
+  $capo = max(0, min(7, (int)$capo));
+  if ($capo > 0) {
+    $capo = ($capo + $offset) % 12;
+    if ($capo > 7) $capo = 0;
+  }
   // Anything typed after the key itself ("capo 2", "7") is kept as-is.
-  return ['success' => true, 'texts' => $out,
+  return ['success' => true, 'texts' => $out, 'capo' => $capo,
           'songkey' => $target.substr(trim($fromkey), strlen($from))];
 }
 
@@ -52,7 +62,8 @@ function transpose_preview($fromkey, $target, $texts) {
 // Access was already checked above. Read-only - it never touches the database.
 if (($_POST['action'] ?? '') === 'Transpose') {
   header('Content-Type: application/json; charset=utf-8');
-  echo json_encode(transpose_preview($_POST['fromkey'] ?? '', $_POST['targetkey'] ?? '', $_POST['texts'] ?? []));
+  echo json_encode(transpose_preview($_POST['fromkey'] ?? '', $_POST['targetkey'] ?? '', $_POST['texts'] ?? [],
+                                     $_POST['capo'] ?? 0, !empty($_POST['confirmed'])));
   exit;
 }
 
@@ -76,6 +87,7 @@ if (!empty($sid)) {  // SongID was passed, so we're editing an existing record
     'Composer' => '',
     'Copyright' => '',
     'SongKey' => '',
+    'Capo' => 0,
     'Tempo' => '',
     'Remarks' => '',
     'Pattern' => '',
@@ -123,6 +135,14 @@ if ($transposeFrom !== '') {
   foreach (get_song_sections($rec) as $s)
     if (preg_match('/\[[^rR]/u', $s->lyrics)) { $chorded = true; break; }
   if (!$chorded) $transposeFrom = '';
+}
+
+// Capo menu labels for each key the UI spells (None, "1 → chords in Db", ...); JS picks the set
+// matching the Key field as typed.
+$capoLabels = array();
+foreach (array_merge(key_choices(false), key_choices(true)) as $k) {
+  $capoLabels[$k][0] = _('None');
+  for ($c = 1; $c <= 7; $c++) $capoLabels[$k][$c] = sprintf(_('%1$d → chords in %2$s'), $c, transpose($k, $k, -$c));
 }
 
 function section_type_options($types, $jp, $selected) {
@@ -482,12 +502,19 @@ pageheader($pageTitle, 1);
       value="<?php echo htmlspecialchars($rec->AltTitle, ENT_QUOTES, 'UTF-8'); ?>">
   </div>
   <!-- Key and Tempo: flex keeps them side-by-side at content size on all screen widths -->
-  <div style="display: flex; gap: 20px; align-items: start">
+  <div style="display: flex; flex-wrap: wrap; gap: 0 20px; align-items: start">
     <div class="form-group">
       <label for="songkey"><?=_('Key')?></label>
       <input type="text" name="songkey" id="songkey" maxlength="8"
         value="<?php echo htmlspecialchars($rec->SongKey, ENT_QUOTES, 'UTF-8'); ?>"
         style="width: 5em">
+    </div>
+    <div class="form-group">
+      <label for="capo"><?=_('Capo')?></label>
+      <select name="capo" id="capo" style="width: auto">
+<?php for ($c = 0; $c <= 7; $c++)
+        echo '        <option value="'.$c.'"'.($c == $rec->Capo ? ' selected' : '').'>'.($c ?: _('None'))."</option>\n"; ?>
+      </select>
     </div>
     <div class="form-group">
       <label for="tempo"><?=_('Tempo')?></label>
@@ -1441,10 +1468,21 @@ $(document).ready(function() {
     $('#lyrics-help').dialog('option', 'width', Math.min(500, $(window).width() - 16)).dialog('open');
   });
 
+  var keyCanonical = <?=json_encode(key_canonical())?>;
+  var capoLabels = <?=json_encode($capoLabels, JSON_UNESCAPED_UNICODE)?>;
+
+  // Capo choices name the chord shapes for the key in the Key field; plain fret numbers without one.
+  function relabelCapo() {
+    var m = /^[A-G][#b]?m?/.exec($('#songkey').val().trim());
+    var labels = m && capoLabels[keyCanonical[m[0]]];
+    $('#capo option').each(function(c) { $(this).text(labels ? labels[c] : (c || <?=json_encode(_('None'))?>)); });
+  }
+  $('#songkey').on('input change', relabelCapo);
+  relabelCapo();
+
 <?php if ($transposeFrom !== ''): ?>
   // --- Transpose the chords in the form (page-local endpoint at the top of this file).
   //     Nothing is written until the form is saved, so this doubles as the preview. ---
-  var keyCanonical = <?=json_encode(key_canonical())?>;
   var keyChoices = {major: <?=json_encode(key_choices(false))?>, minor: <?=json_encode(key_choices(true))?>};
 
   // The button is only live once a key other than the song's own is chosen. .ui-button styling
@@ -1475,26 +1513,30 @@ $(document).ready(function() {
   $('#targetkey').on('change', enableTranspose);
   syncTargetKey();
 
-  $('#transposebtn').on('click', function() {
+  // confirmed = the user has already agreed to brackets that mix words and chords.
+  function runTranspose(confirmed) {
     var $areas = $('#lyrics').length ? $('#lyrics') : $('.sec-lyrics');
-    var target = $('#targetkey').val();
-    var $btn = $(this).prop('disabled', true);
+    var $btn = $('#transposebtn').prop('disabled', true);
     $.ajax({
       url: 'edit.php',
       type: 'POST',
       data: {
         action: 'Transpose',
         fromkey: $('#songkey').val(),
-        targetkey: target,
+        targetkey: $('#targetkey').val(),
+        capo: $('#capo').val(),
+        confirmed: confirmed ? 1 : 0,
         texts: $areas.map(function() { return this.value; }).get()
       },
       dataType: 'json',
       success: function(r) {
         $btn.prop('disabled', false);
+        if (r.confirm) { if (confirm(r.confirm)) runTranspose(true); return; }
         if (!r.success) { alert(r.error); return; }
         // trigger('input') so the textareas re-grow and the change tracker notices.
         $areas.each(function(i) { this.value = r.texts[i]; }).trigger('input');
-        $('#songkey').val(r.songkey).trigger('input');   // also re-syncs the target select
+        $('#capo').val(r.capo);
+        $('#songkey').val(r.songkey).trigger('input');   // also re-syncs the target select and capo labels
       },
       error: function(xhr) {
         console.error('Transpose failed:', xhr.status, xhr.responseText);
@@ -1502,7 +1544,8 @@ $(document).ready(function() {
         $btn.prop('disabled', false);
       }
     });
-  });
+  }
+  $('#transposebtn').on('click', function() { runTranspose(false); });
 
 <?php endif; ?>
   // --- AJAX form submission ---

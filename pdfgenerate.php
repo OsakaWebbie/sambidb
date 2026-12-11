@@ -19,13 +19,25 @@ $result = sqlquery_checked($sql);
 
 $songs = array();
 $songOf = array();
+$shift = array();   // SongID => semitones to move its chords: transpose minus capo
 while ($song = mysqli_fetch_object($result)) {
   if (!isset($_GET['trans'.$song->SongID])) {
     $_GET['trans'.$song->SongID] = 0;
   }
-  $songs['s'.$song->SongID.'t'] = escape_all(output_title($song, $_GET['tt'.$song->SongID] ?? '')) . escape_most((!empty($_GET['tkey']) && preg_match('/^[A-G]/',$song->SongKey) ?
-      ' ['.str_replace('#','\\Sharp{}',str_replace('b','\\Flat{}',transpose($song->SongKey,preg_replace('/^([A-G][#b]?m?).*$/',
-      "$1",$song->SongKey),$_GET['trans'.$song->SongID]))).']' : ''));
+  // A capo writes the chords that many semitones lower: the guitarist plays those shapes and the
+  // song still sounds in its (transposed) key.
+  $trans = (int)$_GET['trans'.$song->SongID];
+  $capo = base_key($song->SongKey) === '' ? 0 : max(0, min(7, (int)($_GET['capo'.$song->SongID] ?? 0)));
+  $shift[$song->SongID] = $trans - $capo;
+  // Title key: the sounding key, or with a capo, the chord shapes and the fret ("D, capo 3").
+  $titlekey = '';
+  if (!empty($_GET['tkey']) && preg_match('/^[A-G]/',$song->SongKey)) {
+    $titlekey = str_replace('#','\\Sharp{}',str_replace('b','\\Flat{}',transpose($song->SongKey,preg_replace('/^([A-G][#b]?m?).*$/',
+        "$1",$song->SongKey),$trans - $capo)));
+    if ($capo) $titlekey = sprintf(_('%1$s, capo %2$d'), $titlekey, $capo);
+    $titlekey = ' ['.escape_most($titlekey).']';
+  }
+  $songs['s'.$song->SongID.'t'] = escape_all(output_title($song, $_GET['tt'.$song->SongID] ?? '')) . $titlekey;
   $songs['s'.$song->SongID.'i'] = ($_GET['ilong'] ? escape_all(mb_ereg_replace('\[|]','',$song->Instruction)) :
   escape_all(mb_ereg_replace('\[[^\[]*\]','',$song->Instruction)));
   $songs['s'.$song->SongID.'c'] = ($song->Composer!='' ? 'By '.escape_all($song->Composer) : '').
@@ -222,7 +234,7 @@ foreach ($steps as $step) {
               if (($chordsize > $lyricsize+3) && $last!='' && $last!=' ' && !contains_cjk($last)
               && $next!='' && $next!=' ' && !contains_cjk($next))
                   $clpair[1] .= ' - ';
-              echo makechordset(transpose($clpair[0],$songs['s'.$songid.'k'],$_GET['trans'.$songid]), $clpair[1], $thislineromaji);
+              echo makechordset(transpose_chord_text($clpair[0],$songs['s'.$songid.'k'],$shift[$songid]), $clpair[1], $thislineromaji);
             } else {  //might be able to leave some of the lyric outside the chordset (to allow wrapping)
               for ($charindex=0; $charindex < $lyricsize; $charindex++)  {
                 $char = mb_substr($clpair[1], $charindex, 1);
@@ -234,7 +246,7 @@ foreach ($steps as $step) {
                   if ($lyriccounter >= $chordsize && $char == ' ') break;
                 }
               } //end of for loop to choose what goes inside chordset
-              echo makechordset(transpose($clpair[0],$songs['s'.$songid.'k'],$_GET['trans'.$songid]),
+              echo makechordset(transpose_chord_text($clpair[0],$songs['s'.$songid.'k'],$shift[$songid]),
                   mb_substr($clpair[1],0,$charindex+1),$thislineromaji) . str_replace(' ','\\ ',escape_most(mb_substr($clpair[1],$charindex+1)));
               $insideword = (!contains_cjk($chordset) && rtrim($chordset) === $chordset);
             } //end of if/else re: relative length of chord and lyric
@@ -308,7 +320,9 @@ function escape_all($data) {
 function makechordset($chord,$lyric,$romaji=FALSE) {
   $chord = preg_replace('@(/)([^ \]]+)@','\\Bass{$2}',$chord);
   $chord = str_replace('#','\\Sharp{}',$chord);
-  $chord = str_replace('b','\\Flat{}',$chord);
+  // A "b" is a flat in chord letters ("Bb", "Ebm") or on its own ("7b9"), not in a word ("bridge").
+  $chord = preg_replace_callback('/[A-Za-z]+/',
+    fn($m) => ($m[0] === 'b' || is_chord_word($m[0])) ? str_replace('b','\\Flat{}',$m[0]) : $m[0], $chord);
   $chord = preg_replace('/([0-9]+)/','\\Sup{$1}',$chord);
   $chord = escape_most($chord);
   $lyric = str_replace(' ','\\ ',escape_braces(escape_most($lyric)));
