@@ -1,0 +1,14 @@
+# Sample slides for the SambiDB starters, read by build-starters.ps1 (the format is described there).
+T
+	Song Title
+		(日本語の曲名)
+S	Song Title [1/2]
+		日本語の歌詞（レベル２）
+			romaji (level 3)
+		日本語の歌詞
+			romaji
+---3
+	English lyrics (level 1)
+	A long line of lyrics wraps onto the next line with a hanging indent, so the wrap is easy to see
+				Notes (level 4): a scripture, or a translation for people who can't read Japanese. A note can be a long paragraph that wraps.
+					Composer / copyright (level 5)

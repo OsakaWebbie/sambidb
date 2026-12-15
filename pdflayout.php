@@ -58,7 +58,7 @@ if (($_POST['action'] ?? '') === 'UsageSave') {
   exit;
 }
 
-pageheader(_("Layout Prep for PDF or Powerpoint"), 1);
+pageheader(_("Layout Prep for PDF or Slides"), 1);
 
 
 // Two ways in: a list of songs (from task.php), or a recorded usage session (from event_use.php),
@@ -183,6 +183,9 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
   #help-section { text-align:center; }
   .help h3, .help h4 { margin:0.3em 0 0.2em 0; }
   .help p { margin:0 0 0.7em 0; }
+  .help ol { text-align:left; list-style:decimal; margin:0 0 0.7em 0; padding-left:2em; }
+  .help summary { cursor:pointer; text-align:left; }
+  .help summary h4 { display:inline; }
   .help-btn { margin: 0 20px 5px 20px; background-color: var(--secondary-dark); color: white; border: 1px solid var(--secondary-medium); font-weight: bold; font-size: 90%; }
 
   @media(min-width: 901px) {
@@ -196,7 +199,7 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
     margin-bottom: 10px;
   }
 
-  div.adjustments { margin:0 0 1em 0; border:1px solid black; padding:5px 0;line-height:1.3em; }
+  div.adjustments { border:1px solid var(--primary-medium); line-height:1.3em; }
   div.adjustments fieldset legend { font-weight:bold; font-style:italic; }
   div.adjustments h3 { margin-top:0; }
   div.adjustments div.indented { margin-left:1em; padding-left:2em; text-indent:-2em; }
@@ -206,6 +209,7 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
   div.adjustments div.side-by-side>div { margin-bottom:1em; }
   div.adjustments.preset-needed { cursor:not-allowed; }
   div.adjustments.preset-needed > * { pointer-events:none; }
+  div.adjustments label:has(input:disabled) { color:#999; }
   
   .drag-handle {
     display: inline-block;
@@ -252,6 +256,7 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
 </style>
 <div id="help-section">
   <div class="help" id="pdf-help" title="<?=_('How to make a PDF for printing or tablet')?>">
+    <p style="font-style: italic; font-size: 0.8rem"><?=_('Drag the guide\'s title bar to move it aside; it stays open while you work.')?></p>
     <h4><?=_('Sections and order')?></h4>
     <p><?=_('Drag sections (or even whole songs) into the order you want. Hover over any section to see the complete content.')?></p>
     <p><?=sprintf(
@@ -267,7 +272,8 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
       '<img src="graphics/guitar.gif">'
     )?></p>
     <p><?=_('Next to the song title and key is a menu you can use to transpose the chords of that song in the PDF.')?></p>
-    <p><?=_('The Capo menu next to it starts at the capo setting saved with the song, and writes the chords as a guitarist with that capo plays them. "Use capo settings" in PDF Layout Options turns all the Capo menus on or off.')?></p>
+    <p><?=_('The Capo menu next to it starts at the capo setting saved with the song, and writes the chords as a guitarist with that capo plays them.'
+      .' "Use capo settings" in PDF Layout Options turns all the Capo menus on or off.')?></p>
     <h4><?=_('Preset and options')?></h4>
     <p><?=_('First select a PDF Layout Preset. Then you can optionally click on "PDF Layout Options" and'
       .' change any of those settings to customize your output.')?></p>
@@ -275,7 +281,8 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
     <p><?=_('When printing the PDF, for best results, turn off any setting that "fits" to the page - set to "actual size".')?></p>
     <h4><?=_('Contact Karen if you need new/different layout presets.')?></h4>
   </div>
-  <div class="help" id="pp-help" title="<?=_('How to make Powerpoint slides')?>">
+  <div class="help" id="pp-help" title="<?=_('How to make slides for PowerPoint or Keynote')?>">
+    <p style="font-style: italic; font-size: 0.8rem"><?=_('Drag the guide\'s title bar to move it aside; it stays open while you work.')?></p>
     <h4><?=_('Sections and order')?></h4>
     <p><?=_('Drag sections (or even whole songs) into the order you want. Hover over any section to see the complete content.')?></p>
     <p><?=sprintf(
@@ -285,29 +292,59 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
       '<img src="graphics/print.gif">'
     )?></p>
     <p><?=sprintf(_('Click %s on a song to add back any of its sections that are not in the list.'), '<span class="plus-icon">+</span>')?></p>
-    <p><?=_('(Chords are never used for Powerpoint.)')?></p>
-    <h4><?=_('Options')?></h4>
-    <p><?=_('You can optionally click on "Powerpoint Text Options" and'
-      .' change any of those settings to customize your output. The "max lines" setting controls whether multiple'
-      .' short sections will fit on one slide. (NOTE: Single sections are not split between slides, so a very'
-      .' long one might overfill a slide by itself.)')?></p>
-    <p><?=_('The combatibility defaults are the best settings for Windows. Powerpoint on Mac might need different'
-      .' settings (I cannot test that, so I\'m not sure).')?></p>
+    <p><?=_('(Chords are never used for slides.)')?></p>
+    <h4><?=_('Slide Options')?></h4>
+    <p><?=_('"Max lines per slide" decides whether several short sections share one slide. A single section is never split between slides,'
+      .' so a very long one might overfill a slide by itself. Depending on the type of content and the font sizes your church uses,'
+      .' be aware that the same number of lines might fit on one slide but not another.')?></p>
+    <p><?=_('The defaults for all these options come from a configuration made for your church. Contact Karen if they need to be different.')?></p>
     <h4><?=_('How to use')?></h4>
-    <p><?=_('Save the text file. Open Powerpoint, preferably with a template that has been prepared for your usage.'
-      .' With a slide of the desired layout selected, click "New Slide" on the Home tab, click'
-      .' "do "Slides from Outline" (it might be worded differently depending on the Powerpoint version), and'
-      .' choose the text file you saved. It will make new slides using the styles of the master layout:'
-      .' song titles will be in the Title block and everything else in the Text block -'
-      .' main lyrics as Outline Level 1, romaji as Level 2, and composer/copyright as Level 3.')?></p>
-    <p><?=sprintf(
-      _('%1$sClick here%2$s to download a starter template you can modify for your needs.'),
-      '<a href="tools/SambiDB.potx" download target="_blank">',
+    <p><?=_('Save the .pptx file. It has no design of its own; your church\'s theme supplies every font, color and position.')?></p>
+    <p><strong>Keynote:</strong> <?=_('Open the file, choose File > Change Theme, and pick your SambiDB theme.'
+      .' Untick "Keep your style changes" every time; otherwise the slides keep the plain look of the file.')?></p>
+    <p><strong>PowerPoint:</strong> <?=_('Open the file, choose Design > Themes (the More arrow) > Browse for'
+      .' Themes, and pick your SambiDB theme (any PowerPoint file with the applicable layouts).')?></p>
+    <details>
+    <summary><h4><?=_('Setting up the theme (once)')?></h4></summary>
+    <p><?=_('Make a SambiDB theme with a slide layout named exactly "Lyrics", and if you use title slides, a second one named "Song Title".'
+     .' In PowerPoint it can be any presentation (.pptx) that has them.'
+     .' In Keynote, save it with File > Save Theme > Add to Theme Chooser, so it appears in Change Theme.')?></p>
+    <p><?=_('"Lyrics": the title box shows the song title (and slide number if that option is used). The body text box holds'
+      .' everything else, at these text levels:')?></p>
+    <ol>
+      <li><?=_('English lyrics')?></li>
+      <li><?=_('Japanese lyrics')?></li>
+      <li><?=_('Romaji, and the blank line between two sections')?></li>
+      <li><?=_('Notes (lines prefaced with "[n]")')?></li>
+      <li><?=_('Composer/copyright')?></li>
+    </ol>
+    <p><?=_('"Song Title" (if used): a body text box only, with the title at level 1 and, when both titles are shown, the'
+      .' translated title at level 2. In PowerPoint, delete the title placeholder from this layout; hiding it'
+      .' is not enough.')?></p>
+    <p><?=_('Style each level (font, size, color, spacing) in the layouts.')?></p>
+    <h5><?=_('Starter files')?></h5>
+    <p><?=_('Instead of starting from scratch or from an existing presentation, you can use a starter file that already'
+      .' has the two layouts and levels set up, then change the design to your taste. Choose the one for your'
+      .' software and your screen\'s shape (16:9 or 4:3).')?></p>
+    <p><strong>PowerPoint:</strong> <?=sprintf(
+      _('Starter for %1$s16:9%3$s or %2$s4:3%3$s. Change the design in View > Slide Master and save it; that file is'
+        .' your theme.'),
+      '<a href="resources/SambiDB-starter-16x9.pptx" download>',
+      '<a href="resources/SambiDB-starter-4x3.pptx" download>',
       '</a>'
     )?></p>
+    <p><strong>Keynote:</strong> <?=sprintf(
+      _('Starter for %1$s16:9%3$s or %2$s4:3%3$s (its line spacing is set for how Keynote spaces Japanese).'
+        .' Double-click it and choose Add to Theme Chooser. To change the design, start a presentation with it,'
+        .' change it in View > Edit Slide Layouts, then choose File > Save Theme > Add to Theme Chooser.'),
+      '<a href="resources/SambiDB-starter-keynote-16x9.kth" download>',
+      '<a href="resources/SambiDB-starter-keynote-4x3.kth" download>',
+      '</a>'
+    )?></p>
+    </details>
   </div>
   <button class="help-btn ui-button ui-corner-all" id="pdf-help-btn"><?=_('Floating Guide for PDFs')?></button>
-  <button class="help-btn ui-button ui-corner-all" id="pp-help-btn"><?=_('Floating Guide for Powerpoint')?></button>
+  <button class="help-btn ui-button ui-corner-all" id="pp-help-btn"><?=_('Floating Guide for Slides')?></button>
 </div>
 
 <form id="layoutform" action="pdfgenerate.php" method="get">
@@ -397,29 +434,49 @@ while ($row = mysqli_fetch_object($result)) {
       </div>
     </div>
 
+<?php
+// Slide options start from the church's config rows (loaded at login), else the built-in defaults;
+// an unusable value counts as missing.
+$pp_maxlines = intval($_SESSION['pp_maxlines'] ?? 0);
+if ($pp_maxlines < 1) $pp_maxlines = 8;
+$pp_romaji = ($_SESSION['pp_romaji'] ?? '') === 'hide' ? 'hide' : 'show';
+$pp_slidenum = ($_SESSION['pp_slidenum'] ?? '') !== '0';
+$pp_titleslide = ($_SESSION['pp_titleslide'] ?? '') === '1';
+$pp_notes = ($_SESSION['pp_notes'] ?? '') !== '0';
+$pp_notepos = ($_SESSION['pp_notepos'] ?? '') === 'inline' ? 'inline' : 'bottom';
+$pp_credits = ($_SESSION['pp_credits'] ?? '') !== '0';
+$pp_slideshape = ($_SESSION['pp_slideshape'] ?? '') === '4:3' ? '4:3' : '16:9';
+?>
     <div id="powerpoint-controls" class="output-section">
       <div class="accordion">
-        <h3 style="padding-left:25px;"><?=_('Powerpoint Text Options')?></h3>
+        <h3 style="padding-left:25px;"><?=_('Slide Options (PowerPoint / Keynote)')?></h3>
         <div class="adjustments">
-          <fieldset>
-            <legend><?=_('Content Settings')?></legend>
-            <label><?=_('Max lines per slide')?>: <input name="pp_lines" value="8" style="width:2em"></label><br>
-            <label><input type="checkbox" name="pp_trim" checked><?=_('Trim leading spaces')?></label><br>
-            <label><input type="checkbox" name="pp_slidenum" checked><?=_('Include slide # ("[2/4]") after song title')?></label><br><br>
-            <h5><?=_('Romaji (lines prefaced with "[r]")')?>:</h5>
-            <div class="indented"><label><input type="radio" id="ppromaji-all" name="pp_romaji" value="all" checked><?=_('Show all')?></label></div>
-            <div class="indented"><label><input type="radio" id="ppromaji-hide" name="pp_romaji" value="hide"><?=_('Hide romaji')?></label></div>
-            <div class="indented"><label><input type="radio" id="ppromaji-only" name="pp_romaji" value="only"><?=_('Show <em>only</em> romaji (in sections that have it)')?></label></div>
-          </fieldset>
-          <fieldset>
-            <legend><?=_('Compatibility Settings')?></legend>
-            <label><input type="checkbox" name="pp_crlf" checked><?=_('Windows line endings')?></label><br>
-            <label><input type="checkbox" name="pp_ms" checked><?=_('Convert to UTF-16 LE (Microsoft)')?></label><br>
-          </fieldset>
+          <div class="side-by-side">
+            <div>
+              <label><?=_('Max lines per slide')?>: <input name="pp_maxlines" value="<?=$pp_maxlines?>" style="width:2em"></label>
+              <h5><?=_('Include')?>:</h5>
+              <div class="indented"><label><input type="checkbox" name="pp_slidenum" value="1"<?=$pp_slidenum ? ' checked' : ''?>><?=_('Slide # (e.g. "[2/5]") after song title')?></label></div>
+              <div class="indented"><label><input type="checkbox" name="pp_titleslide" value="1"<?=$pp_titleslide ? ' checked' : ''?>><?=_('Title slide for each song')?></label></div>
+              <div class="indented"><label><input type="checkbox" id="pp-notes" name="pp_notes" value="1"<?=$pp_notes ? ' checked' : ''?>><?=_('Notes (lines prefaced with "[n]")')?></label>
+                <div class="indented"><label><input type="radio" name="pp_notepos" value="bottom"<?=$pp_notepos === 'bottom' ? ' checked' : ''?>><?=_('After all the lyrics on the slide')?></label></div>
+                <div class="indented"><label><input type="radio" name="pp_notepos" value="inline"<?=$pp_notepos === 'inline' ? ' checked' : ''?>><?=_('Where they are in each section')?></label></div>
+              </div>
+              <div class="indented"><label><input type="checkbox" name="pp_credits" value="1"<?=$pp_credits ? ' checked' : ''?>><?=_('Composer/copyright on each song\'s last slide')?></label></div>
+            </div>
+            <div>
+              <h5><?=_('Romaji (lines prefaced with "[r]")')?>:</h5>
+              <div class="indented"><label><input type="radio" id="ppromaji-show" name="pp_romaji" value="show"<?=$pp_romaji === 'show' ? ' checked' : ''?>><?=_('Show both Japanese and romaji')?></label></div>
+              <div class="indented"><label><input type="radio" id="ppromaji-hide" name="pp_romaji" value="hide"<?=$pp_romaji === 'hide' ? ' checked' : ''?>><?=_('Hide romaji')?></label></div>
+              <br>
+              <h5><?=_('Slide shape')?>:</h5>
+              <div class="indented"><label><input type="radio" name="pp_slideshape" value="16:9"<?=$pp_slideshape === '16:9' ? ' checked' : ''?>><?=_('Widescreen (16:9)')?></label></div>
+              <div class="indented"><label><input type="radio" name="pp_slideshape" value="4:3"<?=$pp_slideshape === '4:3' ? ' checked' : ''?>><?=_('Standard (4:3)')?></label></div>
+            </div>
+          </div>
         </div>
       </div>
       <div>
-        <input type="submit" id="powerpoint" name="submit" value="<?=_('Generate Text for PP')?>"
+        <input type="submit" id="powerpoint" name="submit" value="<?=_('Generate Slides (.pptx)')?>"
                   class="ui-button ui-corner-all" style="font-size:120%; font-weight:bold; margin-top: 10px;">
       </div>
     </div>
@@ -463,7 +520,9 @@ while ($row = mysqli_fetch_object($result)) {
     draggable: !isTouch,
     resizable: !isTouch,
     open: function() {
+      // Never taller than the window, so the title bar (drag handle, close button) stays reachable
       $(this).dialog('option', 'width', Math.min(450, $(window).width() - 20))
+             .dialog('option', 'maxHeight', $(window).height() - 20)
              .dialog('option', 'position', { my: 'center', at: 'center', of: window });
     }
   });
@@ -478,6 +537,11 @@ while ($row = mysqli_fetch_object($result)) {
     collapsible: true,
     active: false
   });
+
+  // Where notes go only matters when they're included
+  $("#pp-notes").change(function() {
+    $("[name=pp_notepos]").prop("disabled", !this.checked);
+  }).change();
 
   $("#layout ul").sortable({
     placeholder: "ui-state-highlight",
