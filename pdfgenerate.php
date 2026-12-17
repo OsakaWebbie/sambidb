@@ -12,6 +12,7 @@ if (mysqli_num_rows($result) < 1) die("Format specs not found in database.");
 $format = mysqli_fetch_object($result);
 
 $steps = explode(',',$_GET['order']);
+$shownotes = !empty($_GET['notes']);
 
 $sql = "SELECT SongID,OrigTitle,AltTitle,Composer,Copyright,SongKey,Lyrics,".
 "Instruction,Pattern FROM song WHERE SongID IN ($sid_list) ORDER BY FIELD(SongID,$sid_list)";
@@ -99,6 +100,10 @@ strrpos($format->LayoutParams,'paper'))) : $format->LayoutParams?>]{geometry}
 \newcommand{\lyric}[1]{\fontsize{<?=$lyricsize.'}{'.$lyricleading?>}\selectfont\textcolor{black}{#1}}
 \newcommand{\romaji}[1]{\begingroup\fontsize{<?=str_replace(',','}{',$format->RomajiSizeSpace)?>}\selectfont
   <?=$format->RomajiStyle?>{#1}<?php echo str_repeat('}',substr_count($format->RomajiStyle,'{')); ?>\endgroup}
+<?php // A note is a paragraph, not a sung line: no hanging indent. It has to be cancelled after the
+      // paragraph starts, because that is when the stanza's hangparas sets it. ?>
+\newcommand{\notes}[1]{\begingroup\fontsize{<?=str_replace(',','}{',$format->NotesSizeSpace)?>}\selectfont
+  \leavevmode\hangindent=0pt\relax <?=$format->NotesStyle?>{#1}<?php echo str_repeat('}',substr_count($format->NotesStyle,'{')); ?>\endgroup}
 \newcommand{\chordset}[2]{%
    {\begin{tabular}[b]{@{}l@{}}\chord{#1}\\[-0.6ex]\lyric{#2}\end{tabular}}}
 
@@ -176,16 +181,30 @@ foreach ($steps as $step) {
     echo "\\credit{".$songs[$key]."}\n\n";
     break;
   default:  //assume to be a stanza
-    if ($_GET['romaji'] == 'hide' && preg_match('/\n(?!\[r\])/iu',"\n".$songs[$key]) === 0) break; //every line is romaji, so skip whole stanza
-    $romajionly = ($_GET['romaji'] == 'only' && stripos($songs[$key],'[r]') !== FALSE); //signal to omit non-romaji lines in this stanza
+    $stanza = $songs[$key];
+    $lines = explode("\n",$stanza);
+    $noteLines = preg_grep('/^\s*\[n\]/i',$lines);
+    if ($noteLines && !$shownotes) {  //what's left can start or end on a blank line, or be nothing
+      $stanza = preg_replace('/^\s*\n|\s+$/u','',implode("\n",array_diff_key($lines,$noteLines)));
+      if ($stanza === '') break;
+      $lines = explode("\n",$stanza);
+    }
+    if ($_GET['romaji'] == 'hide' && preg_match('/\n(?!\[r\])/iu',"\n".$stanza) === 0) break; //every line is romaji, so skip whole stanza
+    $romajionly = ($_GET['romaji'] == 'only' && stripos($stanza,'[r]') !== FALSE); //signal to omit non-romaji lines in this stanza
     $thislineromaji = TRUE; //illogical perhaps, but it guarantees normal line spacing if the first line is romaji
-    $lines = explode("\n",$songs[$key]);
     echo "\\begin{stanza".($printchords?"-chords":"")."}\n";
     $firstline = true;
     foreach ($lines as $line) {
       if (rtrim($line) === '') {  //blank line inside a section (song.php renders it as .smallspace)
         //a bare \par is a no-op in vertical mode, so give TeX an empty box to make a real line
         if (!$romajionly) echo "\\mbox{}\\par\n";
+        continue;
+      }
+      if (preg_match('/^\s*\[n\]/i',$line)) {  //notes: shown whatever the romaji setting, and never with chords
+        $thislineromaji = FALSE;
+        if (!$firstline) echo '\\nopagebreak[4]';
+        else $firstline = false;
+        echo '\\notes{'.escape_all(trim(preg_replace('#\[[^\[]*\]#','',$line)))."\\par}\n";
         continue;
       }
       if (strtolower(substr($line,0,3)) == '[r]') {  //romaji line
@@ -211,9 +230,11 @@ foreach ($steps as $step) {
         $chordsets = explode('[',rtrim($line));
         $lastset = count($chordsets)-1;
         $insideword = false;
+        $linepos = 0;  //lyric characters so far on this line
         foreach ($chordsets as $cs_index => $chordset) {
           if (strpos($chordset,']')===false) {  //plain lyrics at beginning of line
             echo str_replace(' ','\\ ',escape_most($chordset));
+            $linepos += mb_strlen($chordset);
             $lastchar = mb_substr($chordset,mb_strlen($chordset)-1,1);
             $insideword = ($lastchar!='' && $lastchar!=' ' && !contains_cjk($lastchar));  //Latin character, not space
           } else {  //expecting chord + closing bracket + lyric
@@ -236,26 +257,33 @@ foreach ($steps as $step) {
                   $clpair[1] .= ' - ';
               echo makechordset(transpose_chord_text($clpair[0],$songs['s'.$songid.'k'],$shift[$songid]), $clpair[1], $thislineromaji);
             } else {  //might be able to leave some of the lyric outside the chordset (to allow wrapping)
+              //Past the 35th character, where a narrow layout might wrap the line, a box takes less Latin text
+              //and leaves the space it is cut at outside, so the line can break there. Before it, gaps cost
+              //more than they buy, since no sane layout wraps that early.
+              $late = ($linepos >= 35);
               for ($charindex=0; $charindex < $lyricsize; $charindex++)  {
                 $char = mb_substr($clpair[1], $charindex, 1);
                 if (contains_cjk($char)) {  //Japanese character
                   $lyriccounter += 1.1;  //adjust this value to balance between allowing wrapping and avoiding unneeded spacing
                   if ($lyriccounter >= $chordsize) break;
                 } else {  //Latin character
-                  $lyriccounter += 0.5;  //adjust this value to balance between allowing wrapping and avoiding unneeded spacing
+                  $lyriccounter += $late ? 0.8 : 0.5;  //adjust these values to balance between allowing wrapping and avoiding unneeded spacing
                   if ($lyriccounter >= $chordsize && $char == ' ') break;
                 }
               } //end of for loop to choose what goes inside chordset
+              $cut = ($late && $charindex < $lyricsize && $char == ' ') ? $charindex : $charindex+1;
               echo makechordset(transpose_chord_text($clpair[0],$songs['s'.$songid.'k'],$shift[$songid]),
-                  mb_substr($clpair[1],0,$charindex+1),$thislineromaji) . str_replace(' ','\\ ',escape_most(mb_substr($clpair[1],$charindex+1)));
+                  mb_substr($clpair[1],0,$cut),$thislineromaji) . str_replace(' ','\\ ',escape_most(mb_substr($clpair[1],$cut)));
               $insideword = (!contains_cjk($chordset) && rtrim($chordset) === $chordset);
             } //end of if/else re: relative length of chord and lyric
+            $linepos += $lyricsize;
           }
         }
         echo "\\par\n";
       } else {
-        //simply remove all chords
-        if ($thislineromaji) echo '\\romaji{'.str_replace(' ','\\ ',escape_braces(escape_most(preg_replace('#\[[^\[]*\]#','',rtrim($line)))))."\\par}\n";
+        //simply remove all chords. Romaji gets its own style only in the mode where it never has chords;
+        //otherwise it is full size, like any line that can carry chords.
+        if ($thislineromaji && $_GET['romaji'] == 'chordless') echo '\\romaji{'.str_replace(' ','\\ ',escape_braces(escape_most(preg_replace('#\[[^\[]*\]#','',rtrim($line)))))."\\par}\n";
         else echo str_replace(' ','\\ ',escape_braces(escape_most(preg_replace('#\[[^\[]*\]#','',rtrim($line)))))."\\par\n";
       }
     }

@@ -58,7 +58,7 @@ function task_usage() {
           }
           ?>
         </ol>
-        <p style="margin-bottom:1em"><?=_('If you intended a different event or date, you can click "Save as song usage" again and try again.')?></p>
+        <p style="margin-bottom:1em"><?=_('If you intended a different event or date, you can click "Record Past Usage" again and try again.')?></p>
         <form action="task.php" method="post">
           <input type="hidden" name="action" value="usage">
           <input type="hidden" name="ajax" value="1">
@@ -84,6 +84,7 @@ function task_usage() {
   }
   ?>
   <div>
+    <p class="usage-note"><?=_('Songs only, without sections. To plan a service, save song usage on the Song Plan page instead.')?></p>
     <form action="task.php" method="post" name="hform" onsubmit="return validate();">
       <input type="hidden" name="action" value="usage">
       <input type="hidden" name="ajax" value="1">
@@ -162,7 +163,7 @@ function task_pdf() {
   $idcsv = implode(',', $ids);
   $res = sqlquery_checked("SELECT * FROM song WHERE SongID IN ($idcsv) ORDER BY FIELD(SongID,$idcsv)");
   ?>
-  <h3><?=_('Choose an arrangement for each song, then go to the layout page.')?></h3>
+  <h3><?=_('Choose an arrangement for each song, then go on to the song plan.')?></h3>
   <form action="pdflayout.php" method="get" name="optionsform" target="_blank">
     <input type="hidden" name="sid_list" value="<?=htmlspecialchars($sid_list, ENT_QUOTES)?>">
     <table class="pat-picker">
@@ -189,7 +190,7 @@ function task_pdf() {
 ?>
     </table>
     <div style="margin-top:1em; display:flex; flex-wrap:wrap; gap:1em 2em; align-items:center;">
-      <input type="submit" name="submit" class="ui-button ui-corner-all" value="<?=_('Go to Layout Page')?>">
+      <input type="submit" name="submit" class="ui-button ui-corner-all" value="<?=_('Go to Song Plan')?>">
     </div>
   </form>
   <?php
@@ -303,6 +304,8 @@ pageheader(_("Tasks"), 1);
   #task-list-side { flex:0 0 auto; min-width:320px; }
   #task-actions   { flex:0 0 auto; min-width:240px; border:1px solid #999999; padding:0 10px; text-align:center; }
   #task-actions .action-btn { margin:0 0 10px 0; }
+  #task-actions .action-hint { display:block; max-width:18em; margin:-6px auto 14px; font-size:0.8em; color:#666; }
+  .usage-note { color:#666; font-style:italic; margin:0 0 0.5em; }
   #tagged { border:1px #999999 solid; margin:0; padding:3px; background-color:#EEEEEE; }
   #tagged li { border:1px #999999 solid; margin:1px; padding:2px 4px; white-space:nowrap; background-color:White; }
   #tagged li span.songid { display:none; }
@@ -373,12 +376,12 @@ while ($song = mysqli_fetch_object($result)) {
   </div>
   <div id="task-actions">
     <h3><?=_('Choose a task:')?></h3>
-    <?php if ($_SESSION['access'] > 0): ?>
-    <p><button type="button" class="action-btn ui-button ui-corner-all" data-action="usage"><?=_('Save as song usage')?></button></p>
-    <?php endif; ?>
-    <p><button type="button" class="action-btn ui-button ui-corner-all" data-action="pdf"><?=_('Create PDF/Powerpoint')?></button></p>
+    <p><button type="button" class="action-btn ui-button ui-corner-all" data-action="pdf"><?=_('Prepare Song Plan')?></button>
+      <span class="action-hint"><?=_('Sections, song usage, PDF, and slides')?></span></p>
     <?php if ($_SESSION['access'] > 0): ?>
     <p><button type="button" class="action-btn ui-button ui-corner-all" data-action="tag"><?=_('Add a Tag to all')?></button></p>
+    <p><button type="button" class="action-btn ui-button ui-corner-all" data-action="usage"><?=_('Record past usage')?></button>
+      <span class="action-hint"><?=_('Songs only, without sections. To plan a service, save song usage on the Song Plan page instead.')?></span></p>
     <?php endif; ?>
   </div>
 </div>

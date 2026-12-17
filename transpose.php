@@ -104,18 +104,20 @@ function transpose_chord_text($text,$key,$offset) {
   return preg_replace_callback('/\x01(\d+)\x02/', fn($m) => $words[$m[1]], $out);
 }
 
-/* Transposes every chord in a block of lyrics, leaving the words and the [r] romaji markers alone. */
+/* Transposes every chord in a block of lyrics, leaving the words, the [r] romaji markers and [n] notes
+   lines (which never have chords) alone. */
 function transpose_lyrics($text,$key,$offset) {
   if ($offset == 0) return $text;
-  return preg_replace_callback('/\[([^\]]*)\]/u',
-    fn($m) => preg_match('/^[rR]$/',$m[1]) ? $m[0] : '['.transpose_chord_text($m[1],$key,$offset).']',
-    $text);
+  $chord = fn($m) => preg_match('/^[rR]$/',$m[1]) ? $m[0] : '['.transpose_chord_text($m[1],$key,$offset).']';
+  return preg_replace_callback('/^(?!\h*\[n\]).+$/imu',
+    fn($line) => preg_replace_callback('/\[([^\]]*)\]/u', $chord, $line[0]), $text);
 }
 
-/* The chord brackets in a block of lyrics that hold words transpose_chord_text() leaves alone, each once. */
+/* The chord brackets in a block of lyrics, [n] notes lines aside, that hold words transpose_chord_text()
+   leaves alone, each once. */
 function chord_brackets_with_words($text) {
   $list = array();
-  preg_match_all('/\[([^\]]*)\]/u',$text,$found);
+  preg_match_all('/\[([^\]]*)\]/u',preg_replace('/^\h*\[n\].*$/imu','',$text),$found);
   foreach ($found[1] as $c) {
     if (preg_match('/^[rR]$/',$c)) continue;
     mask_non_chords($c,$words);

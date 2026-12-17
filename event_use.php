@@ -115,8 +115,8 @@ if (!empty($_REQUEST['action'])) {
     $result = sqlquery_checked(
       "SELECT UseOrder, history.SongID, history.Languages, OrigTitle, AltTitle, Tempo, SongKey, Remarks, Audio, " .
       "IF(EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID)," .
-      "EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID AND s2.Lyrics REGEXP '\\\\[[^rR]')," .
-      "song.Lyrics REGEXP '\\\\[[^rR]') AS Chords FROM history LEFT JOIN song ON song.SongID = history.SongID " .
+      "EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID AND s2.Lyrics REGEXP '\\\\[[^rRnN]')," .
+      "song.Lyrics REGEXP '\\\\[[^rRnN]') AS Chords FROM history LEFT JOIN song ON song.SongID = history.SongID " .
       "WHERE EventID=$eid AND UseDate='$ud' ORDER BY UseOrder"
     );
     // For the popup title. Any section detail means the layout page saved it (task.php never does);
@@ -536,7 +536,8 @@ $(function() {
         }
       },
       {
-        text: '<?=_('Go to layout page with this session')?>',
+        text: '<?=_('Open as a song plan')?>',
+        id: 'session-plan-btn',
         click: function() {
           window.location.href = 'pdflayout.php?eid=' + currentSession.eid + '&ud=' + currentSession.ud;
         }

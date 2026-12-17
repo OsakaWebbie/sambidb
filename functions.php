@@ -133,6 +133,7 @@ function pageheader($title, $nav=0) {
         $navmarkup .= "  <li><a class='nav-cleanup' href='list.php?freesql=song.NeedsWork%3D1' target='_top'>".
                       sprintf(_('Cleanup (%1$d)'), $cleanup)."</a></li>\n";
     }
+    $navmarkup .= "  <li><a href='guides.php' target='_top'>"._("Guides")."</a></li>\n";
     $navmarkup .= "  <li><a href='index.php' target='_top'>"._("Search")."</a></li>\n";
     $navmarkup .= "  <li class='not-on-scroll'><form action='list.php'><input name='title' placeholder='"._('(quick search)')."' style='width:7em'></form></li>\n";
     if ($_SESSION['access'] > 0)
@@ -262,7 +263,12 @@ function footer($nav=0) {
       });
     });
   </script>
-<?php } ?>
+<?php
+    if (!empty($_SESSION['tour'])) {
+      require_once('tours.php');
+      tour_footer();
+    }
+  } ?>
   </body>
 </html>
 <?php
@@ -324,6 +330,10 @@ function load_scripts($scripts) {
           break;
         case 'functions':
           echo '<script type="text/JavaScript" src="js/functions.js?v='.filemtime('js/functions.js').'"></script>'."\n";
+          break;
+        case 'driver':
+          echo '<link rel="stylesheet" type="text/css" href="css/driver-1.14.0.css">'."\n";
+          echo '<script type="text/JavaScript" src="js/driver-1.14.0.iife.js"></script>'."\n";
           break;
       }
       $scripts_loaded[$script] = 1;

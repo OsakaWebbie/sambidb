@@ -146,6 +146,14 @@ switch($_REQUEST['action']) {
     if (isset($_REQUEST['show_romaji'])) {
       $_SESSION['show_romaji'] = ($_REQUEST['show_romaji'] == '1') ? 1 : 0;
     }
+    if (isset($_REQUEST['show_notes'])) {
+      $_SESSION['show_notes'] = ($_REQUEST['show_notes'] == '1') ? 1 : 0;
+    }
+    die(json_encode(array('success' => true)));
+    break;
+
+  case 'TourEnd':
+    unset($_SESSION['tour']);
     die(json_encode(array('success' => true)));
     break;
 

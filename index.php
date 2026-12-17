@@ -48,6 +48,9 @@ pageheader(_('Search'), 1);
   #basket-only-label, #nofilter-label { white-space:nowrap; }
   #basket-only-label.basket-empty, #nofilter-label.no-filters { color:#BBB; }
   #searchbutton { max-width:15em; width:80%; }
+  #freesql-box { margin-bottom:0.5em; }
+  #freesql-box summary { font-size:0.8em; color:#777; cursor:pointer; width:fit-content; }
+  #freesql-box textarea { height:2em; width:100%; box-sizing:border-box; margin-bottom:0.5em; }
 </style>
 
 <div id="disclaimer">
@@ -124,13 +127,13 @@ foreach ($tag as $tagid => $tagname) {
       <label class="label-n-input"><?=_('Remarks')?>: <input type="text" name="remarks" style="width:15em"></label>
       <label class="label-n-input"><?=_('Composer/Copyright')?>: <input type="text" name="credit" style="width:15em"></label>
     </div>
-<?php
-if ($_SESSION['access'] == 2) {
-  echo "  <div><label>Freeform SQL: SELECT this stuff FROM wherever WHERE...</label><br>\n";
-  echo "  <textarea name='freesql' style='height:2em; width:100%; box-sizing:border-box; margin-bottom:1em;'></textarea></div>\n";
-}
-
-?>
+<?php if ($_SESSION['access'] == 2): ?>
+    <details id="freesql-box">
+      <summary>Freeform SQL</summary>
+      <label for="freesql">SELECT this stuff FROM wherever WHERE...</label><br>
+      <textarea name="freesql" id="freesql"></textarea>
+    </details>
+<?php endif; ?>
 <?php $basket_empty = empty($_SESSION['basket']); ?>
 <?php $no_filters = empty($_SESSION['intags']) && empty($_SESSION['extags']); ?>
     <div id="submit-row">
@@ -165,6 +168,9 @@ if ($_SESSION['access'] == 2) {
     }).multiselectfilter({
       label: '<?=_("Search")?>:'
     });
+
+    // Back to this page with SQL still in the box (the browser keeps it): show it, so it isn't applied unseen.
+    if ($('#freesql').val()) $('#freesql-box').prop('open', true);
 
     $('#searchform').submit(function() {
       $(this).find(':input').filter(function() {

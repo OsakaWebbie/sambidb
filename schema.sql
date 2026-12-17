@@ -109,6 +109,8 @@ CREATE TABLE `pdfformat` (
   `RomajiSizeSpace` varchar(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '10,11' COMMENT 'Fontsize,Lineheight in points',
   `RomajiStyle` varchar(100) NOT NULL DEFAULT '' COMMENT 'LaTeX commands',
   `RomajiHanging` varchar(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '2em' COMMENT 'Amount of hanging indent - include unit',
+  `NotesSizeSpace` varchar(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '10,12' COMMENT 'Fontsize,Lineheight in points',
+  `NotesStyle` varchar(100) NOT NULL DEFAULT '\\itshape' COMMENT 'LaTeX commands',
   `InstructionSizeSpace` varchar(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '10,11' COMMENT 'Fontsize,Lineheight in points',
   `InstructionStyle` varchar(100) NOT NULL DEFAULT '' COMMENT 'LaTeX commands',
   `InstructionHanging` varchar(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '2em' COMMENT 'Amount of hanging indent - include unit',
@@ -124,6 +126,7 @@ CREATE TABLE `pdfformat` (
   `Chords` tinyint(1) unsigned NOT NULL DEFAULT 1 COMMENT 'Chords enabled by default?',
   `UseCapo` tinyint(1) unsigned NOT NULL DEFAULT 1 COMMENT 'Whether to apply song capo settings by default',
   `Romaji` varchar(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'chordless' COMMENT 'Default display of romaji: "chordless", "hide", "only", "showall"',
+  `Notes` tinyint(1) unsigned NOT NULL DEFAULT 1 COMMENT 'Whether to print [n] notes lines by default',
   `UseColor` tinyint(1) unsigned NOT NULL DEFAULT 1 COMMENT 'Whether to use color in PDF by default',
   PRIMARY KEY (`FormatName`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Layout settings for TeX-generated PDF';
@@ -222,4 +225,4 @@ CREATE TABLE `user` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
--- 2026-12-11 06:44:00 UTC
+-- 2026-12-17 11:45:51 UTC

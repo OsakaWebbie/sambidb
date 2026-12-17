@@ -159,8 +159,8 @@ $tableopt->cols[] = (object)[
            . ",'</a>'"
            . ",IF(song.Audio<>'',' <img src=\"graphics/audio.gif\" height=16 width=16>','')"
            . ",IF(IF(EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID)"
-           . ",EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID AND s2.Lyrics REGEXP '\\\\[[^rR]')"
-           . ",song.Lyrics REGEXP '\\\\[[^rR]')"
+           . ",EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID AND s2.Lyrics REGEXP '\\\\[[^rRnN]')"
+           . ",song.Lyrics REGEXP '\\\\[[^rRnN]')"
            . ",' <img src=\"graphics/guitar.gif\" height=16 width=16>','')"
            . ")",
   'label' => _('Title'),
@@ -218,7 +218,9 @@ $tableopt->cols[] = (object)[
 $tableopt->cols[] = (object)[
   'key'   => 'firstline',
   'sel'   => "IF(EXISTS(SELECT 1 FROM section s3 WHERE s3.SongID=song.SongID)"
-           . ",(SELECT stripchord(SUBSTRING_INDEX(s3.Lyrics,'\\n',1)) FROM section s3"
+           // the first line that isn't an [n] note, unless notes are all the section has
+           . ",(SELECT stripchord(COALESCE(NULLIF(REGEXP_SUBSTR(s3.Lyrics,'(?m)^(?!\\\\h*\\\\[[nN]\\\\]).*\\\\S.*'),'')"
+           . ",SUBSTRING_INDEX(s3.Lyrics,'\\n',1))) FROM section s3"
            . " WHERE s3.SongID=song.SongID ORDER BY s3.SortOrder,s3.SectionID LIMIT 1)"
            . ",stripchord(LEFT(Lyrics,INSTR(Lyrics,'\\n')-1)))",
   'label' => _('First Line'),

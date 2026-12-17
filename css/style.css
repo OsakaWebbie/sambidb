@@ -7,6 +7,11 @@
   --secondary-medium: #da0044;
   --secondary-dark:   #980023;
 
+  /* ── Guides (tours.php): their own hue, so the bubble's controls aren't mistaken for the app's ── */
+  --guide-medium:     #2a7a5f;
+  --caution-light:    #fff6e0;
+  --caution-medium:   #e0a000;
+
   /* ── Derived semantic variables ───────────────────────────── */
 
   /* layout */

@@ -133,7 +133,7 @@ if ($transposeFrom !== '') $transposeFrom = key_canonical()[$transposeFrom] ?? $
 if ($transposeFrom !== '') {
   $chorded = false;
   foreach (get_song_sections($rec) as $s)
-    if (preg_match('/\[[^rR]/u', $s->lyrics)) { $chorded = true; break; }
+    if (preg_match('/\[[^rRnN]/u', $s->lyrics)) { $chorded = true; break; }
   if (!$chorded) $transposeFrom = '';
 }
 
@@ -172,11 +172,13 @@ function section_row($idx, $sec, $types, $jp) {
     <input type="hidden" name="sec[<?=$idx?>][split_parent]" value="" class="sec-split-parent">
     <input type="hidden" name="sec[<?=$idx?>][combine_into]" value="" class="sec-combine-into">
     <div class="sec-controls">
+      <span class="sec-typelang">
       <label><?=_('Type')?><select name="sec[<?=$idx?>][type]"><?=section_type_options($types, $jp, $type)?></select></label>
       <label><?=_('Language')?><select name="sec[<?=$idx?>][lang]">
           <option value="en"<?=$lang==='en'?' selected':''?>><?=_('English')?></option>
           <option value="jp"<?=$lang==='jp'?' selected':''?>><?=_('Japanese')?></option>
         </select></label>
+      </span>
       <button type="button" class="sec-alt-link"<?=$variant ? ' hidden' : ''?>><?=_('Alternate')?>…</button>
       <label class="sec-variant"<?=$variant ? '' : ' hidden'?>><?=_('Alternate')?><select name="sec[<?=$idx?>][variant]">
 <?php for ($v = 0; $v <= max(3, $variant); $v++) { ?>
@@ -280,6 +282,8 @@ pageheader($pageTitle, 1);
   border-bottom: 6px solid transparent;
   border-right: 5px solid #333;
 }
+.help-tooltip.help-tooltip-below { left: 0; top: calc(100% + 6px); transform: none; }
+.help-tooltip.help-tooltip-below::before { display: none; }
 
 /* lyrics help floating dialog */
 .ui-dialog { font-family: Arial, Helvetica, "Yu Gothic UI", "Hiragino Sans", "Noto Sans CJK JP", Meiryo, sans-serif; }
@@ -319,6 +323,7 @@ pageheader($pageTitle, 1);
   font-weight: bold;
 }
 .sec-controls select { font-weight: normal; margin-top: 2px; }
+.sec-typelang { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
 .sec-controls label[hidden] { display: none; }
 .sec-alt-link {
   background: none;
@@ -386,7 +391,24 @@ pageheader($pageTitle, 1);
   cursor: pointer;
 }
 .vis-romaji .vis-rom { background: var(--primary-medium); border-color: var(--primary-medium); color: #fff; }
+/* R stays beside the first row of lyrics, below the chord row if there is one, even when a long line wraps */
+.vis-line .vis-rom { align-self: flex-start; margin-top: 1.3px; }
+.vis-line.vis-chorded .vis-rom { margin-top: 18.5px; }
 .vis-romaji .vis-lyr { font-style: italic; color: #555; }
+.vis-notes { align-items: flex-start; }
+.vis-n {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: #888;
+  color: #fff;
+  font-size: 11px;
+  line-height: 22px;
+  text-align: center;
+  cursor: default;
+}
+.vis-notes .vis-body { font-size: 14px; color: #555; white-space: pre-wrap; }
 .vis-edit { border-color: transparent; background: none; font-size: 14px; }
 .vis-line:hover .vis-edit { color: var(--primary-medium); }
 .vis-body, .vis-editcol { flex: 1; min-width: 0; }
@@ -510,7 +532,10 @@ pageheader($pageTitle, 1);
         style="width: 5em">
     </div>
     <div class="form-group">
-      <label for="capo"><?=_('Capo')?></label>
+      <label for="capo"><?=_('Capo')?>
+        <span class="help-icon" data-help="<?=htmlspecialchars(_('If guitarists usually play this song with a capo, choose its fret; guitar chord sheets will then '.
+            'show the chords to play with it. Fill in Key first, so each choice can show the key those chords are in.'), ENT_QUOTES, 'UTF-8')?>">?</span>
+      </label>
       <select name="capo" id="capo" style="width: auto">
 <?php for ($c = 0; $c <= 7; $c++)
         echo '        <option value="'.$c.'"'.($c == $rec->Capo ? ' selected' : '').'>'.($c ?: _('None'))."</option>\n"; ?>
@@ -538,7 +563,10 @@ pageheader($pageTitle, 1);
       value="<?php echo htmlspecialchars($rec->Composer, ENT_QUOTES, 'UTF-8'); ?>">
   </div>
   <div class="form-group">
-    <label for="copyright"><?=_('Copyright')?></label>
+    <label for="copyright"><?=_('Copyright')?>
+      <span class="help-icon" data-help="<?=htmlspecialchars(_('Only the year and the publisher, such as "1999 Vineyard Songs". Leave out "©" and "Copyright": '.
+          'PDFs and slides add "©" themselves. For a song with no copyright, enter "Public Domain".'), ENT_QUOTES, 'UTF-8')?>">?</span>
+    </label>
     <input type="text" name="copyright" id="copyright" maxlength="80"
       value="<?php echo htmlspecialchars($rec->Copyright, ENT_QUOTES, 'UTF-8'); ?>">
   </div>
@@ -564,6 +592,7 @@ pageheader($pageTitle, 1);
     </label>
     <textarea name="instruction" id="instruction" rows="3"><?php echo htmlspecialchars($rec->Instruction, ENT_QUOTES, 'UTF-8'); ?></textarea>
 
+    <div id="remarks-audio" class="form-group">
     <label for="remarks" style="margin-top:10px"><?=_('Remarks')?>
       <span class="help-icon" data-help="<?=htmlspecialchars(_('Notes and references, such as albums, videos, sheet music, web pages, and comments about the audio recordings'), ENT_QUOTES, 'UTF-8')?>">?</span>
     </label>
@@ -584,6 +613,7 @@ pageheader($pageTitle, 1);
         <?php endif; ?>
       </div>
       <?php endforeach; ?>
+    </div>
     </div>
 
 <?php if ($transposeFrom !== ''): ?>
@@ -658,6 +688,8 @@ pageheader($pageTitle, 1);
   <p style="color:var(--secondary-dark);margin-bottom:1em;"><code>[ E]驚[E7/G#]くば[A]かり[E]の[ C#m]恵み[F#]なり[B B7]き</code></p>
   <p><?=_('To indicate Japanese lyrics written in romaji, start the line with [r]:')?></p>
   <p style="color:var(--secondary-dark);margin-bottom:1em;"><code>[r]o[E]doro[E7/G#]ku ba[A]kari [E]no me[C#m]gumi [F#]nari[B B7]ki</code></p>
+  <p><?=_('To add a note for worshippers, such as a Bible verse or a short translation, start the line with [n]. A notes line has no chords:')?></p>
+  <p style="color:var(--secondary-dark);margin-bottom:1em;"><code>[n]Psalm 23:1 "The LORD is my shepherd; I shall not want."</code></p>
 </div>
 
 <?php if ($useSections): ?>
@@ -848,14 +880,17 @@ function secAutoGrow(el) {
 /* ===== Visual view of a section's lyrics =====
    The textarea stays the form field and the only thing saved. The Visual view parses its bracket
    text into lines and writes every change straight back as bracket text.
-   A line is {raw, marker, text, chords, bad}: marker is the leading "[r]" (or ''), text is the
-   lyrics with the brackets taken out, and chords is a list of {pos, name}, pos being where in
-   text the chord sits. Each section keeps its state (st) on its textarea as $(ta).data('vis'). */
+   A line is {raw, marker, text, chords, bad, notes}: marker is the leading "[r]" or "[n]" (or ''),
+   text is the lyrics with the brackets taken out, and chords is a list of {pos, name}, pos being
+   where in text the chord sits. A notes line never has chords. Each section keeps its state (st)
+   on its textarea as $(ta).data('vis'). */
 
 var visText = {
   splitNote: '<?=_('Switch to Text view to split a section.')?>',
   badLine: '<?=_('Bracket problem on this line - fix it in the Text view')?>',
+  notesBrackets: '<?=_('[Brackets] on a notes line are left out of every output - use parentheses in the Text view')?>',
   romaji: '<?=_('Romaji line')?>',
+  notes: '<?=_('Notes line')?>',
   editLine: '<?=_('Edit the words on this line')?>'
 };
 var visPop = null;   // the open chord popup: {st, n, pos, ci}; ci is -1 for a new chord
@@ -874,11 +909,19 @@ function visGraphemes(s) {
   return out;
 }
 
-// One line of bracket text -> a line object. A line whose brackets don't pair up is kept
-// verbatim (bad=true) and never rewritten.
+// One line of bracket text -> a line object. A line whose brackets don't pair up, or a notes line
+// with any bracket after its marker, is kept verbatim (bad=true) and never rewritten.
 function visParseLine(raw) {
-  var line = {raw: raw, marker: '', text: '', chords: [], bad: false};
-  var s = raw, m = /^\[[rR]\]/.exec(s);
+  var line = {raw: raw, marker: '', text: '', chords: [], bad: false, notes: false};
+  var s = raw, m = /^\s*\[[nN]\]/.exec(s);
+  if (m) {
+    line.notes = true;
+    line.marker = m[0];
+    line.text = s.slice(m[0].length);
+    line.bad = /[\[\]]/.test(line.text);
+    return line;
+  }
+  m = /^\[[rR]\]/.exec(s);
   if (m) { line.marker = m[0]; s = s.slice(3); }
   var i = 0;
   while (i < s.length) {
@@ -947,7 +990,7 @@ function visPaletteChips() {
     var re = /\[([^\[\]]*)\]/g, m, v = $(this).find('.sec-lyrics').val();
     while ((m = re.exec(v))) {
       var name = m[1].trim();
-      if (name === '' || /^[rR]$/.test(name)) continue;
+      if (name === '' || /^[rRnN]$/.test(name)) continue;
       counts[name] = (counts[name] || 0) + 1;
     }
   });
@@ -995,12 +1038,24 @@ function visLineBody(line) {
 }
 
 // One whole row of the view: romaji button, the line (or its word-editing input), pencil.
+// A notes line gets an N label instead of the button, and plain text with nowhere to put a chord.
 function visLineEl(st, n) {
   var line = st.lines[n];
-  var $line = $('<div class="vis-line">').attr('data-n', n).toggleClass('vis-romaji', !!line.marker);
+  var $line = $('<div class="vis-line">').attr('data-n', n).toggleClass('vis-romaji', !!line.marker && !line.notes);
   if (line.bad)
-    return $line.append($('<div class="vis-bad">').attr('title', visText.badLine).text(line.raw));
+    return $line.append($('<div class="vis-bad">').attr('title', line.notes ? visText.notesBrackets : visText.badLine).text(line.raw));
+  if (line.notes) {
+    $line.addClass('vis-notes').append($('<span class="vis-n">N</span>').attr('title', visText.notes));
+    if (st.editing === n) {
+      var $in = $('<input type="text" class="vis-line-in" spellcheck="false">').val(line.text);
+      return $line.addClass('vis-editing').append($('<div class="vis-editcol">').append($in));
+    }
+    $line.append($('<div class="vis-body">').text(line.text));
+    $line.append($('<button type="button" class="vis-edit">&#9998;</button>').attr('title', visText.editLine));
+    return $line;
+  }
   if (line.text === '' && !line.chords.length) return $line.addClass('vis-blank');
+  $line.toggleClass('vis-chorded', line.chords.length > 0);
   $line.append($('<button type="button" class="vis-rom">R</button>').attr('title', visText.romaji));
   if (st.editing === n) {
     var $col = $('<div class="vis-editcol">');
@@ -1077,12 +1132,12 @@ function visUpdateAll() {
   $('#vis-all .vis-tab').each(function() { $(this).toggleClass('vis-active', $(this).data('mode') === shared); });
 }
 
-// Sets up a section row. One with lyrics opens in Visual, an empty one in Text.
-function visInit(ta) {
+// Sets up a section row. One with lyrics opens in Visual, an empty one in Text, unless mode says which.
+function visInit(ta, mode) {
   var $row = $(ta).closest('.sec-row');
   var st = {ta: ta, $row: $row, $view: $row.find('.vis-view'), mode: 'text', lines: [], editing: null, selfWrite: false};
   $(ta).data('vis', st);
-  visSetMode(st, ta.value.trim() === '' ? 'text' : 'visual');
+  visSetMode(st, mode || (ta.value.trim() === '' ? 'text' : 'visual'));
 }
 
 // The textarea was changed from outside the view: redraw if the view is showing.
@@ -1328,7 +1383,7 @@ $(document).ready(function() {
       $new.find('.sec-split-parent').val($row.attr('data-idx'));
       $new.insertAfter($row);
       secAutoGrow($new.find('.sec-lyrics')[0]);
-      visInit($new.find('.sec-lyrics')[0]);
+      visInit($new.find('.sec-lyrics')[0], 'text');   // someone splitting a pasted song into many sections keeps typing
       $new.find('select[name$="[type]"]').focus();   // its type is unset — prompt for one
       formChanged = true;
     });
@@ -1452,6 +1507,13 @@ $(document).ready(function() {
     }
     $('.help-tooltip').remove();
     $this.append('<div class="help-tooltip">' + $this.data('help') + '</div>');
+    // No room on the right (an icon near the edge, or a phone): drop it below the icon, kept on screen.
+    var $tip = $this.find('.help-tooltip'), maxRight = document.documentElement.clientWidth - 6;
+    if ($tip[0].getBoundingClientRect().right > maxRight) {
+      $tip.addClass('help-tooltip-below');
+      var rect = $tip[0].getBoundingClientRect();
+      if (rect.right > maxRight) $tip.css('margin-left', -Math.min(rect.right - maxRight, rect.left - 6));
+    }
   });
   $(document).on('click', function() { $('.help-tooltip').remove(); });
 

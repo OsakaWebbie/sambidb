@@ -6,7 +6,7 @@ include("transpose.php");
 if (isset($_GET['action']) && $_GET['action'] === 'PdfFormatData') {
   header('Content-Type: application/json;charset=utf-8');
   $name = mysqli_real_escape_string($db, $_GET['value'] ?? '');
-  $sql = "SELECT TitleNumbering, TitleWithKey, Instruction, Credit, Chords, UseCapo, Romaji, UseColor FROM pdfformat WHERE FormatName = '$name'";
+  $sql = "SELECT TitleNumbering, TitleWithKey, Instruction, Credit, Chords, UseCapo, Romaji, Notes, UseColor FROM pdfformat WHERE FormatName = '$name'";
   $result = mysqli_query($db, $sql);
   if (!$result || mysqli_num_rows($result) == 0) {
     echo json_encode(['success' => false]);
@@ -58,7 +58,7 @@ if (($_POST['action'] ?? '') === 'UsageSave') {
   exit;
 }
 
-pageheader(_("Layout Prep for PDF or Slides"), 1);
+pageheader(_("Song Plan"), 1);
 
 
 // Two ways in: a list of songs (from task.php), or a recorded usage session (from event_use.php),
@@ -82,12 +82,16 @@ function section_row($s, $markLang) {
   // Same codes as song.php's arrangement editor: language (and alternate) only when needed to tell rows apart.
   $code = ($s->abbr !== '' ? $s->abbr : '?').
           ($markLang && $s->language !== '' ? '('.strtoupper($s->language[0]).($s->variant ?: '').')' : '');
-  $lines = count(preg_grep('/^\s*\[r\]/i', explode("\n", $s->lyrics), PREG_GREP_INVERT));   // romaji lines not counted
-  // Chords and [r] removed, for the tooltip and the (CSS-truncated) snippet
-  $plain = trim(mb_ereg_replace("  ","&nbsp;&nbsp;",htmlspecialchars(preg_replace("#\[[^\[]*\]#","",$s->lyrics),ENT_QUOTES)));
+  $all = explode("\n", $s->lyrics);
+  $notes = preg_grep('/^\s*\[n\]/i', $all);
+  $sung = array_diff_key($all, $notes);
+  $lines = count(preg_grep('/^\s*\[r\]/i', $sung, PREG_GREP_INVERT));   // romaji and notes lines not counted
+  // Chords and markers removed, for the tooltip and the (CSS-truncated) snippet; notes go last so the
+  // snippet starts with the sung words, and tapping it still shows them.
+  $plain = trim(mb_ereg_replace("  ","&nbsp;&nbsp;",htmlspecialchars(preg_replace("#\[[^\[]*\]#","",implode("\n", array_merge($sung, $notes))),ENT_QUOTES)));
   $row = "    <li class='stanza' data-secid='".$s->id."' data-lang='".htmlspecialchars($s->language, ENT_QUOTES)."' data-variant='".(int)$s->variant."' title='".$plain."'>";
   $row .= "<div class=\"left\"><span class=\"drag-handle\">&#9776;</span><img src=\"graphics/print.gif\" class=\"print\" title=\"".htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)."\">";
-  $row .= "<img src='graphics/".(preg_match('/\[[^rR]/ui',$s->lyrics) ? "guitar.gif' title=\"".htmlspecialchars(_('Turn chords on or off'),ENT_QUOTES)."\"" :
+  $row .= "<img src='graphics/".(preg_match('/\[[^rRnN]/u',$s->lyrics) ? "guitar.gif' title=\"".htmlspecialchars(_('Turn chords on or off'),ENT_QUOTES)."\"" :
   "clear_pixel.gif' width='16'")." class='chords'>";
   $row .= "<span class=\"sec-code\">".htmlspecialchars($code, ENT_QUOTES).":</span><span class=\"sec-snippet\">".$plain."</span><span class=\"sec-lines\">(".$lines.")</span>";
   $row .= "</div><div class=\"right\"><img src=\"graphics/copy.gif\" class=\"copy\" title=\"".htmlspecialchars(_('Duplicate'),ENT_QUOTES)."\"><img src=\"graphics/delete.gif\" class=\"delete\" title=\"".htmlspecialchars(_('Remove'),ENT_QUOTES)."\"></div><div class=\"clear\"></div></li>\n";
@@ -256,7 +260,7 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
 </style>
 <div id="help-section">
   <div class="help" id="pdf-help" title="<?=_('How to make a PDF for printing or tablet')?>">
-    <p style="font-style: italic; font-size: 0.8rem"><?=_('Drag the guide\'s title bar to move it aside; it stays open while you work.')?></p>
+    <p style="font-style: italic; font-size: 0.8rem"><?=_('Drag the title bar to move this help aside; it stays open while you work.')?></p>
     <h4><?=_('Sections and order')?></h4>
     <p><?=_('Drag sections (or even whole songs) into the order you want. Hover over any section to see the complete content.')?></p>
     <p><?=sprintf(
@@ -266,6 +270,7 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
       '<img src="graphics/print.gif">'
     )?></p>
     <p><?=sprintf(_('Click %s on a song to add back any of its sections that are not in the list.'), '<span class="plus-icon">+</span>')?></p>
+    <p><?=_('Double-click a section to start a new column there (a new page, in a one-column layout). A black line marks the break; double-click again to remove it.')?></p>
     <h4><?=_('Chords')?></h4>
     <p><?=sprintf(
       _('Selecting a layout preset will enable or disable all chords, but after that, you can show/hide them individually by clicking %s.'),
@@ -282,7 +287,7 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
     <h4><?=_('Contact Karen if you need new/different layout presets.')?></h4>
   </div>
   <div class="help" id="pp-help" title="<?=_('How to make slides for PowerPoint or Keynote')?>">
-    <p style="font-style: italic; font-size: 0.8rem"><?=_('Drag the guide\'s title bar to move it aside; it stays open while you work.')?></p>
+    <p style="font-style: italic; font-size: 0.8rem"><?=_('Drag the title bar to move this help aside; it stays open while you work.')?></p>
     <h4><?=_('Sections and order')?></h4>
     <p><?=_('Drag sections (or even whole songs) into the order you want. Hover over any section to see the complete content.')?></p>
     <p><?=sprintf(
@@ -343,8 +348,8 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
     )?></p>
     </details>
   </div>
-  <button class="help-btn ui-button ui-corner-all" id="pdf-help-btn"><?=_('Floating Guide for PDFs')?></button>
-  <button class="help-btn ui-button ui-corner-all" id="pp-help-btn"><?=_('Floating Guide for Slides')?></button>
+  <button class="help-btn ui-button ui-corner-all" id="pdf-help-btn"><?=_('Help for PDFs')?></button>
+  <button class="help-btn ui-button ui-corner-all" id="pp-help-btn"><?=_('Help for Slides')?></button>
 </div>
 
 <form id="layoutform" action="pdfgenerate.php" method="get">
@@ -358,6 +363,30 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
   </div>
 
   <div id="settings">
+<?php if ($_SESSION['access'] > 0) { ?>
+    <!-- First, so the worship leader records what was sung before making the PDF or slides.
+         These controls have no name on purpose: they must not ride along to pdfgenerate/powerpoint. -->
+    <div id="usage-controls" class="output-section">
+      <label><strong><?=_('Event:')?></strong>
+        <select id="usage-event">
+          <option value=""><?=_('Select...')?></option>
+<?php
+  $default_event = $from_session ? $session_eid : intval($_SESSION['default_event'] ?? 0);
+  $result = sqlquery_checked("SELECT EventID, Event FROM event WHERE Active=1 ORDER BY IF(EventID=$default_event,0,1), Event");
+  while ($row = mysqli_fetch_object($result)) {
+    echo '          <option value="'.$row->EventID.'"'.($row->EventID == $default_event ? ' selected' : '').'>'.
+         htmlspecialchars($row->Event, ENT_QUOTES, 'UTF-8')."</option>\n";
+  }
+?>
+        </select></label>
+      <label style="margin-left:1em; white-space:nowrap;"><strong><?=_('Date Used:')?></strong>
+        <input type="text" id="usage-date" size="12" maxlength="10" value="<?=$session_ud?>"></label>
+      <div>
+        <button type="button" id="usage-save" class="ui-button ui-corner-all" style="font-size:120%; font-weight:bold; margin-top: 10px;"><?=_('Save as song usage')?></button>
+        <span id="usage-status" style="display:none;">&#10004; <?=_('Song usage saved.')?></span>
+      </div>
+    </div>
+<?php } ?>
     <div id="pdf-controls" class="output-section">
       <div style="margin-bottom:10px;"><label><strong><?=_('PDF Layout Preset')?>:</strong>
         <select id="formatname" name="formatname" size="1">
@@ -391,6 +420,7 @@ while ($row = mysqli_fetch_object($result)) {
                 <div class="indented"><label><input type="radio" id="romaji-hide" name="romaji" value="hide"><?=_('Hide romaji')?></label></div>
                 <div class="indented"><label><input type="radio" id="romaji-only" name="romaji" value="only"><?=_('Show <em>only</em> romaji (in sections that have it)')?></label></div>
                 <div class="indented"><label><input type="radio" id="romaji-showall" name="romaji" value="showall"><?=_('Show all content')?></label></div>
+                <label style="display:block; margin-top:1em;"><input type="checkbox" id="notes" name="notes" value="1" checked><?=_('Notes (lines prefaced with "[n]")')?></label>
               </div>
             </div>
             <div class="side-by-side">
@@ -476,34 +506,10 @@ $pp_slideshape = ($_SESSION['pp_slideshape'] ?? '') === '4:3' ? '4:3' : '16:9';
         </div>
       </div>
       <div>
-        <input type="submit" id="powerpoint" name="submit" value="<?=_('Generate Slides (.pptx)')?>"
+        <input type="submit" id="powerpoint" name="submit" value="<?=_('Generate slides (.pptx)')?>"
                   class="ui-button ui-corner-all" style="font-size:120%; font-weight:bold; margin-top: 10px;">
       </div>
     </div>
-
-<?php if ($_SESSION['access'] > 0) { ?>
-    <!-- These controls have no name on purpose: they must not ride along to pdfgenerate/powerpoint. -->
-    <div id="usage-controls" class="output-section">
-      <label><strong><?=_('Event:')?></strong>
-        <select id="usage-event">
-          <option value=""><?=_('Select...')?></option>
-<?php
-  $default_event = $from_session ? $session_eid : intval($_SESSION['default_event'] ?? 0);
-  $result = sqlquery_checked("SELECT EventID, Event FROM event WHERE Active=1 ORDER BY IF(EventID=$default_event,0,1), Event");
-  while ($row = mysqli_fetch_object($result)) {
-    echo '          <option value="'.$row->EventID.'"'.($row->EventID == $default_event ? ' selected' : '').'>'.
-         htmlspecialchars($row->Event, ENT_QUOTES, 'UTF-8')."</option>\n";
-  }
-?>
-        </select></label>
-      <label style="margin-left:1em; white-space:nowrap;"><strong><?=_('Date Used:')?></strong>
-        <input type="text" id="usage-date" size="12" maxlength="10" value="<?=$session_ud?>"></label>
-      <div>
-        <button type="button" id="usage-save" class="ui-button ui-corner-all" style="font-size:120%; font-weight:bold; margin-top: 10px;"><?=_('Save as song usage')?></button>
-        <span id="usage-status" style="display:none;">&#10004; <?=_('Song usage saved.')?></span>
-      </div>
-    </div>
-<?php } ?>
   </div>
 </form>
 
@@ -576,6 +582,7 @@ $pp_slideshape = ($_SESSION['pp_slideshape'] ?? '') === '4:3' ? '4:3' : '16:9';
       if (r.data.Chords=="1") $('#allchords').click(); else $('#nochords').click();
       $('#use-capo').prop('checked', r.data.UseCapo=="1").change();
       $('#romaji-'+r.data.Romaji).click();
+      $('#notes').prop('checked', r.data.Notes=="1");
       $('#usecolor').prop('checked',(r.data.UseColor=="1"));
     });
   });

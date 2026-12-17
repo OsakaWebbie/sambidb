@@ -50,8 +50,9 @@ $song = mysqli_fetch_object($result);
 $isConverted = song_has_sections($sid);
 $sections = $isConverted ? get_song_sections($song) : [];
 $effectiveLyrics = $isConverted ? implode("\n", array_map(fn($s) => $s->lyrics, $sections)) : $song->Lyrics;
-$haschords = preg_match('/\[[^rR]/u', $effectiveLyrics);
+$haschords = preg_match('/\[[^rRnN]/u', $effectiveLyrics);
 $hasromaji = preg_match('/\[r\]/iu', $effectiveLyrics);
+$hasnotes = preg_match('/^\s*\[n\]/imu', $effectiveLyrics);
 $hasalt = (bool)array_filter($sections, fn($s) => $s->variant > 0);
 $langs = array_values(array_unique(array_filter(array_column($sections, 'language'))));   // in display order
 
@@ -73,7 +74,10 @@ if ($arrEnabled) {
     $label = $arrJP ? ($s->label_jp ?: $s->label_en) : ($s->label_en ?: $s->label_jp);
     if ($label === '') $label = $s->abbr;
     if ($markLang && $s->language !== '') $label .= ' · '.section_lang_tag($s);
-    $snip = trim(preg_replace('/\s+/', ' ', preg_replace('/\[[^\]]*\]/', '', $s->lyrics)));
+    $lines = explode("\n", $s->lyrics);
+    $notes = preg_grep('/^\s*\[n\]/i', $lines);   // last, so the snippet starts with the sung words
+    $snip = implode("\n", array_merge(array_diff_key($lines, $notes), $notes));
+    $snip = trim(preg_replace('/\s+/', ' ', preg_replace('/\[[^\]]*\]/', '', $snip)));
     $code = $s->abbr;
     if ($markLang && $s->language !== '') $code .= '('.strtoupper($s->language[0]).($s->variant ?: '').')';
     $arrPool[] = array('id' => $s->id, 'code' => $code, 'label' => $label, 'snippet' => mb_substr($snip, 0, 40));
@@ -85,6 +89,7 @@ if ($arrEnabled) {
 // Display preferences: GET params override session
 $showChords = isset($_GET['chords']) ? !empty($_GET['chords']) : (!empty($_SESSION['show_chords']) ? true : false);
 $showRomaji = isset($_GET['romaji']) ? !empty($_GET['romaji']) : (!empty($_SESSION['show_romaji']) ? true : false);
+$showNotes = ($_SESSION['show_notes'] ?? 1) == 1;
 
 pageheader(sprintf(_('Song: %s'), htmlspecialchars($song->OrigTitle, ENT_QUOTES, 'UTF-8')), 1);
 ?>
@@ -222,6 +227,17 @@ pageheader(sprintf(_('Song: %s'), htmlspecialchars($song->OrigTitle, ENT_QUOTES,
   margin: 4px 0 0;
 }
 
+/* [n] notes: a side note for worshippers, not lyrics. Consecutive notes share one unbroken rule. */
+.notes {
+  font-size: 14px;
+  color: #555;
+  border-left: 3px solid var(--highlight);
+  padding: 1px 0 1px 8px;
+  white-space: pre-wrap;
+}
+:not(.notes) + .notes { margin-top: 6px; }
+.lyrics-panel.hide-notes .notes, .lyrics-panel.hide-notes .notes-only { display: none; }
+
 <?php
 if (!$showChords) {
   echo ".chordlyrics, .chords { display:none; }\n";
@@ -346,7 +362,7 @@ if (!$showRomaji) {
 
 <div class="song-content">
   <div>
-    <?php if ($haschords || $hasromaji || $hasalt || count($langs) > 1) { ?>
+    <?php if ($haschords || $hasromaji || $hasnotes || $hasalt || count($langs) > 1) { ?>
     <div id="show-options" style="margin-bottom: 15px; font-weight: bold;">
       <?=_('Show:')?>
       <?php if ($haschords) { ?>
@@ -354,6 +370,9 @@ if (!$showRomaji) {
       <?php } ?>
       <?php if ($hasromaji) { ?>
         <label class="label-n-checkbox"><input type="checkbox" id="showromaji" <?=($showRomaji ? 'checked' : '')?>><?=_('Romaji')?></label>
+      <?php } ?>
+      <?php if ($hasnotes) { ?>
+        <label class="label-n-checkbox"><input type="checkbox" id="shownotes" <?=($showNotes ? 'checked' : '')?>><?=_('Notes')?></label>
       <?php } ?>
       <?php if ($hasalt) { ?>
         <label class="label-n-checkbox"><input type="checkbox" id="showalts"><?=_('Alternates')?></label>
@@ -366,7 +385,7 @@ if (!$showRomaji) {
     </div>
     <?php } ?>
 
-    <div class="lyrics-panel">
+    <div class="lyrics-panel<?=($showNotes ? '' : ' hide-notes')?>">
 <?php
 // Remarks are free text, so only a word that is a chord in its entirety (brackets or trailing
 // punctuation allowed) gets chord formatting: "(C#m)" and "Am7," do; "Abide" and URLs don't.
@@ -377,6 +396,8 @@ function remarks_html($text) {
 }
 
 function render_song_line($line) {
+  if (preg_match('/^\s*\[n\]/iu', $line))   // brackets on a note are never chords
+    return '      <div class="notes">'.htmlspecialchars(trim(preg_replace('/\[[^\[]*\]/u', '', $line)), ENT_QUOTES, 'UTF-8')."</div>\n";
   $romajiclass = preg_match('/\[r\]/iu', $line) ? ' romaji' : '';
   $line = preg_replace('/\[r\]/iu', '', $line);
   if ($line == "") {  //blank line
@@ -393,7 +414,9 @@ function render_song_line($line) {
 if ($isConverted) {
   $jp = ($_SESSION['lang'] ?? '') === 'ja_JP';
   foreach ($sections as $s) {
-    echo '      <div class="song-section'.($s->variant ? ' alt-section' : '').'" data-lang="'.htmlspecialchars($s->language, ENT_QUOTES).'">'."\n";
+    // A section of nothing but notes hides with them, label and all.
+    $notesOnly = preg_match('/^\s*\[n\]/imu', $s->lyrics) && !preg_match('/^(?!\h*\[n\]).*\S/imu', $s->lyrics);
+    echo '      <div class="song-section'.($s->variant ? ' alt-section' : '').($notesOnly ? ' notes-only' : '').'" data-lang="'.htmlspecialchars($s->language, ENT_QUOTES).'">'."\n";
     $label = $jp ? ($s->label_jp ?: $s->label_en) : ($s->label_en ?: $s->label_jp);
     if ($s->language !== '') $label = ltrim($label.' ('.section_lang_tag($s).')');
     if ($label !== '') echo '      <div class="section-label">'.htmlspecialchars($label, ENT_QUOTES, 'UTF-8')."</div>\n";
@@ -628,6 +651,18 @@ $(document).ready(function(){
         show_chords: showChords ? '1' : '0',
         show_romaji: showRomaji ? '1' : '0'
       },
+      dataType: 'json'
+    });
+  });
+
+  // Saved like Chords/Romaji, but shown and hidden by a class on the panel, which the handler
+  // above (it .show()s every .lyrics) never touches.
+  $('#shownotes').change(function() {
+    $('.lyrics-panel').toggleClass('hide-notes', !this.checked);
+    $.ajax({
+      url: 'ajax_request.php',
+      type: 'POST',
+      data: { action: 'SetDisplayPref', show_notes: this.checked ? '1' : '0' },
       dataType: 'json'
     });
   });
