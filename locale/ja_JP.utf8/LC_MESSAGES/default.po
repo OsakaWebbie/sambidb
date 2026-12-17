@@ -1202,15 +1202,16 @@ msgstr ""
 "らせください。"
 
 #: guides.php:35
-#, fuzzy
 msgid ""
 "Each guide walks you through a task in the app itself, using your own songs. "
 "You click and type; the guide points the way. Click a guide's title to start "
 "it."
-msgstr "各ガイドは、あなたの教会の曲を使って、アプリの中で作業を一つずつ案内します。クリックや入力はご自身で行い、ガイドが道案内をします。ガイドの名前をクリックすると始まります。"
+msgstr ""
+"各ガイドは、あなたの教会の曲を使って、アプリの中で作業を一つずつ案内します。"
+"クリックや入力はご自身で行い、ガイドが道案内をします。ガイドの名前をクリック"
+"すると始まります。"
 
 #: guides.php:48
-#, fuzzy
 msgid "Put some songs in your Basket first."
 msgstr "先に、かごに曲をいくつか入れてください。"
 
@@ -1445,10 +1446,11 @@ msgid "How to make a PDF for printing or tablet"
 msgstr "印刷やタブレット用のPDFの作り方"
 
 #: pdflayout.php:263 pdflayout.php:290
-#, fuzzy
 msgid ""
 "Drag the title bar to move this help aside; it stays open while you work."
-msgstr "タイトルバーをドラッグすると、このヘルプを脇へ移動できます。開いたまま作業できます。"
+msgstr ""
+"タイトルバーをドラッグすると、このヘルプを脇へ移動できます。開いたまま作業で"
+"きます。"
 
 #: pdflayout.php:264 pdflayout.php:291
 msgid "Sections and order"
@@ -1714,12 +1716,10 @@ msgstr ""
 "「テーマセレクタに追加」を選びます。"
 
 #: pdflayout.php:351
-#, fuzzy
 msgid "Help for PDFs"
 msgstr "PDF作成のヘルプ"
 
 #: pdflayout.php:352
-#, fuzzy
 msgid "Help for Slides"
 msgstr "スライド作成のヘルプ"
 
@@ -2239,766 +2239,785 @@ msgid "Record past usage"
 msgstr "過去の使用記録を入力"
 
 #: tours.php:39
-#, fuzzy
 msgid "New with the migration"
 msgstr "移行に伴う新機能"
 
 #: tours.php:40
-#, fuzzy
 msgid "Planning a song session"
 msgstr "賛美の流れの準備"
 
 #: tours.php:51
-#, fuzzy
 msgid "Find songs and gather them in your Basket"
 msgstr "曲を探して、かごに集める"
 
 #: tours.php:52
-#, fuzzy
 msgid ""
 "Several ways to find songs, and how to collect them in your Basket for "
 "planning."
 msgstr "曲を探すいくつかの方法と、準備のために曲をかごに集める方法。"
 
 #: tours.php:58
-#, fuzzy
 msgid "Find songs"
 msgstr "曲を探す"
 
 #: tours.php:59
-#, fuzzy
 msgid ""
 "This guide shows several ways to find songs and gather them in your Basket, "
 "ready to plan a worship service or other event. Use whichever methods fit "
 "what you're looking for. Only your Basket changes."
-msgstr "このガイドでは、曲を探すいくつかの方法と、礼拝やその他のイベントの準備に向けて曲をかごに集める方法を紹介します。探しているものに合った方法を使ってください。変わるのはあなたのかごだけです。"
+msgstr ""
+"このガイドでは、曲を探すいくつかの方法と、礼拝やその他のイベントの準備に向け"
+"て曲をかごに集める方法を紹介します。探しているものに合った方法を使ってくださ"
+"い。変わるのはあなたのかごだけです。"
 
 #: tours.php:62
-#, fuzzy
 msgid "Know the title?"
 msgstr "曲名がわかっていますか？"
 
 #: tours.php:63
-#, fuzzy
 msgid ""
 "Type part of a title in this box, on any page, and press Enter. It searches "
 "both titles and ignores punctuation. Try it after this guide, though: "
 "searching now would skip past the next step."
-msgstr "どのページでも、この欄に曲名の一部を入力してEnterキーを押すと検索できます。原曲名と翻訳曲名の両方を、句読点を無視して検索します。ただし、試すのはこのガイドの後にしてください。今検索すると、次のステップを飛ばしてしまいます。"
+msgstr ""
+"どのページでも、この欄に曲名の一部を入力してEnterキーを押すと検索できます。原"
+"曲名と翻訳曲名の両方を、句読点を無視して検索します。ただし、試すのはこのガイ"
+"ドの後にしてください。今検索すると、次のステップを飛ばしてしまいます。"
 
 #: tours.php:66
-#, fuzzy
 msgid "The Search page"
 msgstr "検索ページ"
 
 #: tours.php:67
-#, fuzzy
 msgid ""
 "Fill in one or more boxes. Lyrics finds a song from a line you remember, "
 "ignoring chords and punctuation. Tags finds songs that have any of the tags "
 "you tick. You can also search by Tempo, Key, Remarks or Composer/Copyright. "
 "A song has to match every box you fill in."
-msgstr "一つ以上の欄に入力してください。「歌詞」では、覚えている一行から、コードや句読点を無視して曲を探せます。「タグ」では、チェックしたタグのどれかが付いた曲が見つかります。「テンポ」「調」「備考」「作曲家・著作権」でも検索できます。入力したすべての欄に合う曲だけが表示されます。"
+msgstr ""
+"一つ以上の欄に入力してください。「歌詞」では、覚えている一行から、コードや句"
+"読点を無視して曲を探せます。「タグ」では、チェックしたタグのどれかが付いた曲"
+"が見つかります。「テンポ」「調」「備考」「作曲家・著作権」でも検索できます。"
+"入力したすべての欄に合う曲だけが表示されます。"
 
 #: tours.php:68
-#, fuzzy
 msgid ""
 "Fill in a box or two, broad enough to find several songs, then click "
 "[[Search!]]."
-msgstr "いくつかの曲が見つかる程度に広い条件で一つか二つの欄に入力し、[[検索！]]をクリックしてください。"
+msgstr ""
+"いくつかの曲が見つかる程度に広い条件で一つか二つの欄に入力し、[[検索！]]をク"
+"リックしてください。"
 
 #: tours.php:71 tours.php:176
-#, fuzzy
 msgid "Which event?"
 msgstr "どのイベントですか？"
 
 #: tours.php:72
-#, fuzzy, php-format
+#, php-format
 msgid ""
 "The Last Use and Uses columns are only for the event chosen here. It is now "
 "\"%1$s\". Change it if you are planning for a different one."
-msgstr "「最新の使用」と「使用数」の列は、ここで選んだイベントだけのものです。今は「%1$s」です。別のイベントの準備をしている場合は変更してください。"
+msgstr ""
+"「最新の使用」と「使用数」の列は、ここで選んだイベントだけのものです。今は"
+"「%1$s」です。別のイベントの準備をしている場合は変更してください。"
 
 #: tours.php:77
-#, fuzzy
 msgid "Choose your columns"
 msgstr "表示する列を選ぶ"
 
 #: tours.php:78
-#, fuzzy
 msgid "The [[Column Selector]] lets you show or hide columns in this list."
 msgstr "[[表示する列の選択]]で、この一覧の列を表示したり隠したりできます。"
 
 #: tours.php:79
-#, fuzzy
 msgid "Click [[Column Selector]]."
 msgstr "[[表示する列の選択]]をクリックしてください。"
 
 #: tours.php:83
-#, fuzzy
 msgid "Columns worth knowing"
 msgstr "知っておくと便利な列"
 
 #: tours.php:84
-#, fuzzy
 msgid ""
 "Last Use and Uses show when and how often each song was sung for that event. "
 "Audio puts a player beside each song that has a recording. First Line and "
 "Translated Title help you recognize a song. Tick any you want; your choices "
 "last until you leave this list. Click [[Column Selector]] again to put these "
 "choices away."
-msgstr "「最新の使用」と「使用数」は、そのイベントで各曲がいつ、何回歌われたかを示します。「オーディオ」を選ぶと、録音のある曲の横にプレーヤーが表示されます。「最初の行」と「翻訳曲名」は曲を見分けるのに役立ちます。好きな列にチェックを入れてください。選択はこの一覧を離れるまで保たれます。もう一度[[表示する列の選択]]をクリックすると、この選択欄が閉じます。"
+msgstr ""
+"「最新の使用」と「使用数」は、そのイベントで各曲がいつ、何回歌われたかを示し"
+"ます。「オーディオ」を選ぶと、録音のある曲の横にプレーヤーが表示されます。"
+"「最初の行」と「翻訳曲名」は曲を見分けるのに役立ちます。好きな列にチェックを"
+"入れてください。選択はこの一覧を離れるまで保たれます。もう一度[[表示する列の"
+"選択]]をクリックすると、この選択欄が閉じます。"
 
 #: tours.php:87
-#, fuzzy
 msgid "Sorting"
 msgstr "並べ替え"
 
 #: tours.php:88
-#, fuzzy
 msgid ""
 "Click any heading to sort by it, and click it again to reverse the order. "
 "Last Use puts the songs never sung for this event first, then the ones sung "
 "longest ago. Uses sorts by how often each song has been sung. To sort by a "
 "second column as well, hold Shift while you click its heading."
-msgstr "見出しをクリックするとその列で並べ替わり、もう一度クリックすると逆の順番になります。「最新の使用」では、このイベントで一度も歌われていない曲が最初に、続いて最後に歌われてから最も時間がたった曲が並びます。「使用数」では、歌われた回数で並べ替えます。二つ目の列でも並べ替えるには、Shiftキーを押しながらその見出しをクリックしてください。"
+msgstr ""
+"見出しをクリックするとその列で並べ替わり、もう一度クリックすると逆の順番にな"
+"ります。「最新の使用」では、このイベントで一度も歌われていない曲が最初に、続"
+"いて最後に歌われてから最も時間がたった曲が並びます。「使用数」では、歌われた"
+"回数で並べ替えます。二つ目の列でも並べ替えるには、Shiftキーを押しながらその見"
+"出しをクリックしてください。"
 
 #: tours.php:91
-#, fuzzy
 msgid "Pick some songs"
 msgstr "曲を選ぶ"
 
 #: tours.php:92
-#, fuzzy, php-format
+#, php-format
 msgid "Tick the Basket box for a few songs you might use, such as \"%1$s\"."
-msgstr "「%1$s」など、使えそうな曲をいくつか選び、「かご」欄にチェックを入れてください。"
+msgstr ""
+"「%1$s」など、使えそうな曲をいくつか選び、「かご」欄にチェックを入れてくださ"
+"い。"
 
 #: tours.php:93
-#, fuzzy
 msgid "the first one"
 msgstr "最初の曲"
 
 #: tours.php:94
-#, fuzzy
 msgid "Tick a few boxes, then click [[Next]]."
 msgstr "いくつかチェックを入れてから、[[次へ]]をクリックしてください。"
 
 #: tours.php:96
-#, fuzzy
 msgid "Tick at least one box first."
 msgstr "先に、少なくとも一つチェックを入れてください。"
 
 #: tours.php:98
-#, fuzzy
 msgid "Put them in your Basket"
 msgstr "かごに入れる"
 
 #: tours.php:99
-#, fuzzy
 msgid ""
 "Ticking only marks them. This button puts them in your Basket, and the count "
 "in the menu goes up."
-msgstr "チェックを入れただけでは、印が付くだけです。このボタンで曲がかごに入り、メニューの数が増えます。"
+msgstr ""
+"チェックを入れただけでは、印が付くだけです。このボタンで曲がかごに入り、メ"
+"ニューの数が増えます。"
 
 #: tours.php:100
-#, fuzzy
 msgid "Click [[Update basket according to checkboxes]]."
 msgstr "[[チェックボックスに合わせてかごを更新する]]をクリックしてください。"
 
 #: tours.php:103
-#, fuzzy
 msgid "Other ways to the Basket"
 msgstr "かごに入れるほかの方法"
 
 #: tours.php:104
-#, fuzzy
 msgid ""
 "You can also add a song to the Basket from its own page, with the button at "
 "the top, or take songs from a past song session: in the Song Use Chart, "
 "click a date and tick the songs you want. Search again as often as you like; "
 "the Basket keeps updating."
-msgstr "曲のページの上にあるボタンで、その曲をかごに入れることもできます。過去の使用記録から曲を取り込むこともできます。「曲使用の表」で日付をクリックし、使いたい曲にチェックを入れてください。何度でも検索し直せます。かごはそのたびに更新されます。"
+msgstr ""
+"曲のページの上にあるボタンで、その曲をかごに入れることもできます。過去の使用"
+"記録から曲を取り込むこともできます。「曲使用の表」で日付をクリックし、使いた"
+"い曲にチェックを入れてください。何度でも検索し直せます。かごはそのたびに更新"
+"されます。"
 
 #: tours.php:107
-#, fuzzy
 msgid "Your Basket goes with you"
 msgstr "かごの中身は残ります"
 
 #: tours.php:108
-#, fuzzy
 msgid ""
 "The Basket keeps its songs while you search again, open songs, or come back "
 "another day."
-msgstr "検索し直しても、曲を開いても、別の日に戻ってきても、かごの曲はそのまま残ります。"
+msgstr ""
+"検索し直しても、曲を開いても、別の日に戻ってきても、かごの曲はそのまま残りま"
+"す。"
 
 #: tours.php:109
-#, fuzzy
 msgid "Hover over (or tap) Basket/Tasks, then click Tasks."
-msgstr "「かご/作業」にマウスを合わせて（またはタップして）から、「曲の作業」をクリックしてください。"
+msgstr ""
+"「かご/作業」にマウスを合わせて（またはタップして）から、「曲の作業」をクリッ"
+"クしてください。"
 
 #: tours.php:112
-#, fuzzy
 msgid "Ready to plan"
 msgstr "準備を始めましょう"
 
 #: tours.php:113
-#, fuzzy
 msgid ""
 "These are the songs in your Basket, ready for planning: putting them in "
 "order, choosing arrangements, and making a PDF or slides."
-msgstr "かごの中の曲です。ここから準備ができます。曲の順番を決め、構成を選び、PDFやスライドを作ります。"
+msgstr ""
+"かごの中の曲です。ここから準備ができます。曲の順番を決め、構成を選び、PDFやス"
+"ライドを作ります。"
 
 #: tours.php:120
-#, fuzzy
 msgid "Plan the song session and save it"
 msgstr "賛美の流れを準備して保存する"
 
 #: tours.php:121
-#, fuzzy
 msgid ""
 "Put the songs in your Basket in order, choose arrangements, adjust the "
 "sections, and save the plan as song usage."
-msgstr "かごの曲を並べ、構成を選び、セクションを調整して、その流れを曲の使用記録として保存します。"
+msgstr ""
+"かごの曲を並べ、構成を選び、セクションを調整して、その流れを曲の使用記録とし"
+"て保存します。"
 
 #: tours.php:128
-#, fuzzy
 msgid "Plan the song session"
 msgstr "賛美の流れの準備"
 
 #: tours.php:129
-#, fuzzy
 msgid ""
 "You'll put the songs in your Basket in order, choose an arrangement for "
 "each, adjust the sections, and record the plan as song usage. Once it's "
 "recorded, you or another user can make the PDF or slides from it later."
-msgstr "かごの曲を並べ、曲ごとに構成を選び、セクションを調整して、その流れを曲の使用記録として保存します。保存しておけば、後であなたや他のユーザーがそこからPDFやスライドを作れます。"
+msgstr ""
+"かごの曲を並べ、曲ごとに構成を選び、セクションを調整して、その流れを曲の使用"
+"記録として保存します。保存しておけば、後であなたや他のユーザーがそこからPDFや"
+"スライドを作れます。"
 
 #: tours.php:132
-#, fuzzy
 msgid "Put the songs in order"
 msgstr "曲を並べる"
 
 #: tours.php:133
-#, fuzzy
 msgid ""
 "Drag ☰ to put the songs in the order you'll sing them. Duplicate (the copy "
 "icon) is for a song sung twice, and Remove (✕) takes a song out of this "
 "list; it stays in your Basket."
-msgstr "☰ をドラッグして、歌う順番に曲を並べてください。同じ曲を二回歌う場合は「複製」（コピーのアイコン）を使います。「削除」（✕）でこの一覧から曲を外しても、その曲はかごに残ります。"
+msgstr ""
+"☰ をドラッグして、歌う順番に曲を並べてください。同じ曲を二回歌う場合は「複"
+"製」（コピーのアイコン）を使います。「削除」（✕）でこの一覧から曲を外しても、"
+"その曲はかごに残ります。"
 
 #: tours.php:136
-#, fuzzy
 msgid "On to the song plan"
 msgstr "「賛美の流れ」へ"
 
 #: tours.php:137
-#, fuzzy
 msgid "Click [[Prepare Song Plan]]."
 msgstr "[[賛美の流れを準備]]をクリックしてください。"
 
 #: tours.php:140
-#, fuzzy
 msgid "Choose arrangements"
 msgstr "構成を選ぶ"
 
 #: tours.php:141
-#, fuzzy
 msgid ""
 "Each song starts with its default arrangement, the one marked ★ on the "
 "song's page. Pick another if you'll sing it differently, such as English "
 "only. A song with no arrangements yet offers each section once."
-msgstr "各曲では、曲のページで ★ が付いているデフォルトの構成が最初に選ばれています。英語だけなど、違う歌い方をする場合は別の構成を選んでください。まだ構成がない曲では、各セクションが一回ずつになります。"
+msgstr ""
+"各曲では、曲のページで ★ が付いているデフォルトの構成が最初に選ばれています。"
+"英語だけなど、違う歌い方をする場合は別の構成を選んでください。まだ構成がない"
+"曲では、各セクションが一回ずつになります。"
 
 #: tours.php:142
-#, fuzzy
 msgid ""
 "Click [[Go to Song Plan]]. It opens in a new tab, and the guide goes with it."
-msgstr "[[「賛美の流れ」へ進む]]をクリックしてください。新しいタブで開き、ガイドもそちらへ移ります。"
+msgstr ""
+"[[「賛美の流れ」へ進む]]をクリックしてください。新しいタブで開き、ガイドもそ"
+"ちらへ移ります。"
 
 #: tours.php:145
-#, fuzzy
 msgid "The song plan"
 msgstr "賛美の流れ"
 
 #: tours.php:146
-#, fuzzy
 msgid ""
 "Each song is listed with its sections, in the order of the arrangement you "
 "chose. The code that starts each line is the section's type, with its "
 "language when the song has more than one. Point to a line to see the whole "
 "section. Drag ☰ to move a section, or a whole song."
-msgstr "各曲のセクションが、選んだ構成の順番で並んでいます。各行の最初の記号はセクションの種類で、複数の言語がある曲では言語も付きます。行にマウスを合わせると、セクション全体が表示されます。☰ をドラッグすると、セクションや曲全体を移動できます。"
+msgstr ""
+"各曲のセクションが、選んだ構成の順番で並んでいます。各行の最初の記号はセク"
+"ションの種類で、複数の言語がある曲では言語も付きます。行にマウスを合わせる"
+"と、セクション全体が表示されます。☰ をドラッグすると、セクションや曲全体を移"
+"動できます。"
 
 #: tours.php:149
-#, fuzzy
 msgid "Repeat or remove"
 msgstr "繰り返す・外す"
 
 #: tours.php:150
-#, fuzzy
 msgid ""
 "Duplicate (the copy icon) repeats a section, and Remove (✕) takes it out."
-msgstr "「複製」（コピーのアイコン）でセクションを繰り返し、「削除」（✕）で外します。"
+msgstr ""
+"「複製」（コピーのアイコン）でセクションを繰り返し、「削除」（✕）で外します。"
 
 #: tours.php:153
-#, fuzzy
 msgid "Bring sections back"
 msgstr "セクションを戻す"
 
 #: tours.php:154
-#, fuzzy
 msgid ""
 "Removed something by mistake, or want a section the arrangement leaves out, "
 "such as the other language? The + on the song adds the missing sections at "
 "the end of its list; drag them where they belong. It shows only while "
 "something is missing."
-msgstr "間違って外してしまったセクションや、もう一方の言語など、構成に入っていないセクションを使いたい場合は、曲の + をクリックしてください。足りないセクションがその曲の最後に追加されるので、ドラッグして正しい位置に移します。+ は足りないものがあるときだけ表示されます。"
+msgstr ""
+"間違って外してしまったセクションや、もう一方の言語など、構成に入っていないセ"
+"クションを使いたい場合は、曲の + をクリックしてください。足りないセクションが"
+"その曲の最後に追加されるので、ドラッグして正しい位置に移します。+ は足りない"
+"ものがあるときだけ表示されます。"
 
 #: tours.php:157
-#, fuzzy
 msgid "Record the plan"
 msgstr "流れを記録する"
 
 #: tours.php:158
-#, fuzzy
 msgid ""
 "The plan goes into the Song Use Chart and each song's history. If a session "
 "is already recorded for that event and date, you'll be asked before it's "
 "replaced. Just practicing? Skip this, or save and then remove it in the Song "
 "Use Chart: click the date, then click [[Remove this session from usage "
 "history]] at the bottom of the popup."
-msgstr "記録した流れは「曲使用の表」と各曲の履歴に入ります。そのイベントと日付の使用記録がすでにある場合は、置き換える前に確認されます。練習中なら、このステップは飛ばしてください。保存した場合は「曲使用の表」で削除できます。日付をクリックし、ポップアップの下にある[[この使用記録を削除]]をクリックしてください。"
+msgstr ""
+"記録した流れは「曲使用の表」と各曲の履歴に入ります。そのイベントと日付の使用"
+"記録がすでにある場合は、置き換える前に確認されます。練習中なら、このステップ"
+"は飛ばしてください。保存した場合は「曲使用の表」で削除できます。日付をクリッ"
+"クし、ポップアップの下にある[[この使用記録を削除]]をクリックしてください。"
 
 #: tours.php:159
-#, fuzzy
 msgid "Choose the event and the date, then click [[Save as song usage]]."
-msgstr "イベントと日付を選んでから、[[曲の使用記録を保存]]をクリックしてください。"
+msgstr ""
+"イベントと日付を選んでから、[[曲の使用記録を保存]]をクリックしてください。"
 
 #: tours.php:162
-#, fuzzy
 msgid "Your plan is safe"
 msgstr "記録すれば安心です"
 
 #: tours.php:163
-#, fuzzy
 msgid ""
 "Once it's recorded, the PDF or slides can be made here now, or later from "
 "the Song Use Chart, by you or another user."
-msgstr "記録してあれば、PDFやスライドは今ここで作ることも、後で「曲使用の表」から作ることもできます。作るのはあなたでも、他のユーザーでもかまいません。"
+msgstr ""
+"記録してあれば、PDFやスライドは今ここで作ることも、後で「曲使用の表」から作る"
+"こともできます。作るのはあなたでも、他のユーザーでもかまいません。"
 
 #: tours.php:172
-#, fuzzy
 msgid "Start from the Song Use Chart"
 msgstr "「曲使用の表」から始める"
 
 #: tours.php:173
-#, fuzzy
 msgid ""
 "If you're already on the Song Plan page, you can make the PDF or slides "
 "right there. This guide starts from the Song Use Chart to show that it can "
 "be a separate step: later, on another device, or by another user."
-msgstr "すでに「賛美の流れ」ページにいる場合は、そこでPDFやスライドを作れます。このガイドでは「曲使用の表」から始めて、別の作業として、後から、別の端末で、または別のユーザーが作れることを紹介します。"
+msgstr ""
+"すでに「賛美の流れ」ページにいる場合は、そこでPDFやスライドを作れます。このガ"
+"イドでは「曲使用の表」から始めて、別の作業として、後から、別の端末で、または"
+"別のユーザーが作れることを紹介します。"
 
 #: tours.php:177
-#, fuzzy
 msgid ""
 "Make sure the right event is chosen. Each column in the chart is a date it "
 "was held."
-msgstr "正しいイベントが選ばれているか確認してください。表の各列は、そのイベントが行われた日付です。"
+msgstr ""
+"正しいイベントが選ばれているか確認してください。表の各列は、そのイベントが行"
+"われた日付です。"
 
 #: tours.php:178
-#, fuzzy
 msgid "Choose an event first."
 msgstr "先にイベントを選んでください。"
 
 #: tours.php:181
-#, fuzzy
 msgid "Pick the date"
 msgstr "日付を選ぶ"
 
 #: tours.php:182
-#, fuzzy
 msgid "The newest date is first."
 msgstr "一番新しい日付が最初にあります。"
 
 #: tours.php:183
-#, fuzzy
 msgid "Click the date at the top of the session's column."
 msgstr "目的の日の列の一番上にある日付をクリックしてください。"
 
 #: tours.php:186
-#, fuzzy
 msgid "The session's songs"
 msgstr "その日の曲"
 
 #: tours.php:187
-#, fuzzy
 msgid ""
 "If the title says \"(section detail included)\", the song plan will be "
 "exactly what was prepared. \"(songs/languages only)\" means it was recorded "
 "without section detail, so each song comes with all its sections once, in "
 "the languages sung. From 2027 on, please record song usage from the Song "
 "Plan page, so the detail is included."
-msgstr "タイトルに「（セクションの詳細あり）」と表示されていれば、準備されたとおりの賛美の流れになります。「（曲・言語のみ）」は、セクションの詳細なしで記録されたことを表し、各曲のすべてのセクションが、歌われた言語で一回ずつ入ります。2027年からは、詳細が残るように、曲の使用記録は「賛美の流れ」ページから保存してください。"
+msgstr ""
+"タイトルに「（セクションの詳細あり）」と表示されていれば、準備されたとおりの"
+"賛美の流れになります。「（曲・言語のみ）」は、セクションの詳細なしで記録され"
+"たことを表し、各曲のすべてのセクションが、歌われた言語で一回ずつ入ります。"
+"2027年からは、詳細が残るように、曲の使用記録は「賛美の流れ」ページから保存し"
+"てください。"
 
 #: tours.php:188
-#, fuzzy
 msgid "Click [[Open as a song plan]]."
 msgstr "[[賛美の流れとして開く]]をクリックしてください。"
 
 #: tours.php:193
-#, fuzzy
 msgid "Make chord sheets and song sheets"
 msgstr "コード譜と歌詞シートを作る"
 
 #: tours.php:194
-#, fuzzy
 msgid ""
 "Open a recorded session from the Song Use Chart, choose a layout preset and "
 "options, and make the PDF."
-msgstr "「曲使用の表」から記録済みの使用記録を開き、レイアウトのプリセットとオプションを選んで、PDFを作ります。"
+msgstr ""
+"「曲使用の表」から記録済みの使用記録を開き、レイアウトのプリセットとオプショ"
+"ンを選んで、PDFを作ります。"
 
 #: tours.php:200
-#, fuzzy
 msgid "Choose a preset"
 msgstr "プリセットを選ぶ"
 
 #: tours.php:201
-#, fuzzy
 msgid ""
 "A preset is a set of layout choices made for your church, such as chord "
 "sheets for the band or words only for the congregation."
-msgstr "プリセットとは、あなたの教会のために用意されたレイアウトの設定一式です。たとえば、バンド用のコード譜や、会衆用の歌詞だけのものがあります。"
+msgstr ""
+"プリセットとは、あなたの教会のために用意されたレイアウトの設定一式です。たと"
+"えば、バンド用のコード譜や、会衆用の歌詞だけのものがあります。"
 
 #: tours.php:202
-#, fuzzy
 msgid "Choose a PDF Layout Preset."
 msgstr "「PDFレイアウトプリセット」を選んでください。"
 
 #: tours.php:206
-#, fuzzy
 msgid "Optional overrides"
 msgstr "必要に応じて変更"
 
 #: tours.php:207
-#, fuzzy
 msgid ""
 "The preset decides how the PDF looks. If this PDF needs something different, "
 "PDF Layout Options lets you change any of its settings for this PDF only; "
 "the preset itself stays as it is."
-msgstr "PDFの見た目はプリセットで決まります。このPDFで違うものが必要な場合は、「PDFレイアウトオプション」でこのPDFだけ設定を変えられます。プリセット自体はそのままです。"
+msgstr ""
+"PDFの見た目はプリセットで決まります。このPDFで違うものが必要な場合は、「PDFレ"
+"イアウトオプション」でこのPDFだけ設定を変えられます。プリセット自体はそのまま"
+"です。"
 
 #: tours.php:208
-#, fuzzy
 msgid "Click PDF Layout Options."
 msgstr "「PDFレイアウトオプション」をクリックしてください。"
 
 #: tours.php:214
-#, fuzzy
 msgid ""
 "Everything here starts from the preset. Watch the song list as you change "
 "things: numbers, [key] after titles, copyright lines and chord icons appear "
 "and disappear."
-msgstr "ここの設定はすべてプリセットの内容から始まります。設定を変えながら曲の一覧を見てください。番号、曲名の後の [調]、著作権の行、コードのアイコンが現れたり消えたりします。"
+msgstr ""
+"ここの設定はすべてプリセットの内容から始まります。設定を変えながら曲の一覧を"
+"見てください。番号、曲名の後の [調]、著作権の行、コードのアイコンが現れたり消"
+"えたりします。"
 
 #: tours.php:218
-#, fuzzy
 msgid "Title, key and capo"
 msgstr "曲名、調、カポ"
 
 #: tours.php:219
-#, fuzzy
 msgid ""
 "Choose which title to print for each song. Capo writes the chords for a "
 "guitarist using a capo. These are for this PDF only; the song itself doesn't "
 "change. The Key menu can transpose a song just for this PDF too, though for "
 "a lasting change of key, transposing the song in its editor is the better "
 "way."
-msgstr "曲ごとに、印刷する曲名を選んでください。「カポ」は、カポを使うギタリスト向けにコードを書き換えます。これらはこのPDFだけの設定で、曲そのものは変わりません。「調」のメニューでも、このPDFだけ移調できますが、調をずっと変えるなら、曲の編集ページで移調するほうがよいでしょう。"
+msgstr ""
+"曲ごとに、印刷する曲名を選んでください。「カポ」は、カポを使うギタリスト向け"
+"にコードを書き換えます。これらはこのPDFだけの設定で、曲そのものは変わりませ"
+"ん。「調」のメニューでも、このPDFだけ移調できますが、調をずっと変えるなら、曲"
+"の編集ページで移調するほうがよいでしょう。"
 
 #: tours.php:222
-#, fuzzy
 msgid "Section by section"
 msgstr "セクションごとに"
 
 #: tours.php:223
-#, fuzzy
 msgid ""
 "Each section has two switches of its own. The guitar icon turns its chords "
 "on or off. The printer icon leaves the section out of this PDF, handy for "
 "skipping repeats on a short song sheet."
-msgstr "各セクションには、それぞれ二つのスイッチがあります。ギターのアイコンで、そのセクションのコードのオン・オフを切り替えます。プリンターのアイコンでは、そのセクションをこのPDFから外せます。短い歌詞シートで繰り返しを省くのに便利です。"
+msgstr ""
+"各セクションには、それぞれ二つのスイッチがあります。ギターのアイコンで、その"
+"セクションのコードのオン・オフを切り替えます。プリンターのアイコンでは、その"
+"セクションをこのPDFから外せます。短い歌詞シートで繰り返しを省くのに便利です。"
 
 #: tours.php:226
-#, fuzzy
 msgid "Make the PDF"
 msgstr "PDFを作る"
 
 #: tours.php:227
-#, fuzzy
 msgid "Click [[Generate PDF]], and open the file once it has downloaded."
-msgstr "[[PDFを作成]]をクリックし、ダウンロードされたらファイルを開いてください。"
+msgstr ""
+"[[PDFを作成]]をクリックし、ダウンロードされたらファイルを開いてください。"
 
 #: tours.php:230
-#, fuzzy
 msgid "Column and page breaks"
 msgstr "段と改ページ"
 
 #: tours.php:231
-#, fuzzy
 msgid ""
 "If a column or page breaks in an awkward place, double-click the section "
 "that should start the next column or page. A black line marks the break; "
 "double-click again to remove it. Then click [[Generate PDF]] again. When you "
 "print, choose \"actual size\", not \"fit to page\", in your PDF viewer's "
 "print settings."
-msgstr "段やページの区切りが不自然な場合は、次の段やページの先頭にしたいセクションをダブルクリックしてください。区切りの位置には黒い線が表示され、もう一度ダブルクリックすると解除されます。それから、もう一度[[PDFを作成]]をクリックしてください。印刷するときは、PDFビューアーの印刷設定で「ページに合わせる」ではなく「実際のサイズ」を選んでください。"
+msgstr ""
+"段やページの区切りが不自然な場合は、次の段やページの先頭にしたいセクションを"
+"ダブルクリックしてください。区切りの位置には黒い線が表示され、もう一度ダブル"
+"クリックすると解除されます。それから、もう一度[[PDFを作成]]をクリックしてくだ"
+"さい。印刷するときは、PDFビューアーの印刷設定で「ページに合わせる」ではなく"
+"「実際のサイズ」を選んでください。"
 
 #: tours.php:237
-#, fuzzy
 msgid "Make presentation slides"
 msgstr "プレゼン用スライドを作る"
 
 #: tours.php:238
-#, fuzzy
 msgid ""
 "Open a recorded session from the Song Use Chart and make a .pptx file for "
 "PowerPoint or Keynote."
-msgstr "「曲使用の表」から記録済みの使用記録を開き、PowerPointやKeynote用の .pptx ファイルを作ります。"
+msgstr ""
+"「曲使用の表」から記録済みの使用記録を開き、PowerPointやKeynote用の .pptx "
+"ファイルを作ります。"
 
 #: tours.php:244
-#, fuzzy
 msgid "A short how-to"
 msgstr "簡単な使い方"
 
 #: tours.php:245
-#, fuzzy
 msgid ""
 "Help for making slides is always available on this page. Let's take a look "
 "at it."
-msgstr "このページでは、スライド作成のヘルプをいつでも見られます。ちょっと見てみましょう。"
+msgstr ""
+"このページでは、スライド作成のヘルプをいつでも見られます。ちょっと見てみま"
+"しょう。"
 
 #: tours.php:246
-#, fuzzy
 msgid "Click [[Help for Slides]]."
 msgstr "[[スライド作成のヘルプ]]をクリックしてください。"
 
 #: tours.php:250
-#, fuzzy
 msgid "Keep it handy"
 msgstr "手元に置いておく"
 
 #: tours.php:251
-#, fuzzy
 msgid "It stays open while you work. Drag its title bar to move it aside."
-msgstr "作業中も開いたままにできます。タイトルバーをドラッグして、脇へ移動してください。"
+msgstr ""
+"作業中も開いたままにできます。タイトルバーをドラッグして、脇へ移動してくださ"
+"い。"
 
 #: tours.php:255
-#, fuzzy
 msgid "Your theme"
 msgstr "テーマ"
 
 #: tours.php:256
-#, fuzzy
 msgid ""
 "At the bottom of the help panel: how to set up your church's SambiDB theme, "
 "with starter files. Someone may have made one already."
-msgstr "ヘルプの一番下には、あなたの教会のSambiDBテーマの準備方法と、スターターファイルがあります。すでに誰かが作っているかもしれません。"
+msgstr ""
+"ヘルプの一番下には、あなたの教会のSambiDBテーマの準備方法と、スターターファイ"
+"ルがあります。すでに誰かが作っているかもしれません。"
 
 #: tours.php:260
-#, fuzzy
 msgid "Close it for now"
 msgstr "いったん閉じる"
 
 #: tours.php:261
-#, fuzzy
 msgid ""
 "The next steps need the room. The same button opens the help panel again "
 "whenever you want it."
-msgstr "次のステップでは画面の場所が必要です。同じボタンで、いつでもまたヘルプを開けます。"
+msgstr ""
+"次のステップでは画面の場所が必要です。同じボタンで、いつでもまたヘルプを開け"
+"ます。"
 
 #: tours.php:262
-#, fuzzy
 msgid "Click ✕ at the top right of the help panel."
 msgstr "ヘルプの右上にある ✕ をクリックしてください。"
 
 #: tours.php:267
-#, fuzzy
 msgid ""
 "The slides follow settings made for your church. Slide Options lets you "
 "change them for this file only."
-msgstr "スライドは、あなたの教会のために用意された設定に従います。「スライドのオプション」で、このファイルだけ設定を変えられます。"
+msgstr ""
+"スライドは、あなたの教会のために用意された設定に従います。「スライドのオプ"
+"ション」で、このファイルだけ設定を変えられます。"
 
 #: tours.php:268
-#, fuzzy
 msgid "Click Slide Options."
 msgstr "「スライドのオプション」をクリックしてください。"
 
 #: tours.php:272
-#, fuzzy
 msgid "One-time changes"
 msgstr "今回だけの変更"
 
 #: tours.php:273
-#, fuzzy
 msgid ""
 "Change anything this file needs; your church's settings stay as they are."
 msgstr "このファイルに必要な変更をしてください。教会の設定はそのままです。"
 
 #: tours.php:276
-#, fuzzy
 msgid "Make the slides"
 msgstr "スライドを作る"
 
 #: tours.php:277
-#, fuzzy
 msgid "Click [[Generate slides (.pptx)]]."
 msgstr "[[スライドを作成（.pptx）]]をクリックしてください。"
 
 #: tours.php:280
-#, fuzzy
 msgid "Apply your theme"
 msgstr "テーマを適用する"
 
 #: tours.php:281
-#, fuzzy
 msgid ""
 "Open the file in PowerPoint or Keynote and apply your SambiDB theme. The "
 "steps are under \"How to use\" in the help panel, which also explains the "
 "Slide Options: click [[Help for Slides]] to open it."
-msgstr "ファイルをPowerPointまたはKeynoteで開き、あなたの教会のSambiDBテーマを適用してください。手順はヘルプの「使い方」にあり、スライドのオプションの説明もあります。[[スライド作成のヘルプ]]をクリックすると開きます。"
+msgstr ""
+"ファイルをPowerPointまたはKeynoteで開き、あなたの教会のSambiDBテーマを適用し"
+"てください。手順はヘルプの「使い方」にあり、スライドのオプションの説明もあり"
+"ます。[[スライド作成のヘルプ]]をクリックすると開きます。"
 
 #: tours.php:302
-#, fuzzy
 msgid "What's new: sections, arrangements and section types"
 msgstr "新機能：セクション、構成、セクションタイプ"
 
 #: tours.php:303
-#, fuzzy
 msgid ""
 "A tour of the new way songs are built, using one of your own bilingual songs."
-msgstr "あなたの教会の二か国語の曲を一つ使って、曲の新しい組み立て方を見て回ります。"
+msgstr ""
+"あなたの教会の二か国語の曲を一つ使って、曲の新しい組み立て方を見て回ります。"
 
 #: tours.php:311
-#, fuzzy
 msgid "What's new"
 msgstr "新機能"
 
 #: tours.php:312
-#, fuzzy, php-format
+#, php-format
 msgid ""
 "Songs are now built from sections, and a song and its translation are one "
 "song instead of two. This guide shows what that means, using \"%1$s\". "
 "Nothing changes unless you save something."
-msgstr "曲はセクションで組み立てられるようになり、原曲と翻訳は二曲ではなく一曲になりました。このガイドでは「%1$s」を使って、それがどういうことかを紹介します。何かを保存しない限り、何も変わりません。"
+msgstr ""
+"曲はセクションで組み立てられるようになり、原曲と翻訳は二曲ではなく一曲になり"
+"ました。このガイドでは「%1$s」を使って、それがどういうことかを紹介します。何"
+"かを保存しない限り、何も変わりません。"
 
 #: tours.php:317
-#, fuzzy, php-format
+#, php-format
 msgid ""
 "Each block of the song is a section, labelled with its type and language, "
 "such as \"%1$s\". Sections are what you put in order, repeat or leave out "
 "when you plan and print."
-msgstr "曲の各ブロックがセクションで、「%1$s」のように種類と言語のラベルが付いています。準備や印刷のときに、並べたり、繰り返したり、外したりするのはセクションです。"
+msgstr ""
+"曲の各ブロックがセクションで、「%1$s」のように種類と言語のラベルが付いていま"
+"す。準備や印刷のときに、並べたり、繰り返したり、外したりするのはセクションで"
+"す。"
 
 #: tours.php:318
-#, fuzzy
 msgid "Verse 1 (EN)"
 msgstr "1番 (EN)"
 
 #: tours.php:321
-#, fuzzy
 msgid "Show options"
 msgstr "表示のオプション"
 
 #: tours.php:322
-#, fuzzy
 msgid ""
 "Show or hide chords, romaji lines, alternates, and each language of a "
 "bilingual song. An alternate is a second set of words or chords for the same "
 "song, such as a different translation."
-msgstr "コード、ローマ字の行、別バージョン、そして二か国語の曲ではそれぞれの言語について、表示・非表示を切り替えます。別バージョンとは、同じ曲の別の歌詞やコードのことで、たとえば別の翻訳です。"
+msgstr ""
+"コード、ローマ字の行、別バージョン、そして二か国語の曲ではそれぞれの言語につ"
+"いて、表示・非表示を切り替えます。別バージョンとは、同じ曲の別の歌詞やコード"
+"のことで、たとえば別の翻訳です。"
 
 #: tours.php:328
-#, fuzzy
 msgid ""
 "An arrangement is a named order of sections, with repeats as applicable: "
 "English only, Japanese only, or bilingual, for example. A song can have as "
 "many as you need. The one marked ★ is the default: it's chosen first when "
 "you are planning a session. Arrangements don't change the order of the "
 "lyrics shown on this page; that order comes from the song editor."
-msgstr "構成とは、名前の付いたセクションの並び順で、必要に応じて繰り返しも含みます。たとえば、英語のみ、日本語のみ、二か国語などです。一曲にいくつでも作れます。★ の付いた構成がデフォルトで、賛美の流れを準備するときに最初に選ばれます。構成によって、このページの歌詞の順番は変わりません。その順番は曲の編集ページで決まります。"
+msgstr ""
+"構成とは、名前の付いたセクションの並び順で、必要に応じて繰り返しも含みます。"
+"たとえば、英語のみ、日本語のみ、二か国語などです。一曲にいくつでも作れます。"
+"★ の付いた構成がデフォルトで、賛美の流れを準備するときに最初に選ばれます。構"
+"成によって、このページの歌詞の順番は変わりません。その順番は曲の編集ページで"
+"決まります。"
 
 #: tours.php:329
-#, fuzzy
 msgid "Click [[New arrangement]] (or [[Edit]] on one of them)."
-msgstr "[[新規構成]]（または、いずれかの構成の[[編集]]）をクリックしてください。"
+msgstr ""
+"[[新規構成]]（または、いずれかの構成の[[編集]]）をクリックしてください。"
 
 #: tours.php:332 tours.php:453
-#, fuzzy
 msgid "The arrangement editor"
 msgstr "構成の編集画面"
 
 #: tours.php:333
-#, fuzzy
 msgid ""
 "Drag ☰ to put the sections in the order you sing them. Duplicate (the copy "
 "icon) repeats a section, and Remove (✕) leaves it out. [[Add omitted "
 "sections]] brings back anything left out, including sections in the other "
 "language."
-msgstr "☰ をドラッグして、歌う順番にセクションを並べてください。「複製」（コピーのアイコン）でセクションを繰り返し、「削除」（✕）で外します。[[含まれていないセクションを追加]]で、外したセクションを戻せます。もう一方の言語のセクションも追加できます。"
+msgstr ""
+"☰ をドラッグして、歌う順番にセクションを並べてください。「複製」（コピーのア"
+"イコン）でセクションを繰り返し、「削除」（✕）で外します。[[含まれていないセク"
+"ションを追加]]で、外したセクションを戻せます。もう一方の言語のセクションも追"
+"加できます。"
 
 #: tours.php:334
-#, fuzzy
 msgid "Click [[Cancel]] to close it, or name and save an arrangement."
-msgstr "[[キャンセル]]をクリックして閉じるか、名前を付けて構成を保存してください。"
+msgstr ""
+"[[キャンセル]]をクリックして閉じるか、名前を付けて構成を保存してください。"
 
 #: tours.php:337
-#, fuzzy
 msgid "The editor"
 msgstr "編集ページ"
 
 #: tours.php:338
-#, fuzzy
 msgid "Sections are edited on the song editor page."
 msgstr "セクションは、曲の編集ページで編集します。"
 
 #: tours.php:339 tours.php:410
-#, fuzzy
 msgid "Click [[Edit This Song]]."
 msgstr "[[この曲を編集]]をクリックしてください。"
 
 #: tours.php:342
-#, fuzzy
 msgid "A box for each section"
 msgstr "セクションごとの枠"
 
 #: tours.php:343
-#, fuzzy
 msgid ""
 "In the editor, each section has its own box. [[Add Section]], below the last "
 "box, adds a new one."
-msgstr "編集ページでは、セクションごとに枠があります。最後の枠の下にある[[セクションを追加]]で、新しい枠を追加できます。"
+msgstr ""
+"編集ページでは、セクションごとに枠があります。最後の枠の下にある[[セクション"
+"を追加]]で、新しい枠を追加できます。"
 
 #: tours.php:346
-#, fuzzy
 msgid "Type, Language and Alternate"
 msgstr "種類、言語、別バージョン"
 
 #: tours.php:347
-#, fuzzy
 msgid ""
 "Type and Language say what the section is. Alternate… marks it as another "
 "version of a section that's already there, with the same type and language: "
 "a different translation or set of chords, for example."
-msgstr "「種類」と「言語」で、そのセクションが何かを示します。「別バージョン…」は、同じ種類と言語のセクションがすでにある場合に、その別バージョンとして指定します。たとえば、別の翻訳や別のコードです。"
+msgstr ""
+"「種類」と「言語」で、そのセクションが何かを示します。「別バージョン…」は、同"
+"じ種類と言語のセクションがすでにある場合に、その別バージョンとして指定しま"
+"す。たとえば、別の翻訳や別のコードです。"
 
 #: tours.php:350
-#, fuzzy
 msgid "Visual and Text views"
 msgstr "ビジュアル表示とテキスト表示"
 
 #: tours.php:351
-#, fuzzy
 msgid ""
 "[[Visual]] view shows the chords above the words. Click a chord to change "
 "it, delete it or move it a letter at a time. Click ✎ to fix a line's words "
@@ -3006,246 +3025,271 @@ msgid ""
 "view is for typing or pasting, with chords in [brackets]. \"Switch all to\", "
 "above the first box, changes every box at once. Try it: nothing is stored "
 "until you save."
-msgstr "[[ビジュアル]]表示では、歌詞の上にコードが表示されます。コードをクリックすると、変更や削除、一文字ずつの移動ができます。✎ をクリックすると、コードを崩さずに行の歌詞を直せます。[[R]] をクリックすると、その行をローマ字として指定できます。[[テキスト]]表示は入力や貼り付け用で、コードは [角かっこ] で書きます。最初の枠の上にある「すべて切り替え」で、すべての枠を一度に切り替えられます。試してみてください。保存するまでは何も記録されません。"
+msgstr ""
+"[[ビジュアル]]表示では、歌詞の上にコードが表示されます。コードをクリックする"
+"と、変更や削除、一文字ずつの移動ができます。✎ をクリックすると、コードを崩さ"
+"ずに行の歌詞を直せます。[[R]] をクリックすると、その行をローマ字として指定で"
+"きます。[[テキスト]]表示は入力や貼り付け用で、コードは [角かっこ] で書きま"
+"す。最初の枠の上にある「すべて切り替え」で、すべての枠を一度に切り替えられま"
+"す。試してみてください。保存するまでは何も記録されません。"
 
 #: tours.php:354
-#, fuzzy
 msgid "Moving, splitting and combining"
 msgstr "移動・分割・結合"
 
 #: tours.php:355
-#, fuzzy
 msgid ""
 "▲ and ▼ move the section up or down. [[Split at cursor]] divides it in two "
 "where the cursor is (in [[Text]] view). [[Combine with Previous]] joins it "
 "to the section above, and [[Remove]] takes it out of the song."
-msgstr "▲ と ▼ でセクションを上下に移動します。[[カーソル位置で分割]]は、カーソルのある位置でセクションを二つに分けます（[[テキスト]]表示で使います）。[[前のセクションと結合]]は上のセクションとつなげ、[[削除]]は曲から外します。"
+msgstr ""
+"▲ と ▼ でセクションを上下に移動します。[[カーソル位置で分割]]は、カーソルのあ"
+"る位置でセクションを二つに分けます（[[テキスト]]表示で使います）。[[前のセク"
+"ションと結合]]は上のセクションとつなげ、[[削除]]は曲から外します。"
 
 #: tours.php:359
-#, fuzzy
 msgid ""
 "Transpose the whole song to another key here. It rewrites the chords and key "
 "in the display, so you can look it over before you save."
-msgstr "ここで曲全体を別の調に移調できます。表示されているコードと調が書き換わるので、保存する前に確認できます。"
+msgstr ""
+"ここで曲全体を別の調に移調できます。表示されているコードと調が書き換わるの"
+"で、保存する前に確認できます。"
 
 #: tours.php:363
-#, fuzzy
 msgid ""
 "Remarks now holds the notes and references that used to be spread over "
 "several fields: albums, videos, sheet music and notes about the audio files. "
 "Links in it can be clicked on the song page."
-msgstr "「備考」には、これまでいくつかの欄に分かれていたメモや参考情報がまとめられています。アルバム、動画、楽譜、オーディオファイルについてのメモなどです。備考の中のリンクは、曲のページでクリックできます。"
+msgstr ""
+"「備考」には、これまでいくつかの欄に分かれていたメモや参考情報がまとめられて"
+"います。アルバム、動画、楽譜、オーディオファイルについてのメモなどです。備考"
+"の中のリンクは、曲のページでクリックできます。"
 
 #: tours.php:366
-#, fuzzy
 msgid "Section types"
 msgstr "セクションタイプ"
 
 #: tours.php:367
-#, fuzzy
 msgid ""
 "The section types (verse, chorus, bridge and so on) are kept in DB Settings. "
 "Let's go take a look. (If you changed something on this edit page, the "
 "browser will ask before leaving.)"
-msgstr "セクションタイプ（1番、サビ、ブリッジなど）は「基本データ設定」で管理しています。見に行きましょう。（この編集ページで何か変更した場合は、移動する前にブラウザーが確認します。）"
+msgstr ""
+"セクションタイプ（1番、サビ、ブリッジなど）は「基本データ設定」で管理していま"
+"す。見に行きましょう。（この編集ページで何か変更した場合は、移動する前にブラ"
+"ウザーが確認します。）"
 
 #: tours.php:368
-#, fuzzy
 msgid "Click DB Settings."
 msgstr "「基本データ設定」をクリックしてください。"
 
 #: tours.php:372
-#, fuzzy
 msgid ""
 "Edit the English and Japanese labels and the abbreviations used in "
 "arrangements, drag ☰ to change the order of the Type menu, add a type, or "
 "delete one that no song uses. The number beside each type opens a list of "
 "the songs that use it. Nothing changes until you click [[Save]]."
-msgstr "英語と日本語のラベルや構成で使う略号の編集、☰ のドラッグによる「種類」メニューの並べ替え、タイプの追加、どの曲も使っていないタイプの削除ができます。各タイプの横の数字をクリックすると、そのタイプを使っている曲の一覧が開きます。[[保存]]をクリックするまでは何も変わりません。"
+msgstr ""
+"英語と日本語のラベルや構成で使う略号の編集、☰ のドラッグによる「種類」メ"
+"ニューの並べ替え、タイプの追加、どの曲も使っていないタイプの削除ができます。"
+"各タイプの横の数字をクリックすると、そのタイプを使っている曲の一覧が開きま"
+"す。[[保存]]をクリックするまでは何も変わりません。"
 
 #: tours.php:375
-#, fuzzy
 msgid "That's the tour"
 msgstr "ガイドは以上です"
 
 #: tours.php:376
-#, fuzzy
 msgid ""
 "One more thing: when you plan a song session, the Tasks page asks which "
 "arrangement to use for each song, and the Song Plan page starts from it. The "
 "guide \"Clean up a song after the migration\" walks you through reviewing a "
 "song."
-msgstr "もう一つ：賛美の流れを準備するとき、「曲の作業」ページで各曲に使う構成を選び、「賛美の流れ」ページはその構成から始まります。ガイド「移行後の曲を確認する」では、曲の確認作業を案内します。"
+msgstr ""
+"もう一つ：賛美の流れを準備するとき、「曲の作業」ページで各曲に使う構成を選"
+"び、「賛美の流れ」ページはその構成から始まります。ガイド「移行後の曲を確認す"
+"る」では、曲の確認作業を案内します。"
 
 #: tours.php:382
-#, fuzzy
 msgid "Clean up a song after the migration"
 msgstr "移行後の曲を確認する"
 
 #: tours.php:383
-#, fuzzy
 msgid ""
 "Review one song for real: its sections and other details, then its "
 "arrangements and tags. Run it again on the next song until it feels routine."
-msgstr "実際に一曲を確認します。セクションなどの内容を確認し、続いて構成とタグを確認します。慣れるまで、次の曲でも繰り返してください。"
+msgstr ""
+"実際に一曲を確認します。セクションなどの内容を確認し、続いて構成とタグを確認"
+"します。慣れるまで、次の曲でも繰り返してください。"
 
 #: tours.php:390
-#, fuzzy
 msgid "Clean up a song"
 msgstr "曲を確認する"
 
 #: tours.php:391
-#, fuzzy
 msgid ""
 "When songs were rebuilt from sections and languages merged, the work was "
 "done automatically, so every song was marked for review. This guide takes "
 "you through reviewing one song and marking it done. The changes you make are "
 "real. You can clean up other songs on your own or run this guide again if "
 "you want continued guidance."
-msgstr "曲をセクションで組み立て直し、言語を統合する作業は自動で行われたため、すべての曲に「要確認」の印が付いています。このガイドでは、一曲を確認して完了にするまでを案内します。行った変更は実際に保存されます。他の曲は自分で確認しても、続けて案内が必要ならこのガイドをもう一度使ってもかまいません。"
+msgstr ""
+"曲をセクションで組み立て直し、言語を統合する作業は自動で行われたため、すべて"
+"の曲に「要確認」の印が付いています。このガイドでは、一曲を確認して完了にする"
+"までを案内します。行った変更は実際に保存されます。他の曲は自分で確認しても、"
+"続けて案内が必要ならこのガイドをもう一度使ってもかまいません。"
 
 #: tours.php:394
-#, fuzzy
 msgid "How many are left"
 msgstr "残りの曲数"
 
 #: tours.php:395
-#, fuzzy
 msgid ""
 "This count has to reach zero, rarely sung songs included: the old song data "
 "can't be retired until every song has been reviewed. Click it any time to "
 "come back to this list."
-msgstr "あまり歌われない曲も含めて、この数をゼロにする必要があります。すべての曲を確認するまで、古い曲データを廃止できないからです。いつでもここをクリックすると、この一覧に戻れます。"
+msgstr ""
+"あまり歌われない曲も含めて、この数をゼロにする必要があります。すべての曲を確"
+"認するまで、古い曲データを廃止できないからです。いつでもここをクリックする"
+"と、この一覧に戻れます。"
 
 #: tours.php:398
-#, fuzzy
 msgid "Pick a song"
 msgstr "曲を一つ選ぶ"
 
 #: tours.php:399
-#, fuzzy
 msgid "Start with a song you know well."
 msgstr "よく知っている曲から始めましょう。"
 
 #: tours.php:400
-#, fuzzy
 msgid "Click a song's title."
 msgstr "曲名をクリックしてください。"
 
 #: tours.php:404
-#, fuzzy
 msgid "Look it over"
 msgstr "曲を見直す"
 
 #: tours.php:405
-#, fuzzy
 msgid ""
 "Read through the song as it is now. Each block is a section, labelled with "
 "its type and language. The type was guessed based on indents made of spaces, "
 "so songs with no indents will just be verses with no chorus, bridge, etc. So "
 "check carefully - is anything missing, out of order or labeled wrongly?"
-msgstr "今の状態のまま、曲を通して読んでください。各ブロックはセクションで、種類と言語のラベルが付いています。種類はスペースによる字下げから推測したものなので、字下げのない曲は、サビやブリッジのない1番、2番…だけになっています。よく確認してください。何かが抜けていたり、順番が違っていたり、ラベルが間違っていたりしませんか？"
+msgstr ""
+"今の状態のまま、曲を通して読んでください。各ブロックはセクションで、種類と言"
+"語のラベルが付いています。種類はスペースによる字下げから推測したものなので、"
+"字下げのない曲は、サビやブリッジのない1番、2番…だけになっています。よく確認し"
+"てください。何かが抜けていたり、順番が違っていたり、ラベルが間違っていたりし"
+"ませんか？"
 
 #: tours.php:408
-#, fuzzy
 msgid "Fix it in the editor"
 msgstr "編集ページで直す"
 
 #: tours.php:409
-#, fuzzy
 msgid "The ⚠ on the button means the song still needs review."
 msgstr "ボタンの ⚠ は、その曲がまだ確認を必要としていることを表しています。"
 
 #: tours.php:414
-#, fuzzy
 msgid "Titles"
 msgstr "曲名"
 
 #: tours.php:415
-#, fuzzy
 msgid ""
 "Check the Original Title, Translated Title, and Original Language. A song "
 "that used to be two copies, English and Japanese, took its titles from both."
-msgstr "「原曲名」「翻訳曲名」「原曲の言語」を確認してください。以前は英語版と日本語版の二曲だった曲は、両方から曲名を取っています。"
+msgstr ""
+"「原曲名」「翻訳曲名」「原曲の言語」を確認してください。以前は英語版と日本語"
+"版の二曲だった曲は、両方から曲名を取っています。"
 
 #: tours.php:419
-#, fuzzy
 msgid "Type and Language"
 msgstr "種類と言語"
 
 #: tours.php:420
-#, fuzzy
 msgid ""
 "Each section's Type and Language were guessed. Correct any that are wrong, "
 "in any section."
-msgstr "各セクションの「種類」と「言語」は推測で設定されています。間違っているものがあれば、どのセクションでも直してください。"
+msgstr ""
+"各セクションの「種類」と「言語」は推測で設定されています。間違っているものが"
+"あれば、どのセクションでも直してください。"
 
 #: tours.php:424
-#, fuzzy
 msgid "One part per box, in the right order"
 msgstr "一つの枠に一つの部分を、正しい順番で"
 
 #: tours.php:425
-#, fuzzy
 msgid ""
 "If a box holds two parts, such as a verse and the chorus, split it: switch "
 "that box to [[Text]], put the cursor where the second part starts, and click "
 "[[Split at cursor]]. If one part was cut in two, [[Combine with Previous]] "
 "joins them again. ▲ and ▼ fix the order, and [[Remove]] takes out anything "
 "that isn't part of the song."
-msgstr "一つの枠に1番とサビのように二つの部分が入っている場合は、分割してください。その枠を[[テキスト]]に切り替え、二つ目の部分が始まる位置にカーソルを置いて、[[カーソル位置で分割]]をクリックします。一つの部分が二つに分かれている場合は、[[前のセクションと結合]]でつなげます。▲ と ▼ で順番を直し、[[削除]]で曲の一部でないものを外します。"
+msgstr ""
+"一つの枠に1番とサビのように二つの部分が入っている場合は、分割してください。そ"
+"の枠を[[テキスト]]に切り替え、二つ目の部分が始まる位置にカーソルを置いて、"
+"[[カーソル位置で分割]]をクリックします。一つの部分が二つに分かれている場合"
+"は、[[前のセクションと結合]]でつなげます。▲ と ▼ で順番を直し、[[削除]]で曲の"
+"一部でないものを外します。"
 
 #: tours.php:430
-#, fuzzy
 msgid ""
 "Alternate… marks a section as another version of one that's already there, "
 "with the same type and language: a different translation or set of chords, "
 "for example. If the song had an alternate before you started, it came from a "
 "second copy of the song in the old data, so check that it belongs."
-msgstr "「別バージョン…」は、同じ種類と言語のセクションがすでにある場合に、その別バージョンとして指定します。たとえば、別の翻訳や別のコードです。確認を始める前から別バージョンがあった場合は、古いデータで二つあった同じ曲の一方から来たものなので、本当にこの曲のものか確認してください。"
+msgstr ""
+"「別バージョン…」は、同じ種類と言語のセクションがすでにある場合に、その別バー"
+"ジョンとして指定します。たとえば、別の翻訳や別のコードです。確認を始める前か"
+"ら別バージョンがあった場合は、古いデータで二つあった同じ曲の一方から来たもの"
+"なので、本当にこの曲のものか確認してください。"
 
 #: tours.php:434
-#, fuzzy
 msgid "Chords and words"
 msgstr "コードと歌詞"
 
 #: tours.php:435
-#, fuzzy
 msgid ""
 "Look over the chords and words in [[Visual]] view. Click a chord to fix it, "
 "✎ to fix a line's words, and [[R]] to mark a romaji line."
-msgstr "[[ビジュアル]]表示でコードと歌詞を確認してください。コードをクリックすると直せます。✎ で行の歌詞を直し、[[R]] でローマ字の行を指定します。"
+msgstr ""
+"[[ビジュアル]]表示でコードと歌詞を確認してください。コードをクリックすると直"
+"せます。✎ で行の歌詞を直し、[[R]] でローマ字の行を指定します。"
 
 #: tours.php:439
-#, fuzzy
 msgid "Remarks and audio"
 msgstr "備考とオーディオ"
 
 #: tours.php:440
-#, fuzzy
 msgid ""
 "Remarks now holds what used to be in several separate fields. Tidy it up if "
 "it reads oddly. Audio files now have a slot for each language, under Upload "
 "Audio."
-msgstr "「備考」には、これまでいくつかの欄に分かれていた内容がまとめられています。読みにくい場合は整えてください。オーディオファイルは、「オーディオファイルをアップロード」の下に言語ごとの枠ができました。"
+msgstr ""
+"「備考」には、これまでいくつかの欄に分かれていた内容がまとめられています。読"
+"みにくい場合は整えてください。オーディオファイルは、「オーディオファイルを"
+"アップロード」の下に言語ごとの枠ができました。"
 
 #: tours.php:445
-#, fuzzy
 msgid ""
 "If everything on this page is right, click [[Save & Mark Reviewed]]: the "
 "song leaves the Cleanup list. If you're not finished with this song's "
 "cleanup and want to find it again later, click [[Save Changes]] instead. "
 "Either way, arrangements come next, on the song page."
-msgstr "このページの内容がすべて正しければ、[[保存して確認済みにする]]をクリックしてください。その曲は要確認の一覧から外れます。この曲の確認がまだ終わっておらず、後でまた見つけたい場合は、代わりに[[変更を保存]]をクリックしてください。どちらの場合も、次は曲のページで構成を確認します。"
+msgstr ""
+"このページの内容がすべて正しければ、[[保存して確認済みにする]]をクリックして"
+"ください。その曲は要確認の一覧から外れます。この曲の確認がまだ終わっておら"
+"ず、後でまた見つけたい場合は、代わりに[[変更を保存]]をクリックしてください。"
+"どちらの場合も、次は曲のページで構成を確認します。"
 
 #: tours.php:446
-#, fuzzy
 msgid ""
 "Click one of these two buttons (or end the guide if you're just practicing)."
-msgstr "この二つのボタンのどちらかをクリックしてください（練習中なら、ガイドを終了してください）。"
+msgstr ""
+"この二つのボタンのどちらかをクリックしてください（練習中なら、ガイドを終了し"
+"てください）。"
 
 #: tours.php:450
-#, fuzzy
 msgid ""
 "An arrangement is the order you actually sing the sections in, with repeats. "
 "Songs that used to be two copies got \"EN auto\" and \"JP auto\": each "
@@ -3253,124 +3297,126 @@ msgid ""
 "or more bilingual arrangements if you sing it in both languages. Mark the "
 "one you use most with ★. To change one, click [[Edit]]; to add one, click "
 "[[New arrangement]]. When you're all done, click [[Next]]."
-msgstr "構成とは、実際に歌うセクションの順番で、繰り返しも含みます。以前二曲だった曲には「EN auto」と「JP auto」が作られ、各セクションが順番に一回ずつ入っています。実際の歌い方と合っているか確認してください。両方の言語で歌う場合は、二か国語の構成を一つ以上追加してください。一番よく使う構成に ★ を付けます。変更するには[[編集]]、追加するには[[新規構成]]をクリックします。すべて終わったら[[次へ]]をクリックしてください。"
+msgstr ""
+"構成とは、実際に歌うセクションの順番で、繰り返しも含みます。以前二曲だった曲"
+"には「EN auto」と「JP auto」が作られ、各セクションが順番に一回ずつ入っていま"
+"す。実際の歌い方と合っているか確認してください。両方の言語で歌う場合は、二か"
+"国語の構成を一つ以上追加してください。一番よく使う構成に ★ を付けます。変更す"
+"るには[[編集]]、追加するには[[新規構成]]をクリックします。すべて終わったら"
+"[[次へ]]をクリックしてください。"
 
 #: tours.php:454
-#, fuzzy
 msgid ""
 "Give it a name, then drag ☰ to put the sections in the order you sing them. "
 "Duplicate (the copy icon) repeats a section, and Remove (✕) leaves it out. "
 "[[Add omitted sections]] brings back anything missing, including the other "
 "language's sections."
-msgstr "名前を付けてから、☰ をドラッグして歌う順番にセクションを並べてください。「複製」（コピーのアイコン）でセクションを繰り返し、「削除」（✕）で外します。[[含まれていないセクションを追加]]で、足りないセクションを戻せます。もう一方の言語のセクションも追加できます。"
+msgstr ""
+"名前を付けてから、☰ をドラッグして歌う順番にセクションを並べてください。「複"
+"製」（コピーのアイコン）でセクションを繰り返し、「削除」（✕）で外します。[[含"
+"まれていないセクションを追加]]で、足りないセクションを戻せます。もう一方の言"
+"語のセクションも追加できます。"
 
 #: tours.php:455
-#, fuzzy
 msgid "Click [[Save arrangement]] when it's right, or [[Cancel]]."
-msgstr "よければ[[構成を保存]]を、やめる場合は[[キャンセル]]をクリックしてください。"
+msgstr ""
+"よければ[[構成を保存]]を、やめる場合は[[キャンセル]]をクリックしてください。"
 
 #: tours.php:459
-#, fuzzy
 msgid ""
 "Tags help people find songs. A song that used to be two copies kept the tags "
 "of both, but some songs have none at all, which makes them hard to find by "
 "tag. Click [[Show unassigned tags]] to see the rest, tick any that fit, and "
 "click [[Save Tag Changes]]."
-msgstr "タグは曲を探すのに役立ちます。以前二曲だった曲には両方のタグが付いていますが、タグが一つもない曲もあり、タグで探すときに見つけにくくなっています。[[付いていないタグを表示]]で残りのタグを表示し、合うものにチェックを入れて、[[タグの変更を保存]]をクリックしてください。"
+msgstr ""
+"タグは曲を探すのに役立ちます。以前二曲だった曲には両方のタグが付いています"
+"が、タグが一つもない曲もあり、タグで探すときに見つけにくくなっています。[[付"
+"いていないタグを表示]]で残りのタグを表示し、合うものにチェックを入れて、[[タ"
+"グの変更を保存]]をクリックしてください。"
 
 #: tours.php:462
-#, fuzzy
 msgid "Done with this song?"
 msgstr "この曲は終わりましたか？"
 
 #: tours.php:463
-#, fuzzy
 msgid ""
 "If you used [[Save & Mark Reviewed]], the song is off the Cleanup list and "
 "the count in the menu has gone down by one. If you used [[Save Changes]], it "
 "stays on the list, with ⚠ on its [[Edit This Song]] button, until you mark "
 "it reviewed."
-msgstr "[[保存して確認済みにする]]を使った場合、その曲は要確認の一覧から外れ、メニューの数が一つ減っています。[[変更を保存]]を使った場合は、確認済みにするまで一覧に残り、[[この曲を編集]]ボタンに ⚠ が付いたままになります。"
+msgstr ""
+"[[保存して確認済みにする]]を使った場合、その曲は要確認の一覧から外れ、メ"
+"ニューの数が一つ減っています。[[変更を保存]]を使った場合は、確認済みにするま"
+"で一覧に残り、[[この曲を編集]]ボタンに ⚠ が付いたままになります。"
 
 #: tours.php:464
-#, fuzzy
 msgid "Clean up another song"
 msgstr "別の曲を確認する"
 
 #: tours.php:501
-#, fuzzy
 msgid "Next"
 msgstr "次へ"
 
 #: tours.php:502
-#, fuzzy
 msgid "Previous"
 msgstr "前へ"
 
 #: tours.php:503
-#, fuzzy
 msgid "Done"
 msgstr "完了"
 
 #: tours.php:504 tours.php:543 tours.php:550
-#, fuzzy
 msgid "End guide"
 msgstr "ガイドを終了"
 
 #: tours.php:505
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s of %2$s"
 msgstr "%1$s / %2$s"
 
 #: tours.php:506
-#, fuzzy
 msgid ""
 "(I can't find this on the page. You can end the guide and start it again "
 "from Guides.)"
-msgstr "（このページで見つかりません。ガイドを終了して、「ガイド」からもう一度始めてください。）"
+msgstr ""
+"（このページで見つかりません。ガイドを終了して、「ガイド」からもう一度始めて"
+"ください。）"
 
 #: tours.php:507
-#, fuzzy
 msgid "Continue with:"
 msgstr "続けて行うガイド："
 
 #: tours.php:508
-#, fuzzy
 msgid "Heads-up: saving here changes data that other users see."
 msgstr "ご注意：ここで保存すると、他のユーザーにも見えるデータが変わります。"
 
 #: tours.php:540
-#, fuzzy, php-format
+#, php-format
 msgid "Guide paused: %s"
 msgstr "ガイドを一時停止中：%s"
 
 #: tours.php:542
-#, fuzzy
 msgid "Resume"
 msgstr "再開"
 
 #: tours.php:547
-#, fuzzy, php-format
+#, php-format
 msgid "Guide hidden: %s"
 msgstr "ガイドを非表示中：%s"
 
 #: tours.php:549
-#, fuzzy
 msgid "Show guide"
 msgstr "ガイドを表示"
 
 #: tours.php:554
-#, fuzzy
 msgid "The guide continues in the new tab."
 msgstr "ガイドは新しいタブで続きます。"
 
 #: tours.php:560
-#, fuzzy
 msgid "Hide guide"
 msgstr "ガイドを隠す"
 
 #: tours.php:560
-#, fuzzy
 msgid "Start over"
 msgstr "最初からやり直す"
 
