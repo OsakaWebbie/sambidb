@@ -112,7 +112,7 @@ function pageheader($title, $nav=0) {
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffffff">
-<title><?=$title.(isset($_SESSION['dbtitle']) ? ' ('.$_SESSION['dbtitle'].')' : '')?></title>
+<title><?=$title.(!empty($_SESSION['dbtitle']) ? ' ('.htmlspecialchars($_SESSION['dbtitle'], ENT_QUOTES).')' : '')?></title>
 <?php if (!empty($_GET['debug'])): // eruda = on-screen JS console for debugging on phones ?>
 <script src="js/eruda.min.js?v=<?=filemtime('js/eruda.min.js')?>"></script>
 <script>eruda.init();</script>
@@ -157,6 +157,8 @@ function pageheader($title, $nav=0) {
     $navmarkup .= "    <a href='#'>"._('User')."<span class='username'>: ".$_SESSION['username']."</span> &#x25BC;</a>\n";
     $navmarkup .= "    <ul class='nav-sub'>\n";
     $navmarkup .= "      <li><a href='user_settings.php' target='_top'>"._("User Settings")."</a></li>\n";
+    if ($_SESSION['access'] == 2)
+      $navmarkup .= "      <li><a href='admin_settings.php' target='_top'>"._("Admin Settings")."</a></li>\n";
     $navmarkup .= "      <li><a href='index.php?logout=1' target='_top'>"._("Log Out")."</a></li>\n";
     $navmarkup .= "    </ul>\n  </li>\n";
     $navmarkup .= "</ul>\n";
@@ -610,6 +612,64 @@ function save_usage_session($eventid, $usedate, $rows) {
   mysqli_stmt_close($st);
   mysqli_commit($db);
   return $deleted;
+}
+
+// Sets the session's default event: the user's own, else the church's, else 0. Call it after changing either.
+function refresh_default_event() {
+  global $db;
+  $userid = mysqli_real_escape_string($db, $_SESSION['userid']);
+  $_SESSION['default_event'] = sql_single("SELECT COALESCE(".
+    "NULLIF((SELECT DefaultEvent FROM user WHERE UserID='$userid'), 0), ".
+    "(SELECT Value FROM config WHERE Parameter='default_event'), 0)");
+}
+
+// Out: <option>s for choosing a default event, the archived ones last and gray.
+function default_event_options($selected) {
+  $html = '';
+  $result = sqlquery_checked("SELECT EventID, Event, Active FROM event ORDER BY Active DESC, Event");
+  while ($row = mysqli_fetch_object($result))
+    $html .= '<option class="'.($row->Active ? 'active' : 'inactive').'" value="'.$row->EventID.'"'.
+             ($row->EventID == $selected ? ' selected' : '').'>'.htmlspecialchars($row->Event, ENT_QUOTES).
+             ($row->Active ? '' : ' ('._('archive').')')."</option>\n";
+  return $html;
+}
+
+// The slide option controls, starting from a church's pp_* config settings; a missing or unusable value
+// falls back to the built-in default. Used by pdflayout.php ($values = $_SESSION) and admin_settings.php.
+function slide_option_controls($values) {
+  $maxlines = intval($values['pp_maxlines'] ?? 0);
+  if ($maxlines < 1) $maxlines = 8;
+  $romaji = ($values['pp_romaji'] ?? '') === 'hide' ? 'hide' : 'show';
+  $slidenum = ($values['pp_slidenum'] ?? '') !== '0';
+  $titleslide = ($values['pp_titleslide'] ?? '') === '1';
+  $notes = ($values['pp_notes'] ?? '') !== '0';
+  $notepos = ($values['pp_notepos'] ?? '') === 'inline' ? 'inline' : 'bottom';
+  $credits = ($values['pp_credits'] ?? '') !== '0';
+  $slideshape = ($values['pp_slideshape'] ?? '') === '4:3' ? '4:3' : '16:9';
+?>
+          <div class="side-by-side">
+            <div>
+              <label><?=_('Max lines per slide')?>: <input name="pp_maxlines" value="<?=$maxlines?>" style="width:2em"></label>
+              <h5><?=_('Include')?>:</h5>
+              <div class="indented"><label><input type="checkbox" name="pp_slidenum" value="1"<?=$slidenum ? ' checked' : ''?>><?=_('Slide # (e.g. "[2/5]") after song title')?></label></div>
+              <div class="indented"><label><input type="checkbox" name="pp_titleslide" value="1"<?=$titleslide ? ' checked' : ''?>><?=_('Title slide for each song')?></label></div>
+              <div class="indented"><label><input type="checkbox" id="pp-notes" name="pp_notes" value="1"<?=$notes ? ' checked' : ''?>><?=_('Notes (lines prefaced with "[n]")')?></label>
+                <div class="indented"><label><input type="radio" name="pp_notepos" value="bottom"<?=$notepos === 'bottom' ? ' checked' : ''?>><?=_('After all the lyrics on the slide')?></label></div>
+                <div class="indented"><label><input type="radio" name="pp_notepos" value="inline"<?=$notepos === 'inline' ? ' checked' : ''?>><?=_('Where they are in each section')?></label></div>
+              </div>
+              <div class="indented"><label><input type="checkbox" name="pp_credits" value="1"<?=$credits ? ' checked' : ''?>><?=_('Composer/copyright on each song\'s last slide')?></label></div>
+            </div>
+            <div>
+              <h5><?=_('Romaji (lines prefaced with "[r]")')?>:</h5>
+              <div class="indented"><label><input type="radio" id="ppromaji-show" name="pp_romaji" value="show"<?=$romaji === 'show' ? ' checked' : ''?>><?=_('Show both Japanese and romaji')?></label></div>
+              <div class="indented"><label><input type="radio" id="ppromaji-hide" name="pp_romaji" value="hide"<?=$romaji === 'hide' ? ' checked' : ''?>><?=_('Hide romaji')?></label></div>
+              <br>
+              <h5><?=_('Slide shape')?>:</h5>
+              <div class="indented"><label><input type="radio" name="pp_slideshape" value="16:9"<?=$slideshape === '16:9' ? ' checked' : ''?>><?=_('Widescreen (16:9)')?></label></div>
+              <div class="indented"><label><input type="radio" name="pp_slideshape" value="4:3"<?=$slideshape === '4:3' ? ' checked' : ''?>><?=_('Standard (4:3)')?></label></div>
+            </div>
+          </div>
+<?php
 }
 
 // STUFF THAT GETS RUN RIGHT AWAY

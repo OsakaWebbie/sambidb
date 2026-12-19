@@ -80,7 +80,6 @@ if (!empty($sid)) {  // SongID was passed, so we're editing an existing record
   $rec = mysqli_fetch_object($result);
 } else {
   $rec = (object)[
-    'Title' => '',
     'OrigTitle' => '',
     'AltTitle' => '',
     'OrigLang' => '',
@@ -99,17 +98,12 @@ if (!empty($sid)) {  // SongID was passed, so we're editing an existing record
 }
 
 $isNew = empty($sid);
-// A legacy boolean Audio ('1', before phase0h) has no language; the record's own (a multibyte
-// Title means Japanese) is the best guess.
-$recAudio = array_map(fn($l) => $l !== '' ? $l : (strlen($rec->Title) !== mb_strlen($rec->Title) ? 'jp' : 'en'),
-                      audio_languages($rec->Audio));
+$recAudio = audio_languages($rec->Audio);
 $pageTitle = $isNew ? _('New Song') : sprintf(_('Edit: %s'), d2h($rec->OrigTitle));
 $buttonText = $isNew ? _('Save Song') : _('Save Changes');
 
-// A new song is born with sections; an existing song uses them once converted.
-// Existing songs that still hold only a Lyrics blob keep the (transitional) blob
-// editor until they're converted.
-$useSections = $isNew || song_has_sections($sid);
+// Only a song that still has a Lyrics blob and no sections gets the (transitional) blob editor.
+$useSections = $isNew || trim($rec->Lyrics) === '' || song_has_sections($sid);
 if ($useSections) {
   $sectionTypes = array();
   $tr = sqlquery_checked("SELECT SectionTypeID, LabelEN, LabelJP FROM sectiontype ORDER BY ListOrder");

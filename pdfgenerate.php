@@ -6,7 +6,7 @@ include('transpose.php');
 $tmppath = '/var/www/tmp/';
 $fileroot = CLIENT.'-'.$_SESSION['userid'].'-songs-'.date('His');
 
-$sql = "SELECT * FROM pdfformat WHERE FormatName='".mysqli_real_escape_string($db,urldecode($_GET['formatname']))."'";
+$sql = "SELECT * FROM pdfformat WHERE FormatName='".mysqli_real_escape_string($db,$_GET['formatname'])."'";
 $result = sqlquery_checked($sql);
 if (mysqli_num_rows($result) < 1) die("Format specs not found in database.");
 $format = mysqli_fetch_object($result);
@@ -76,9 +76,10 @@ strrpos($format->LayoutParams,'paper'))) : $format->LayoutParams?>]{geometry}
 \newcommand\Flat{\ensuremath{^{\flat}}}
 \newcommand\Bass[1]{{<?=!empty($_GET['color'])?'\color[rgb]{1,0.5,0.9}':''?>{\kern -0.05ex/\kern -0.1ex}#1}}
 \newcommand\Sup[1]{\textsuperscript{#1}}
+<?php // The indent has to be global: TeX applies it when the paragraph ends, which is after this group has closed. ?>
 \newcommand{\songtitle}[1]{\pagebreak[2]{\color<?=!empty($_GET['color'])?'[rgb]{0,0.3,0.8}':'{black}'?>%
   \fontsize{<?=str_replace(',','}{',$format->TitleSizeSpace)?>}\selectfont<?=$format->TitleStyle?><?php
-  if ($format->TitleHanging!='') echo '\hangpara{'.$format->TitleHanging.'}{1}'; ?>#1<?php
+  if ($format->TitleHanging!='') echo '\hangpara{'.$format->TitleHanging.'}{1}\global\hangindent=\hangindent'; ?>#1<?php
   echo str_repeat('}',substr_count($format->TitleStyle,'{')); ?>}\\}
 \newcommand{\instr}[1]{%
   \nopagebreak[4]{<?=!empty($_GET['color'])?'\color[rgb]{0,0.5,0}':''?>%
@@ -213,7 +214,7 @@ foreach ($steps as $step) {
           continue;
         } else { //we show the romaji line
           if (!$thislineromaji) {
-            echo '\\nopagebreak[4]\\vspace{-'.$format->LyricsParskip.'}\\nopagebreak[4]';  //romaji after non-romaji, so nullify the parskip space
+            echo '\\nopagebreak[4]\\vspace{-\\parskip}\\nopagebreak[4]';  //romaji after non-romaji, so nullify the parskip space
           } else {
             echo '\\nopagebreak[3]';  //not following a non-romaji line, so relax the rule a bit
           }

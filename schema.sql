@@ -100,7 +100,6 @@ CREATE TABLE `pdfformat` (
   `NumColumns` tinyint(3) unsigned NOT NULL DEFAULT 1 COMMENT 'Number of columns in layout',
   `Gutter` tinyint(3) unsigned NOT NULL DEFAULT 0 COMMENT 'Space between columns in mm',
   `TitleSizeSpace` varchar(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '14,16' COMMENT 'Fontsize,Lineheight in points',
-  `TitleAlign` varchar(6) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'left' COMMENT '"left", "center", or "right"',
   `TitleStyle` varchar(100) NOT NULL DEFAULT '' COMMENT 'LaTeX commands',
   `TitleHanging` varchar(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '2em' COMMENT 'Amount of hanging indent - include unit',
   `LyricsSizeSpace` varchar(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '11,12' COMMENT 'Fontsize,Lineheight in points',
@@ -225,4 +224,4 @@ CREATE TABLE `user` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
--- 2026-12-17 11:45:51 UTC
+-- 2026-12-19 15:32:45 UTC

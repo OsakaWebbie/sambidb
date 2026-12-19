@@ -58,7 +58,7 @@ pageheader(_('Search'), 1);
       'recordings, etc.) in it does not give you permission to use that material in ways that violate the copyright. '.
       'Users of the material bear their own responsibility for how they use the information stored here.')?>
 </div>
-<h1><?=(isset($_SESSION['dbtitle']) ? $_SESSION['dbtitle'].': ' : '')._('Search')?></h1>
+<h1><?=(!empty($_SESSION['dbtitle']) ? htmlspecialchars($_SESSION['dbtitle'], ENT_QUOTES).': ' : '')._('Search')?></h1>
 <?php if ($_SESSION['access'] == 0)  echo '<div style="font-weight:bold; margin:10px 20px 10px 0">'.
     _('Your user status is "read-only"; if you need editing privileges, ask the administrator.').'</div>';
 ?>
@@ -101,7 +101,7 @@ pageheader(_('Search'), 1);
   <fieldset>
     <legend style="padding-left:1em;padding-right:1em"><?=_('Search')?></legend>
     <div style="line-height:2em;">
-      <label class="label-n-input"><?=_('Title/Original Title')?>: <input type="text" name="title" style="width:15em"></label>
+      <label class="label-n-input"><?=_('Title (original or translated)')?>: <input type="text" name="title" style="width:15em"></label>
       <label class="label-n-input"><?=_('Lyrics')?>: <input type="text" name="lyrics" style="width:15em"></label>
 
       <label class="label-n-input"><?=_('Tags')?>: <select size="1" name="tagid[]" multiple="multiple" id="tagselect">

@@ -284,7 +284,10 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
       .' change any of those settings to customize your output.')?></p>
     <h4><?=_('How to use')?></h4>
     <p><?=_('When printing the PDF, for best results, turn off any setting that "fits" to the page - set to "actual size".')?></p>
-    <h4><?=_('Contact Karen if you need new/different layout presets.')?></h4>
+<?php if ($_SESSION['access'] > 0) { ?>
+    <h4><?=_('Changing or adding presets')?></h4>
+    <p><?=_('"Edit presets" beside the preset menu opens a page where you can change the presets your church uses, or make new ones.')?></p>
+<?php } ?>
   </div>
   <div class="help" id="pp-help" title="<?=_('How to make slides for PowerPoint or Keynote')?>">
     <p style="font-style: italic; font-size: 0.8rem"><?=_('Drag the title bar to move this help aside; it stays open while you work.')?></p>
@@ -302,7 +305,7 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
     <p><?=_('"Max lines per slide" decides whether several short sections share one slide. A single section is never split between slides,'
       .' so a very long one might overfill a slide by itself. Depending on the type of content and the font sizes your church uses,'
       .' be aware that the same number of lines might fit on one slide but not another.')?></p>
-    <p><?=_('The defaults for all these options come from a configuration made for your church. Contact Karen if they need to be different.')?></p>
+    <p><?=_('The defaults for all these options are set for your church as a whole. An admin user can change them in Admin Settings.')?></p>
     <h4><?=_('How to use')?></h4>
     <p><?=_('Save the .pptx file. It has no design of its own; your church\'s theme supplies every font, color and position.')?></p>
     <p><strong>Keynote:</strong> <?=_('Open the file, choose File > Change Theme, and pick your SambiDB theme.'
@@ -395,11 +398,15 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
 $sql = "SELECT FormatName FROM pdfformat ORDER BY ListOrder";
 if (!$result = mysqli_query($db,$sql)) die("<b>SQL Error ".mysqli_errno($db).": ".mysqli_error($db)."</b><br>($sql)<br>");
 while ($row = mysqli_fetch_object($result)) {
-  echo  "          <option value=\"".$row->FormatName."\">".$row->FormatName."</option>\n";
+  $name = htmlspecialchars($row->FormatName, ENT_QUOTES);
+  echo  "          <option value=\"$name\">$name</option>\n";
 }
 ?>
-        </select></div>
-      </label>
+        </select></label>
+<?php if ($_SESSION['access'] > 0) { ?>
+        <a id="edit-preset" href="pdfformat_edit.php" target="_blank"><?=_('Edit presets')?></a>
+<?php } ?>
+      </div>
       <div class="accordion">
         <h3 style="padding-left:25px;"><?=_('PDF Layout Options')?></h3>
         <div class="adjustments preset-needed">
@@ -464,45 +471,11 @@ while ($row = mysqli_fetch_object($result)) {
       </div>
     </div>
 
-<?php
-// Slide options start from the church's config rows (loaded at login), else the built-in defaults;
-// an unusable value counts as missing.
-$pp_maxlines = intval($_SESSION['pp_maxlines'] ?? 0);
-if ($pp_maxlines < 1) $pp_maxlines = 8;
-$pp_romaji = ($_SESSION['pp_romaji'] ?? '') === 'hide' ? 'hide' : 'show';
-$pp_slidenum = ($_SESSION['pp_slidenum'] ?? '') !== '0';
-$pp_titleslide = ($_SESSION['pp_titleslide'] ?? '') === '1';
-$pp_notes = ($_SESSION['pp_notes'] ?? '') !== '0';
-$pp_notepos = ($_SESSION['pp_notepos'] ?? '') === 'inline' ? 'inline' : 'bottom';
-$pp_credits = ($_SESSION['pp_credits'] ?? '') !== '0';
-$pp_slideshape = ($_SESSION['pp_slideshape'] ?? '') === '4:3' ? '4:3' : '16:9';
-?>
     <div id="powerpoint-controls" class="output-section">
       <div class="accordion">
         <h3 style="padding-left:25px;"><?=_('Slide Options (PowerPoint / Keynote)')?></h3>
         <div class="adjustments">
-          <div class="side-by-side">
-            <div>
-              <label><?=_('Max lines per slide')?>: <input name="pp_maxlines" value="<?=$pp_maxlines?>" style="width:2em"></label>
-              <h5><?=_('Include')?>:</h5>
-              <div class="indented"><label><input type="checkbox" name="pp_slidenum" value="1"<?=$pp_slidenum ? ' checked' : ''?>><?=_('Slide # (e.g. "[2/5]") after song title')?></label></div>
-              <div class="indented"><label><input type="checkbox" name="pp_titleslide" value="1"<?=$pp_titleslide ? ' checked' : ''?>><?=_('Title slide for each song')?></label></div>
-              <div class="indented"><label><input type="checkbox" id="pp-notes" name="pp_notes" value="1"<?=$pp_notes ? ' checked' : ''?>><?=_('Notes (lines prefaced with "[n]")')?></label>
-                <div class="indented"><label><input type="radio" name="pp_notepos" value="bottom"<?=$pp_notepos === 'bottom' ? ' checked' : ''?>><?=_('After all the lyrics on the slide')?></label></div>
-                <div class="indented"><label><input type="radio" name="pp_notepos" value="inline"<?=$pp_notepos === 'inline' ? ' checked' : ''?>><?=_('Where they are in each section')?></label></div>
-              </div>
-              <div class="indented"><label><input type="checkbox" name="pp_credits" value="1"<?=$pp_credits ? ' checked' : ''?>><?=_('Composer/copyright on each song\'s last slide')?></label></div>
-            </div>
-            <div>
-              <h5><?=_('Romaji (lines prefaced with "[r]")')?>:</h5>
-              <div class="indented"><label><input type="radio" id="ppromaji-show" name="pp_romaji" value="show"<?=$pp_romaji === 'show' ? ' checked' : ''?>><?=_('Show both Japanese and romaji')?></label></div>
-              <div class="indented"><label><input type="radio" id="ppromaji-hide" name="pp_romaji" value="hide"<?=$pp_romaji === 'hide' ? ' checked' : ''?>><?=_('Hide romaji')?></label></div>
-              <br>
-              <h5><?=_('Slide shape')?>:</h5>
-              <div class="indented"><label><input type="radio" name="pp_slideshape" value="16:9"<?=$pp_slideshape === '16:9' ? ' checked' : ''?>><?=_('Widescreen (16:9)')?></label></div>
-              <div class="indented"><label><input type="radio" name="pp_slideshape" value="4:3"<?=$pp_slideshape === '4:3' ? ' checked' : ''?>><?=_('Standard (4:3)')?></label></div>
-            </div>
-          </div>
+<?php slide_option_controls($_SESSION); ?>
         </div>
       </div>
       <div>
@@ -568,6 +541,7 @@ $pp_slideshape = ($_SESSION['pp_slideshape'] ?? '') === '4:3' ? '4:3' : '16:9';
   $("#formatname").change(function(e) {
     var preset = $(this).val();
     $("#pdf-controls .adjustments").toggleClass('preset-needed', preset === '');
+    $("#edit-preset").attr("href", "pdfformat_edit.php" + (preset === '' ? '' : '?name=' + encodeURIComponent(preset)));
     if (preset === '') return;
     // Get options based on newly selected format, and change as needed on page
     $.getJSON("pdflayout.php", {

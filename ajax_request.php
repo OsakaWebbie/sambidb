@@ -47,56 +47,6 @@ switch($_REQUEST['action']) {
     }
     break;
 
-  case 'User':
-    // Admin only
-    if ($_SESSION['access'] != 2) {
-      die(json_encode(array('alert' => _('Access denied.'))));
-    }
-    if (isset($_REQUEST['userid']) && $_REQUEST['userid']!="") {
-      $userid = mysqli_real_escape_string($db, $_REQUEST['userid']);
-      $sql = "SELECT user.*, YEAR(LoginTime) loginyear, MAX(LoginTime) loginlast, COUNT(LoginTime) loginnum ".
-             "FROM user LEFT JOIN loginlog ON user.UserID=loginlog.UserID ".
-             "WHERE user.UserID='".$userid."' ".
-             "GROUP BY user.UserID, YEAR(LoginTime) ORDER BY YEAR(LoginTime) DESC";
-      $result = sqlquery_checked($sql);
-      if (mysqli_num_rows($result)>0) {
-        $arr = null;
-        $totalLogins = 0;
-        $yearStats = [];
-        $lastLogin = null;
-
-        while ($row = mysqli_fetch_object($result)) {
-          if ($arr === null) {
-            // Get user data from first row
-            $arr = array('userid' => $row->UserID, 'username' => $row->UserName,
-                         'language' => $row->Language, 'access' => $row->Access);
-            $lastLogin = $row->loginlast;
-          }
-          if ($row->loginyear !== null) {
-            $totalLogins += $row->loginnum;
-            $yearStats[] = $row->loginyear . ": " . $row->loginnum;
-          }
-        }
-
-        // Build login stats string
-        if ($lastLogin === null) {
-          $arr['loginstats'] = _("Never logged in");
-        } else {
-          $loginStats = sprintf(_("Last login: %s"), $lastLogin);
-          $loginStats .= " &bull; " . sprintf(_("Total: %d"), $totalLogins);
-          if (count($yearStats) > 1) {
-            $loginStats .= " (" . implode(", ", $yearStats) . ")";
-          }
-          $arr['loginstats'] = $loginStats;
-        }
-
-        die(json_encode($arr));
-      } else {
-        die(json_encode(array('alert' => _('Record not found.'))));
-      }
-    }
-    break;
-
   case 'HistoryData':
     $eventid = intval($_REQUEST['eventid'] ?? 0);
     if ($eventid < 1) {

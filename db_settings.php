@@ -80,6 +80,7 @@ pageheader(_("Database Settings"), 1);
 }
 /* Browsers default fieldsets to min-width: min-content, so a 20em input would hold them wider than a phone. */
 fieldset { min-width: 0; }
+fieldset select { max-width: 100%; }
 #types { list-style: none; margin: 0.5em 0; padding: 0; max-width: 44em; }
 #types li {
   display: grid; grid-template-columns: 2em 7em 1fr 1fr 3.5em 1.5em; grid-template-areas: "h a en jp n d";
@@ -147,10 +148,28 @@ fieldset { min-width: 0; }
       </div>
     </fieldset></form>
 
+  <div id="event-archive-dialog" title="<?=_("Caution")?>" style="display:none;">
+    <p id="archive-intro"></p>
+    <ul style="margin:0.5em 0 1em 1.5em; list-style:disc">
+      <li id="archive-church"><?=_('the church as a whole')?></li>
+      <li id="archive-users"><?=_('users:')?> <span></span></li>
+    </ul>
+    <p><label><input type="radio" name="archive_defaults" value="change"> <?=_('Change their default event to:')?></label>
+      <select id="archive-event" size="1"></select></p>
+    <p><label><input type="radio" name="archive_defaults" value="keep"> <span id="archive-keep"></span></label></p>
+  </div>
+
   <div id="event-del-dialog" title="<?=_("Caution")?>" style="display:none;">
     <p id="event-del-name" style="font-weight:bold;"></p>
     <p id="event-del-msg"></p>
   </div>
+
+  <!-- PDF LAYOUT PRESETS -->
+
+  <fieldset><legend><?=_("PDF Layout Presets")?></legend>
+    <p><?=_('The presets on the Song Plan page: page size, columns, font sizes and so on for each kind of PDF your church uses.')?></p>
+    <div class="submits"><a href="pdfformat_edit.php" class="ui-button ui-corner-all"><?=_("Edit presets")?></a></div>
+  </fieldset>
 
   <!-- SECTION TYPES -->
 
@@ -185,48 +204,7 @@ fieldset { min-width: 0; }
   </fieldset>
 <?php } // end of if admin > 0 ?>
 
-<?php if ($_SESSION['access'] == 2) { ?>
-  <!-- USERS (admin only) -->
-
-  <form name="userform" id="userform" autocomplete="off">
-    <fieldset><legend><?=_("User Management")?></legend>
-      <p><?=_("Fill in the information to add a new user. Or select an existing user to make changes or delete. NOTE: You cannot see the existing password, but you can enter a new one if the user forgot their password.")?></p>
-      <select id="userid" name="userid" size="1">
-        <option value="new"><?=_("New User...")?></option>
-        <?php
-        $result = sqlquery_checked("SELECT UserID,UserName FROM user ORDER BY UserName");
-        while ($row = mysqli_fetch_object($result))  echo "    <option value=\"".$row->UserID."\">".$row->UserName."</option>\n";
-        ?>
-      </select>
-      <input type="hidden" id="old_userid" name="old_userid" value="">
-      <label class="label-n-input"><?=_("Name")?>: <input type="text"
-                                                          id="username" name="username" style="width:15em" maxlength="100" autocomplete="off"></label>
-      <label class="label-n-input"><?=_("UserID (to log in)")?>: <input type="text"
-                                                                        id="new_userid" name="new_userid" style="width:8em" maxlength="16" autocomplete="off">
-        <span class="comment"><?=_("(max. 16 characters, no spaces)")?></span></label>
-      <label class="label-n-input"><?=_("Language for Interface")?>: <select id="language" name="language" size="1">
-          <option value="en_US"<?php if($_SESSION['lang']=="en_US") echo " selected"; ?>><?= _("English")?></option>
-          <option value="ja_JP"<?php if($_SESSION['lang']=="ja_JP") echo " selected"; ?>><?=_("Japanese")?></option>
-        </select></label>
-      <label class="label-n-input"><?=_("Access Level")?>: <select id="accesslevel" name="accesslevel" size="1">
-          <option value="0"><?=_("Read-only")?></option>
-          <option value="1" selected><?=_("Standard (can edit)")?></option>
-          <option value="2"><?=_("Admin")?></option>
-        </select></label>
-      <label class="label-n-input"><?=_("New Password")?>: <input type="password"
-                                                                  id="new_pw1" name="new_pw1" style="width:10em" autocomplete="new-password">
-        <span class="comment"><?=_("(leave blank if not changing password)")?></span></label>
-      <label class="label-n-input"><?=_("New Password again")?>: <input type="password"
-                                                                        id="new_pw2" name="new_pw2" style="width:10em" autocomplete="new-password"></label>
-      <div id="loginstats" class="comment"></div>
-      <div class="submits">
-        <button type="button" id="user_add_upd" class="ui-button ui-corner-all"><?=_("Add or Update")?></button>
-        <button type="button" id="user_del" class="ui-button ui-corner-all" disabled><?=_("Delete")?></button>
-      </div>
-    </fieldset></form>
-<?php } // end of if admin == 2 ?>
-
-<?php load_scripts(['jquery', 'jqueryui']); ?>
+<?php load_scripts(['jquery', 'jqueryui', 'functions']); ?>
 
 <script type="text/javascript">
 
@@ -236,38 +214,12 @@ fieldset { min-width: 0; }
     // Only block Enter key for text inputs within this page's forms
     if ((evt.keyCode == 13) && (node.type=="text")) {
       var form = node.form || $(node).closest('form')[0];
-      if (form && ["tagform","eventform","userform"].includes(form.id)) {
+      if (form && ["tagform","eventform"].includes(form.id)) {
         return false;
       }
     }
   }
   document.onkeypress = stopRKey;
-
-  function showStatus(msg) {
-    var $s = $('#status-msg');
-    if (!$s.length) $s = $('<div id="status-msg">').appendTo('body');
-    $s.text(msg).fadeIn(100).delay(1500).fadeOut(400);
-  }
-  function selectUpsertOption($select, id, text, extraAttrs) {
-    var $opt = $select.find('option[value="' + id + '"]');
-    if ($opt.length) $opt.text(text);
-    else $opt = $('<option>').val(id).text(text).appendTo($select);
-    if (extraAttrs) $opt.attr(extraAttrs);
-    selectSortOptions($select);
-    $select.val(id);
-  }
-  function selectRemoveOption($select, id) {
-    $select.find('option[value="' + id + '"]').remove();
-    $select.val('new');
-  }
-  function selectSortOptions($select) {
-    var $first = $select.find('option[value="new"]').detach();
-    var opts = $select.find('option').get().sort(function(a, b) {
-      return a.text.localeCompare(b.text);
-    });
-    $select.empty().append($first).append(opts);
-  }
-  function resetEntityForm($select) { $select.val('new').trigger('change'); }
 
   $(document).ready(function(){
 
@@ -373,6 +325,11 @@ fieldset { min-width: 0; }
 
     $('#event_add_upd').click(function() {
       if (validate('event') === false) return;
+      saveEvent('');
+    });
+
+    // defaults: '' at first; after ask_defaults(), 'keep' or the EventID of the new default event
+    function saveEvent(defaults) {
       var $event = $('#event');
       $event.addClass('is-loading');
       $.post('ajax_action.php', {
@@ -380,9 +337,11 @@ fieldset { min-width: 0; }
         eventid: $('#eventid').val(),
         event: $event.val(),
         active: $('#active').is(':checked') ? 1 : 0,
-        remarks: $('#remarks').val()
+        remarks: $('#remarks').val(),
+        defaults: defaults
       }, function(data) {
         $event.removeClass('is-loading');
+        if (data.ask_defaults) { ask_defaults(data.ask_defaults); return; }
         if (data.alert || data.error) { alert(data.alert || data.error); return; }
         selectUpsertOption($('#eventid'), data.eventid, data.event,
                            {'class': data.active ? 'active' : 'inactive'});
@@ -391,6 +350,41 @@ fieldset { min-width: 0; }
       }, 'json').fail(function(jqxhr, textStatus, error) {
         $event.removeClass('is-loading');
       });
+    }
+
+    // The event being archived is somebody's default. who = {church: true/false, users: [names], church_event: EventID}
+    function ask_defaults(who) {
+      $('#archive-intro').text(<?=json_encode(_('"%s" is about to be archived, but it is the default event for:'))?>.replace('%s', $('#event').val()));
+      $('#archive-keep').text(<?=json_encode(_('Leave "%s" as their default event'))?>.replace('%s', $('#event').val()));
+      $('#archive-church').toggle(who.church);
+      $('#archive-users').toggle(who.users.length > 0).find('span').text(who.users.join(', '));
+      var $choices = $('#eventid option.active').not(':selected').clone();
+      $('#archive-event').empty().append($choices).prop('selectedIndex', 0);
+      if ($choices.filter('[value="' + who.church_event + '"]').length) $('#archive-event').val(who.church_event);
+      $('[name=archive_defaults][value=change]').prop('disabled', !$choices.length);
+      $('[name=archive_defaults][value=' + ($choices.length ? 'change' : 'keep') + ']').prop('checked', true);
+      $('#event-archive-dialog').dialog('open');
+    }
+    $('#archive-event').change(function() {
+      $('[name=archive_defaults][value=change]').prop('checked', true);
+    });
+    $('#event-archive-dialog').dialog({
+      autoOpen: false,
+      modal: true,
+      width: Math.min(500, $(window).width() - 40),
+      buttons: [
+        {
+          text: <?=json_encode(_('Save'))?>,
+          click: function() {
+            $(this).dialog('close');
+            saveEvent($('[name=archive_defaults]:checked').val() === 'keep' ? 'keep' : $('#archive-event').val());
+          }
+        },
+        {
+          text: <?=json_encode(_('Cancel'))?>,
+          click: function() { $(this).dialog('close'); }
+        }
+      ]
     });
 
     $('#event_del').click(function() {
@@ -518,87 +512,6 @@ fieldset { min-width: 0; }
       });
     });
 
-    <?php if ($_SESSION['access'] == 2) { ?>
-// AJAX call for Users (admin only)
-    $("#userid").change(function(){
-      if ($("#userid").val() == "new") {
-        $("#username, #new_userid, #old_userid, #new_pw1, #new_pw2").val("");
-        $("#language").val("<?=$_SESSION['lang']?>");
-        $("#accesslevel").val("1");
-        $("#user_del").prop('disabled', true);
-        $("#loginstats").html("");
-      } else {
-        $('#username').addClass('is-loading');
-        $.getJSON("ajax_request.php?action=User&userid="+$('#userid').val())
-            .done(function(data) {
-              $('#username').removeClass('is-loading');
-              if (data.alert) {
-                alert(data.alert);
-              } else {
-                $('#username').val(data.username);
-                $('#new_userid').val(data.userid);
-                $('#old_userid').val(data.userid);
-                $('#language').val(data.language);
-                $('#accesslevel').val(data.access);
-                $("#loginstats").html(data.loginstats);
-                $('#user_del').data('name', data.username).data('userid', data.userid);
-                $("#user_del").prop('disabled', false);
-              }
-            })
-            .fail(function(jqxhr, textStatus, error) {
-              $('#username').removeClass('is-loading');
-            });
-      }
-    });
-    $('#user_add_upd').click(function() {
-      if (validate('user') === false) return;
-      var $username = $('#username');
-      $username.addClass('is-loading');
-      $.post('ajax_action.php', {
-        action:      'UserSave',
-        userid:      $('#userid').val(),
-        new_userid:  $('#new_userid').val(),
-        username:    $username.val(),
-        accesslevel: $('#accesslevel').val(),
-        language:    $('#language').val(),
-        old_userid:  $('#old_userid').val(),
-        new_pw1:     $('#new_pw1').val(),
-        new_pw2:     $('#new_pw2').val()
-      }, function(data) {
-        $username.removeClass('is-loading');
-        if (data.alert || data.error) { alert(data.alert || data.error); return; }
-        var sentOldUserid = $('#old_userid').val();
-        selectUpsertOption($('#userid'), data.userid, data.username);
-        if (sentOldUserid && sentOldUserid !== data.userid) {
-          $('#userid').find('option[value="' + sentOldUserid + '"]').remove();
-        }
-        if (data.sessionUpdated) { window.location.reload(); return; }
-        resetEntityForm($('#userid'));
-        showStatus(data.message);
-      }, 'json').fail(function(jqxhr, textStatus, error) {
-        $username.removeClass('is-loading');
-      });
-    });
-    $('#user_del').click(function() {
-      var name   = $(this).data('name');
-      var userid = $(this).data('userid');
-      if (!confirm('<?=_('Are you sure you want to delete user "%1$s" (UserID: %2$s)?')?>'.replace('%1$s', name).replace('%2$s', userid))) return;
-      var $username = $('#username');
-      $username.addClass('is-loading');
-      $.post('ajax_action.php', {
-        action:     'UserDelete',
-        old_userid: userid
-      }, function(data) {
-        $username.removeClass('is-loading');
-        if (data.alert || data.error) { alert(data.alert || data.error); return; }
-        selectRemoveOption($('#userid'), userid);
-        resetEntityForm($('#userid'));
-        showStatus(data.message);
-      }, 'json').fail(function(jqxhr, textStatus, error) {
-        $username.removeClass('is-loading');
-      });
-    });
-    <?php } ?>
   });
 
   function validate(form) {
@@ -612,21 +525,6 @@ fieldset { min-width: 0; }
       case "event":
         if (document.eventform.event.value == "") {
           alert("<?=_("Event name cannot be blank.")?>");
-          return false;
-        }
-        break;
-      case "user":
-        if (document.userform.username.value == "") {
-          alert("<?=_("User Name cannot be blank.")?>");
-          return false;
-        } else if (document.userform.new_userid.value == "") {
-          alert("<?=_("UserID cannot be blank.")?>");
-          return false;
-        } else if (document.userform.userid.selectedIndex == 0 && document.userform.new_pw1.value == "") {
-          alert("<?=_("You must enter a password for a new user.")?>");
-          return false;
-        } else if (document.userform.new_pw1.value != "" && document.userform.new_pw1.value != document.userform.new_pw2.value) {
-          alert("<?=_("The two password entries do not match.")?>");
           return false;
         }
         break;

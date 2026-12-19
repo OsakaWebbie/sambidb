@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SambiDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 20:04+0900\n"
-"PO-Revision-Date: 2026-12-17 20:04+0900\n"
+"POT-Creation-Date: 2026-12-19 23:25+0900\n"
+"PO-Revision-Date: 2026-12-20 00:31+0900\n"
 "Last-Translator: Karen Ellrick <osakawebbie@gmail.com>\n"
 "Language-Team: Karen Ellrick\n"
 "Language: ja\n"
@@ -29,7 +29,336 @@ msgstr "このエラーが続く場合は、管理者にお問い合わせくだ
 msgid "Login Required"
 msgstr "ログインしてください"
 
-#: ajax_action.php:18
+#: admin_settings.php:9 ajax_action.php:32 ajax_action.php:54
+#: ajax_action.php:73 ajax_action.php:118 ajax_action.php:138
+#: ajax_action.php:357 ajax_action.php:395 db_settings.php:9 event_use.php:153
+#: pdfformat_edit.php:15 pdflayout.php:22 song.php:32 task.php:19 task.php:202
+#: tools/merge_report.php:18
+msgid "Access denied."
+msgstr "アクセスが拒否されました。"
+
+#: admin_settings.php:18 list.php:149
+msgid "ID"
+msgstr "ID"
+
+#: admin_settings.php:19 list.php:163
+msgid "Title (combined)"
+msgstr "曲名（両方）"
+
+#: admin_settings.php:20 edit.php:497 event_use.php:238 list.php:169
+msgid "Original Title"
+msgstr "原曲名"
+
+#: admin_settings.php:21 edit.php:514 event_use.php:239 list.php:176
+msgid "Translated Title"
+msgstr "翻訳曲名"
+
+#: admin_settings.php:22 edit.php:504 list.php:183
+msgid "Original Language"
+msgstr "原曲の言語"
+
+#: admin_settings.php:23 list.php:189 song.php:355
+msgid "In Basket"
+msgstr "かごに入っている"
+
+#: admin_settings.php:24 edit.php:539 event_use.php:128 index.php:118
+#: list.php:198
+msgid "Tempo"
+msgstr "テンポ"
+
+#: admin_settings.php:25 edit.php:523 event_use.php:128 index.php:126
+#: list.php:204 pdflayout.php:149
+msgid "Key"
+msgstr "調"
+
+#: admin_settings.php:26 list.php:215
+msgid "First Line"
+msgstr "最初の行"
+
+#: admin_settings.php:27 list.php:221
+msgid "Last Use"
+msgstr "最新の使用"
+
+#: admin_settings.php:28 list.php:229
+msgid "Uses"
+msgstr "使用数"
+
+#: admin_settings.php:29 edit.php:555 list.php:237
+msgid "Composer"
+msgstr "作曲家"
+
+#: admin_settings.php:30 edit.php:560 list.php:243
+msgid "Copyright"
+msgstr "著作権"
+
+#: admin_settings.php:31 edit.php:590 event_use.php:128 index.php:127
+#: list.php:249 tours.php:363
+msgid "Remarks"
+msgstr "備考"
+
+#: admin_settings.php:32 list.php:269
+msgid "Audio"
+msgstr "オーディオ"
+
+#: admin_settings.php:44
+msgid "Invalid user ID"
+msgstr "無効なユーザーID"
+
+#: admin_settings.php:60 ajax_request.php:26
+msgid "Record not found."
+msgstr "該当する項目は見つかりませんでした。"
+
+#: admin_settings.php:61
+msgid "Never logged in"
+msgstr "ログインしたことがない"
+
+#: admin_settings.php:62
+#, php-format
+msgid "Last login: %s"
+msgstr "最後のログイン：%s"
+
+#: admin_settings.php:62
+#, php-format
+msgid "Total: %d"
+msgstr "合計：%d回"
+
+#: admin_settings.php:76 admin_settings.php:311
+msgid "User Name cannot be blank."
+msgstr "ユーザー名を入力してください。"
+
+#: admin_settings.php:77 admin_settings.php:312
+msgid "UserID cannot be blank."
+msgstr "ユーザーIDを入力してください。"
+
+#: admin_settings.php:79
+msgid ""
+"UserID may only contain letters A-Z, numbers, periods, hyphens and "
+"underscores."
+msgstr "ユーザーIDには半角英数字と記号「.」「-」「_」のみ使用できます。"
+
+#: admin_settings.php:80 admin_settings.php:313
+msgid "You must enter a password for a new user."
+msgstr "新規ユーザーのために、パスワードの入力は必要です。"
+
+#: admin_settings.php:83
+#, php-format
+msgid "UserID '%s' is already in use by %s. Please choose a different UserID."
+msgstr ""
+"ユーザーID「%s」はすでに%sに使用されています。別のユーザーIDを選択してくださ"
+"い。"
+
+#: admin_settings.php:103
+msgid "New user successfully added."
+msgstr "ユーザーを作成しました。"
+
+#: admin_settings.php:103
+msgid "User information successfully updated."
+msgstr "ユーザー情報を変更しました。"
+
+#: admin_settings.php:107
+msgid "You cannot delete your own user."
+msgstr "自分のユーザーを削除できません。"
+
+#: admin_settings.php:109
+msgid "User not found."
+msgstr "ユーザーは見つかりませんでした。"
+
+#: admin_settings.php:110
+msgid "User successfully deleted."
+msgstr "ユーザーを削除しました。"
+
+#: admin_settings.php:126
+msgid "The database title is too long (200 characters maximum)."
+msgstr "データベースのタイトルが長すぎます（最大200文字）。"
+
+#: admin_settings.php:128 ajax_action.php:105 ajax_action.php:133
+#: ajax_request.php:46
+msgid "Event not found."
+msgstr "イベントが見つかりません。"
+
+#: admin_settings.php:134
+msgid "Please choose at least one column."
+msgstr "列を少なくとも1つ選択してください。"
+
+#: admin_settings.php:140
+msgid "Max lines per slide and characters per line must be positive numbers."
+msgstr "1スライドの最大行数と1行の文字数には、正の数を入力してください。"
+
+#: admin_settings.php:163 user_settings.php:17
+msgid "Changes saved."
+msgstr "変更を保存しました。"
+
+#: admin_settings.php:172 admin_settings.php:187 functions.php:161
+msgid "Admin Settings"
+msgstr "管理者設定"
+
+#: admin_settings.php:192
+msgid "User Management"
+msgstr "ユーザー（ログイン）管理"
+
+#: admin_settings.php:193
+msgid ""
+"Fill in the information to add a new user. Or select an existing user to "
+"make changes or delete. NOTE: You cannot see the existing password, but you "
+"can enter a new one if the user forgot their password."
+msgstr ""
+"新規ユーザーを追加するには、情報を入力してください。既存のユーザーを変更また"
+"は削除するには、そのユーザーを選択してください。注：既存のパスワードは表示さ"
+"れませんが、ユーザーがパスワードを忘れた場合は新しいパスワードを入力できま"
+"す。"
+
+#: admin_settings.php:195
+msgid "New User..."
+msgstr "新規ユーザー…"
+
+#: admin_settings.php:202 pdfformat_edit.php:625 song.php:566
+msgid "Name"
+msgstr "名前"
+
+#: admin_settings.php:203
+msgid "UserID (to log in)"
+msgstr "UserID （ログインする時に使う）"
+
+#: admin_settings.php:204
+msgid "(max. 16 characters, no spaces)"
+msgstr "（最大16文字、スペースなし）"
+
+#: admin_settings.php:205
+msgid "Language for Interface"
+msgstr "インタフェースの言語"
+
+#: admin_settings.php:206 db_settings.php:180 edit.php:172 edit.php:509
+#: edit.php:600 event_use.php:129 list.php:181 list.php:266 song.php:381
+#: song.php:470 song.php:551 task.php:117 task.php:121 user_settings.php:55
+msgid "English"
+msgstr "英語"
+
+#: admin_settings.php:207 db_settings.php:180 edit.php:173 edit.php:510
+#: edit.php:600 event_use.php:129 list.php:182 list.php:267 song.php:381
+#: song.php:470 song.php:552 task.php:117 task.php:122 user_settings.php:56
+msgid "Japanese"
+msgstr "日本語"
+
+#: admin_settings.php:209
+msgid "Access Level"
+msgstr "アクセス権限"
+
+#: admin_settings.php:210
+msgid "Read-only"
+msgstr "読み取り専用"
+
+#: admin_settings.php:211
+msgid "Standard (can edit)"
+msgstr "標準（編集可能）"
+
+#: admin_settings.php:212
+msgid "Admin"
+msgstr "管理者"
+
+#: admin_settings.php:214 admin_settings.php:237 user_settings.php:58
+msgid "Default event"
+msgstr "デフォルトのイベント"
+
+#: admin_settings.php:217
+msgid "New Password"
+msgstr "新しいパスワード"
+
+#: admin_settings.php:218
+msgid "(leave blank if not changing password)"
+msgstr "（パスワード変更しない場合、空けておいてください。）"
+
+#: admin_settings.php:219
+msgid "New Password again"
+msgstr "新しいパスワード（確認用）"
+
+#: admin_settings.php:222 db_settings.php:146
+msgid "Add or Update"
+msgstr "追加または更新"
+
+#: admin_settings.php:223 db_settings.php:124 db_settings.php:147
+#: db_settings.php:189 edit.php:699 pdfformat_edit.php:712 song.php:769
+msgid "Delete"
+msgstr "削除"
+
+#: admin_settings.php:227
+msgid ""
+"The settings below apply to everyone. Other users get your changes the next "
+"time they log in."
+msgstr ""
+"以下の設定は全員に適用されます。他のユーザーには、次にログインした時に変更が"
+"反映されます。"
+
+#: admin_settings.php:233
+msgid "General"
+msgstr "全般"
+
+#: admin_settings.php:234
+msgid "Database title"
+msgstr "データベースのタイトル"
+
+#: admin_settings.php:236
+msgid "(shown in browser tabs and on the Search page)"
+msgstr "（ブラウザーのタブと検索ページに表示されます）"
+
+#: admin_settings.php:238 edit.php:138 edit.php:535 edit.php:1534
+#: pdfformat_edit.php:36 pdfformat_edit.php:37 pdfformat_edit.php:38
+#: pdflayout.php:161 pdflayout.php:418 pdflayout.php:438 pdflayout.php:446
+msgid "None"
+msgstr "なし"
+
+#: admin_settings.php:240
+msgid "(for users who have not chosen their own in User Settings)"
+msgstr "（「私のユーザー設定」で自分のイベントを選んでいないユーザー用）"
+
+#: admin_settings.php:241 admin_settings.php:259 admin_settings.php:272
+#: edit.php:103 user_settings.php:61
+msgid "Save Changes"
+msgstr "変更を保存"
+
+#: admin_settings.php:248
+msgid "Default Columns"
+msgstr "初期表示の列"
+
+#: admin_settings.php:249
+msgid ""
+"Choose which columns a list of songs shows at first. (Users can still show "
+"or hide columns on the fly with the list's column selector.)"
+msgstr ""
+"曲の一覧で最初に表示する列を選択してください。（ユーザーは一覧の「表示する列"
+"の選択」で、その場で列を表示したり隠したりできます。）"
+
+#: admin_settings.php:266 pdflayout.php:476
+msgid "Slide Options (PowerPoint / Keynote)"
+msgstr "スライドのオプション（PowerPoint／Keynote）"
+
+#: admin_settings.php:267
+msgid ""
+"Choose how the slide options on the Song Plan page are set at first. (Users "
+"can still change them there each time.)"
+msgstr ""
+"「賛美の流れ」ページのスライドのオプションの初期値を選択してください。（ユー"
+"ザーはそのページで毎回変更できます。）"
+
+#: admin_settings.php:269
+msgid "Characters per line of notes"
+msgstr "補足1行の文字数"
+
+#: admin_settings.php:271
+msgid ""
+"(how many fit on one line of your church's slides, counting each Japanese "
+"character as 2)"
+msgstr "（教会のスライドの1行に入る文字数。日本語の1文字は2文字と数えます）"
+
+#: admin_settings.php:314
+msgid "The two password entries do not match."
+msgstr "入力された二つのパスワードは異なります。"
+
+#: admin_settings.php:337
+#, php-format
+msgid "Are you sure you want to delete user \"%1$s\" (UserID: %2$s)?"
+msgstr "ユーザー「%1$s」（ユーザーID：%2$s）を削除してよろしいですか。"
+
+#: ajax_action.php:25
 #, php-format
 msgid ""
 "The uploaded file was too large. You must upload a file smaller than %s."
@@ -37,116 +366,55 @@ msgstr ""
 "アップロードされたファイルが大きすぎます。%s未満のファイルをアップロードする"
 "必要があります。"
 
-#: ajax_action.php:25 ajax_action.php:47 ajax_action.php:66 ajax_action.php:90
-#: ajax_action.php:109 ajax_action.php:185 ajax_action.php:205
-#: ajax_action.php:426 ajax_action.php:464 ajax_request.php:53
-#: db_settings.php:9 event_use.php:153 pdflayout.php:22 song.php:32 task.php:19
-#: task.php:202 tools/merge_report.php:18
-msgid "Access denied."
-msgstr "アクセスが拒否されました。"
-
-#: ajax_action.php:29 db_settings.php:608 task.php:284
+#: ajax_action.php:36 db_settings.php:521 task.php:284
 msgid "Tag name cannot be blank."
 msgstr "タグ名を入力してください。"
 
-#: ajax_action.php:36 task.php:214
+#: ajax_action.php:43 task.php:214
 msgid "New tag successfully added."
 msgstr "新規タグが正常に追加されました。"
 
-#: ajax_action.php:41
+#: ajax_action.php:48
 msgid "Tag successfully renamed."
 msgstr "タグ名が正常に変更されました。"
 
-#: ajax_action.php:51
+#: ajax_action.php:58
 msgid "Invalid tag ID"
 msgstr "無効なタグID"
 
-#: ajax_action.php:59
+#: ajax_action.php:66
 msgid "Tag successfully deleted."
 msgstr "タグが正常に削除されました。"
 
-#: ajax_action.php:61
+#: ajax_action.php:68
 msgid "Tag not found."
 msgstr "タグが見つかりません。"
 
-#: ajax_action.php:70 db_settings.php:614
+#: ajax_action.php:77 db_settings.php:527
 msgid "Event name cannot be blank."
 msgstr "イベント名を入力してください。"
 
-#: ajax_action.php:79
+#: ajax_action.php:86
 msgid "New event successfully added."
 msgstr "新規イベントが正常に追加されました。"
 
-#: ajax_action.php:84
+#: ajax_action.php:112
 msgid "Event information successfully updated."
 msgstr "イベント情報が正常に更新されました。"
 
-#: ajax_action.php:94
+#: ajax_action.php:122
 msgid "Invalid event ID"
 msgstr "無効なイベントID"
 
-#: ajax_action.php:102
+#: ajax_action.php:131
 msgid "Event successfully deleted."
 msgstr "イベントが正常に削除されました。"
 
-#: ajax_action.php:104 ajax_request.php:46
-msgid "Event not found."
-msgstr "イベントが見つかりません。"
-
-#: ajax_action.php:114 db_settings.php:620
-msgid "User Name cannot be blank."
-msgstr "ユーザー名を入力してください。"
-
-#: ajax_action.php:117 db_settings.php:623
-msgid "UserID cannot be blank."
-msgstr "ユーザーIDを入力してください。"
-
-#: ajax_action.php:120
-msgid ""
-"UserID may only contain letters A-Z, numbers, periods, hyphens and "
-"underscores."
-msgstr "ユーザーIDには半角英数字と記号「.」「-」「_」のみ使用できます。"
-
-#: ajax_action.php:130 db_settings.php:626
-msgid "You must enter a password for a new user."
-msgstr "新規ユーザーのために、パスワードの入力は必要です。"
-
-#: ajax_action.php:136 ajax_action.php:152
-#, php-format
-msgid "UserID '%s' is already in use by %s. Please choose a different UserID."
-msgstr ""
-"ユーザーID「%s」はすでに%sに使用されています。別のユーザーIDを選択してくださ"
-"い。"
-
-#: ajax_action.php:143
-msgid "New user successfully added."
-msgstr "ユーザーを作成しました。"
-
-#: ajax_action.php:177
-msgid "User information successfully updated."
-msgstr "ユーザー情報を変更しました。"
-
-#: ajax_action.php:189
-msgid "Invalid user ID"
-msgstr "無効なユーザーID"
-
-#: ajax_action.php:192
-msgid "You cannot delete your own user."
-msgstr "自分のユーザーを削除できません。"
-
-#: ajax_action.php:198
-msgid "User successfully deleted."
-msgstr "ユーザーを削除しました。"
-
-#: ajax_action.php:200
-msgid "User not found."
-msgstr "ユーザーは見つかりませんでした。"
-
-#: ajax_action.php:222 edit.php:792
+#: ajax_action.php:155 edit.php:786
 msgid "Please choose a type for every section."
 msgstr "すべてのセクションの種類を選択してください。"
 
-#: ajax_action.php:227
+#: ajax_action.php:160
 msgid ""
 "Two sections have the same type and language. Give each a distinct type, or "
 "mark one as an alternate."
@@ -154,7 +422,7 @@ msgstr ""
 "種類と言語が同じセクションが二つあります。それぞれ別の種類にするか、片方を別"
 "バージョンにしてください。"
 
-#: ajax_action.php:234
+#: ajax_action.php:167
 #, php-format
 msgid ""
 "One section is too long (%1$d characters, maximum %2$d). Please shorten it "
@@ -163,55 +431,37 @@ msgstr ""
 "セクションの一つが長すぎます（%1$d文字、最大%2$d文字）。短くするか、分割して"
 "ください。"
 
-#: ajax_action.php:243 edit.php:835
+#: ajax_action.php:176 edit.php:829
 msgid "Remarks is too long (maximum 2000 characters). Please shorten it."
 msgstr "備考が長すぎます。2000文字以内にしてください。"
 
-#: ajax_action.php:248 edit.php:818
+#: ajax_action.php:181 edit.php:812
 msgid "Please choose the original language."
 msgstr "原曲の言語を選択してください。"
 
-#: ajax_action.php:288
+#: ajax_action.php:219
 msgid "The song was not added for some reason."
 msgstr "何らかの理由で曲が追加されませんでした。"
 
-#: ajax_action.php:414
+#: ajax_action.php:345
 msgid "File upload failed."
 msgstr "ファイルのアップロードに失敗しました。"
 
-#: ajax_action.php:430
+#: ajax_action.php:361
 msgid "Invalid song ID."
 msgstr "無効な曲ID"
 
-#: ajax_action.php:442 song.php:800
+#: ajax_action.php:373 song.php:800
 msgid "An arrangement needs at least one section."
 msgstr "構成にはセクションが一つ以上必要です。"
 
-#: ajax_action.php:446 event_use.php:454
+#: ajax_action.php:377 event_use.php:454
 msgid "Untitled"
 msgstr "無題"
 
-#: ajax_action.php:469
+#: ajax_action.php:400
 msgid "Invalid request."
 msgstr "無効なリクエスト"
-
-#: ajax_request.php:26 ajax_request.php:95
-msgid "Record not found."
-msgstr "該当する項目は見つかりませんでした。"
-
-#: ajax_request.php:83
-msgid "Never logged in"
-msgstr "ログインしたことがない"
-
-#: ajax_request.php:85
-#, php-format
-msgid "Last login: %s"
-msgstr "最後のログイン：%s"
-
-#: ajax_request.php:86
-#, php-format
-msgid "Total: %d"
-msgstr "合計：%d回"
 
 #: db_settings.php:19
 #, php-format
@@ -241,15 +491,15 @@ msgstr "セクションタイプ「%s」には英語と日本語の両方の表�
 msgid "Section types saved."
 msgstr "セクションタイプを保存しました。"
 
-#: db_settings.php:73 db_settings.php:104
+#: db_settings.php:73 db_settings.php:105
 msgid "Database Settings"
 msgstr "基本データ設定"
 
-#: db_settings.php:110
+#: db_settings.php:111
 msgid "Tag Management"
 msgstr "タグ管理"
 
-#: db_settings.php:111
+#: db_settings.php:112
 msgid ""
 "Select a tag to rename, and type its new name.&nbsp; Or select &quot;New "
 "Tag&quot; and type a new tag name.  Or select a tag to delete, and press "
@@ -259,28 +509,23 @@ msgstr ""
 "を選択して、新しいタグ名を入力してください。または削除するタグを選択して、"
 "「削除」を押してください。"
 
-#: db_settings.php:113
+#: db_settings.php:114
 msgid "New Tag..."
 msgstr "新規タグ..."
 
-#: db_settings.php:119
+#: db_settings.php:120
 msgid "Tag Name:"
 msgstr "タグ名："
 
-#: db_settings.php:122
+#: db_settings.php:123
 msgid "Add or Rename"
 msgstr "追加または名前変更"
 
-#: db_settings.php:123 db_settings.php:146 db_settings.php:170
-#: db_settings.php:224 edit.php:705 song.php:769
-msgid "Delete"
-msgstr "削除"
-
-#: db_settings.php:130
+#: db_settings.php:131
 msgid "Event Management"
 msgstr "イベント管理"
 
-#: db_settings.php:131
+#: db_settings.php:132
 msgid ""
 "Fill in the information to add a new event.  Or select an event, and modify "
 "its info (name, remarks, and/or active status).  Or select an event to "
@@ -290,35 +535,59 @@ msgstr ""
 "て、その情報（名前、備考、現在開催中かどうか）を変更してください。または削除"
 "するイベントを選択して「削除」をクリックしてください。"
 
-#: db_settings.php:133
+#: db_settings.php:134
 msgid "New Event..."
 msgstr "新規イベント..."
 
-#: db_settings.php:140 event_use.php:217 pdflayout.php:370 task.php:94
+#: db_settings.php:141 event_use.php:217 pdflayout.php:373 task.php:94
 msgid "Event:"
 msgstr "イベント："
 
-#: db_settings.php:141
+#: db_settings.php:142
 msgid "Currently Occurring Event"
 msgstr "現在開催中のイベント"
 
-#: db_settings.php:142
+#: db_settings.php:143
 msgid "Description:"
 msgstr "説明："
 
-#: db_settings.php:145 db_settings.php:223
-msgid "Add or Update"
-msgstr "追加または更新"
-
-#: db_settings.php:150
+#: db_settings.php:151 db_settings.php:162
 msgid "Caution"
 msgstr "注意"
 
-#: db_settings.php:157 tours.php:371
+#: db_settings.php:154
+msgid "the church as a whole"
+msgstr "教会全体"
+
+#: db_settings.php:155
+msgid "users:"
+msgstr "ユーザー："
+
+#: db_settings.php:157
+msgid "Change their default event to:"
+msgstr "デフォルトのイベントの変更先："
+
+#: db_settings.php:169 pdfformat_edit.php:559 pdfformat_edit.php:617
+msgid "PDF Layout Presets"
+msgstr "PDFレイアウトプリセット"
+
+#: db_settings.php:170
+msgid ""
+"The presets on the Song Plan page: page size, columns, font sizes and so on "
+"for each kind of PDF your church uses."
+msgstr ""
+"「賛美の流れ」ページのプリセットです。教会で使うPDFの種類ごとに、用紙サイズ、"
+"段数、文字の大きさなどを設定します。"
+
+#: db_settings.php:171 pdflayout.php:407
+msgid "Edit presets"
+msgstr "プリセットを編集"
+
+#: db_settings.php:176 tours.php:372
 msgid "Section Types"
 msgstr "セクションタイプ"
 
-#: db_settings.php:158
+#: db_settings.php:177
 #, php-format
 msgid ""
 "Edit abbreviations and labels, drag &#9776; to change the order of the Type "
@@ -334,113 +603,55 @@ msgstr ""
 "ると、変更は破棄されます。略称は構成に表示される短いコードで、曲数をクリック"
 "するとその曲の一覧が開きます。"
 
-#: db_settings.php:161
+#: db_settings.php:180
 msgid "Abbreviation"
 msgstr "略称"
 
-#: db_settings.php:161 db_settings.php:208 edit.php:178 edit.php:515
-#: edit.php:606 event_use.php:129 list.php:187 list.php:283 song.php:381
-#: song.php:470 song.php:551 task.php:117 task.php:121 user_settings.php:49
-msgid "English"
-msgstr "英語"
-
-#: db_settings.php:161 db_settings.php:209 edit.php:179 edit.php:516
-#: edit.php:606 event_use.php:129 list.php:188 list.php:284 song.php:381
-#: song.php:470 song.php:552 task.php:117 task.php:122 user_settings.php:50
-msgid "Japanese"
-msgstr "日本語"
-
-#: db_settings.php:161
+#: db_settings.php:180
 msgid "Songs"
 msgstr "曲数"
 
-#: db_settings.php:182
+#: db_settings.php:201
 msgid "Add a Section Type"
 msgstr "セクションタイプを追加"
 
-#: db_settings.php:183 tours.php:444
+#: db_settings.php:202 db_settings.php:377 pdfformat_edit.php:710
+#: pdfformat_edit.php:1110 tours.php:445
 msgid "Save"
 msgstr "保存"
 
-#: db_settings.php:192
-msgid "User Management"
-msgstr "ユーザー（ログイン）管理"
-
-#: db_settings.php:193
-msgid ""
-"Fill in the information to add a new user. Or select an existing user to "
-"make changes or delete. NOTE: You cannot see the existing password, but you "
-"can enter a new one if the user forgot their password."
-msgstr ""
-"新規ユーザーを追加するには、情報を入力してください。既存のユーザーを変更また"
-"は削除するには、そのユーザーを選択してください。注：既存のパスワードは表示さ"
-"れませんが、ユーザーがパスワードを忘れた場合は新しいパスワードを入力できま"
-"す。"
-
-#: db_settings.php:195
-msgid "New User..."
-msgstr "新規ユーザー…"
-
-#: db_settings.php:202 song.php:566
-msgid "Name"
-msgstr "名前"
-
-#: db_settings.php:204
-msgid "UserID (to log in)"
-msgstr "UserID （ログインする時に使う）"
-
-#: db_settings.php:206
-msgid "(max. 16 characters, no spaces)"
-msgstr "（最大16文字、スペースなし）"
-
-#: db_settings.php:207
-msgid "Language for Interface"
-msgstr "インタフェースの言語"
-
-#: db_settings.php:211
-msgid "Access Level"
-msgstr "アクセス権限"
-
-#: db_settings.php:212
-msgid "Read-only"
-msgstr "読み取り専用"
-
-#: db_settings.php:213
-msgid "Standard (can edit)"
-msgstr "標準（編集可能）"
-
-#: db_settings.php:214
-msgid "Admin"
-msgstr "管理者"
-
-#: db_settings.php:216
-msgid "New Password"
-msgstr "新しいパスワード"
-
-#: db_settings.php:218
-msgid "(leave blank if not changing password)"
-msgstr "（パスワード変更しない場合、空けておいてください。）"
-
-#: db_settings.php:219
-msgid "New Password again"
-msgstr "新しいパスワード（確認用）"
-
-#: db_settings.php:354
+#: db_settings.php:306
 #, php-format
 msgid "Are you sure you want to delete tag \"%s\"?"
 msgstr "タグ「%s」を削除してよろしいですか。"
 
-#: db_settings.php:355
+#: db_settings.php:307
 #, php-format
 msgid "It is currently applied to %d songs, which will also lose this tag."
 msgstr "現在このタグは%d曲に付いており、それらの曲からもタグが外れます。"
 
-#: db_settings.php:404 db_settings.php:412
+#: db_settings.php:357
+#, php-format
+msgid "\"%s\" is about to be archived, but it is the default event for:"
+msgstr ""
+"「%s」を過去のイベントにしようとしていますが、次のデフォルトのイベントになっ"
+"ています："
+
+#: db_settings.php:358
+#, php-format
+msgid "Leave \"%s\" as their default event"
+msgstr "「%s」をデフォルトのイベントのままにする"
+
+#: db_settings.php:384 db_settings.php:442 pdfformat_edit.php:1123 song.php:821
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: db_settings.php:398 db_settings.php:406
 #, php-format
 msgid "Are you sure you want to delete event \"%s\"?"
 msgstr "イベント「%s」を削除してよろしいですか。"
 
-#: db_settings.php:406
+#: db_settings.php:400
 #, php-format
 msgid ""
 "This event has usage records for %1$d dates (%2$s), for a total of %3$d song "
@@ -449,22 +660,9 @@ msgstr ""
 "このイベントには%1$dの日付（%2$s）の使用記録があり、曲の使用合計は%3$d回で"
 "す。"
 
-#: db_settings.php:439
+#: db_settings.php:433
 msgid "Yes, delete the event and all usage history"
 msgstr "はい、イベントと使用履歴データを削除します"
-
-#: db_settings.php:448 song.php:821
-msgid "Cancel"
-msgstr "キャンセル"
-
-#: db_settings.php:585
-#, php-format
-msgid "Are you sure you want to delete user \"%1$s\" (UserID: %2$s)?"
-msgstr "ユーザー「%1$s」（ユーザーID：%2$s）を削除してよろしいですか。"
-
-#: db_settings.php:629
-msgid "The two password entries do not match."
-msgstr "入力された二つのパスワードは異なります。"
 
 #: edit.php:24
 msgid "The Key field does not hold a key this app can transpose from."
@@ -496,119 +694,94 @@ msgstr ""
 msgid "Song not found (ID: %s)."
 msgstr "曲が見つかりません。（ID: %s）"
 
-#: edit.php:106 functions.php:140
+#: edit.php:102 functions.php:140
 msgid "New Song"
 msgstr "新規の曲"
 
-#: edit.php:106
+#: edit.php:102
 #, php-format
 msgid "Edit: %s"
 msgstr "「%s」を編集"
 
-#: edit.php:107
+#: edit.php:103
 msgid "Save Song"
 msgstr "新規曲を保存"
 
-#: edit.php:107 user_settings.php:52
-msgid "Save Changes"
-msgstr "変更を保存"
-
-#: edit.php:144 edit.php:541 edit.php:1540 pdflayout.php:161 pdflayout.php:411
-#: pdflayout.php:431 pdflayout.php:439
-msgid "None"
-msgstr "なし"
-
-#: edit.php:145 song.php:438
+#: edit.php:139 song.php:438
 #, php-format
 msgid "%1$d → chords in %2$s"
 msgstr "%1$d → %2$s 調で弾く"
 
-#: edit.php:151 edit.php:513
+#: edit.php:145 edit.php:507
 msgid "Select…"
 msgstr "選択…"
 
-#: edit.php:176
+#: edit.php:170
 msgid "Type"
 msgstr "種類"
 
-#: edit.php:177 event_use.php:128
+#: edit.php:171 event_use.php:128
 msgid "Language"
 msgstr "言語"
 
-#: edit.php:182 edit.php:183
+#: edit.php:176 edit.php:177
 msgid "Alternate"
 msgstr "別バージョン"
 
-#: edit.php:189
+#: edit.php:183
 msgid "Move up"
 msgstr "上へ移動"
 
-#: edit.php:190
+#: edit.php:184
 msgid "Move down"
 msgstr "下へ移動"
 
-#: edit.php:191
+#: edit.php:185
 msgid "Split into two sections at the cursor"
 msgstr "カーソルの位置で二つのセクションに分割"
 
-#: edit.php:191
+#: edit.php:185
 msgid "Split at cursor"
 msgstr "カーソル位置で分割"
 
-#: edit.php:192
+#: edit.php:186
 msgid "Merge this section into the one above it"
 msgstr "このセクションを上のセクションに結合"
 
-#: edit.php:192
+#: edit.php:186
 msgid "Combine with Previous"
 msgstr "前のセクションと結合"
 
-#: edit.php:193 pdflayout.php:97 pdflayout.php:169 pdflayout.php:658
-#: pdflayout.php:676 song.php:779 task.php:367
+#: edit.php:187 pdflayout.php:97 pdflayout.php:169 pdflayout.php:632
+#: pdflayout.php:650 song.php:779 task.php:367
 msgid "Remove"
 msgstr "削除"
 
-#: edit.php:197 edit.php:643
+#: edit.php:191 edit.php:637 pdfformat_edit.php:656
 msgid "Text"
 msgstr "テキスト"
 
-#: edit.php:197 edit.php:643
+#: edit.php:191 edit.php:637
 msgid "Visual"
 msgstr "ビジュアル"
 
-#: edit.php:490
+#: edit.php:484
 msgid "Save & Mark Reviewed"
 msgstr "保存して確認済みにする"
 
-#: edit.php:503 event_use.php:238 list.php:173
-msgid "Original Title"
-msgstr "原曲名"
-
-#: edit.php:504
+#: edit.php:498
 msgid "The title in the language the song was written in"
 msgstr "曲が書かれた言語での曲名"
 
-#: edit.php:510 list.php:189
-msgid "Original Language"
-msgstr "原曲の言語"
-
-#: edit.php:520 event_use.php:239 list.php:181
-msgid "Translated Title"
-msgstr "翻訳曲名"
-
-#: edit.php:521
+#: edit.php:515
 msgid "The title in the other language, if the song has been translated"
 msgstr "曲が翻訳されている場合、もう一方の言語での曲名"
 
-#: edit.php:529 event_use.php:128 index.php:126 list.php:214 pdflayout.php:149
-msgid "Key"
-msgstr "調"
-
-#: edit.php:535 pdflayout.php:159
+#: edit.php:529 pdflayout.php:159
 msgid "Capo"
 msgstr "カポ"
 
-#: edit.php:536
+#: edit.php:530
 msgid ""
 "If guitarists usually play this song with a capo, choose its fret; guitar "
 "chord sheets will then show the chords to play with it. Fill in Key first, "
@@ -618,31 +791,19 @@ msgstr ""
 "ター用コード譜には、カポを付けて弾くコードが表示されます。先に「調」を入力す"
 "ると、各選択肢に何調で弾くかが表示されます。"
 
-#: edit.php:545 event_use.php:128 index.php:118 list.php:207
-msgid "Tempo"
-msgstr "テンポ"
-
-#: edit.php:548 index.php:121
+#: edit.php:542 index.php:121
 msgid "Fast"
 msgstr "速い"
 
-#: edit.php:549 index.php:122
+#: edit.php:543 index.php:122
 msgid "Medium"
 msgstr "中"
 
-#: edit.php:550 index.php:123
+#: edit.php:544 index.php:123
 msgid "Slow"
 msgstr "ゆっくり"
 
-#: edit.php:561 list.php:251
-msgid "Composer"
-msgstr "作曲家"
-
-#: edit.php:566 list.php:258
-msgid "Copyright"
-msgstr "著作権"
-
-#: edit.php:567
+#: edit.php:561
 msgid ""
 "Only the year and the publisher, such as \"1999 Vineyard Songs\". Leave out "
 "\"©\" and \"Copyright\": PDFs and slides add \"©\" themselves. For a song "
@@ -652,22 +813,23 @@ msgstr ""
 "には「©」が自動的に付くので、「©」や「Copyright」は入れないでください。著作権"
 "のない曲には「Public Domain」と入力してください。"
 
-#: edit.php:581
+#: edit.php:575
 msgid "Pattern"
 msgstr "パターン"
 
-#: edit.php:582
+#: edit.php:576
 msgid ""
 "Pattern for PDF/Powerpoint output, e.g. ABABB. Sections in the lyrics are "
 "divided by blank lines."
 msgstr ""
 "PDF・Powerpoint出力用のパターン（例：ABABB、セクションは空行で区切られます）"
 
-#: edit.php:589 edit.php:827 pdflayout.php:428 pdflayout.php:657
+#: edit.php:583 edit.php:821 pdfformat_edit.php:29 pdfformat_edit.php:697
+#: pdflayout.php:435 pdflayout.php:631
 msgid "Instructions"
 msgstr "指示"
 
-#: edit.php:590
+#: edit.php:584
 msgid ""
 "Notes for playing (intro, etc.). Put [brackets] around pattern descriptions "
 "and other text not needed when generating the full arrangement."
@@ -675,11 +837,7 @@ msgstr ""
 "イントロなど。フルパターンで出力する時に不要なパターン指示やその他のテキスト"
 "は［角括弧］で囲んでください。"
 
-#: edit.php:596 event_use.php:128 index.php:127 list.php:265 tours.php:362
-msgid "Remarks"
-msgstr "備考"
-
-#: edit.php:597
+#: edit.php:591
 msgid ""
 "Notes and references, such as albums, videos, sheet music, web pages, and "
 "comments about the audio recordings"
@@ -687,25 +845,25 @@ msgstr ""
 "メモや参照資料：アルバム、動画、楽譜、ウェブページ、オーディオ録音についての"
 "備考など"
 
-#: edit.php:602
+#: edit.php:596
 msgid "Upload Audio"
 msgstr "オーディオファイルをアップロード"
 
-#: edit.php:603
+#: edit.php:597
 #, php-format
 msgid "MP3 format only; maximum file size: %s"
 msgstr "MP3形式のみ、%s 以下のファイルサイズ"
 
-#: edit.php:612
+#: edit.php:606
 msgid "(Already uploaded. Choose a file only to replace it.)"
 msgstr ""
 "（アップロード済みです。置き換える場合のみファイルを選択してください。）"
 
-#: edit.php:621
+#: edit.php:615
 msgid "Transpose whole song to different key:"
 msgstr "曲全体を別の調に移調："
 
-#: edit.php:622
+#: edit.php:616
 msgid ""
 "Rewrites the chords and the Key in this form. Nothing is stored until you "
 "save, so you can look it over first, or leave without saving."
@@ -713,39 +871,39 @@ msgstr ""
 "このフォーム内のコードと調を書き換えます。保存するまでは何も記録されないの"
 "で、先に確認することも、保存せずに離れることもできます。"
 
-#: edit.php:629 tours.php:358
+#: edit.php:623 tours.php:359
 msgid "Transpose"
 msgstr "移調"
 
-#: edit.php:640 edit.php:798 tours.php:316
+#: edit.php:634 edit.php:792 tours.php:317
 msgid "Sections"
 msgstr "セクション"
 
-#: edit.php:643
+#: edit.php:637
 msgid "Switch all to:"
 msgstr "すべて切り替え："
 
-#: edit.php:654
+#: edit.php:648
 msgid "Add Section"
 msgstr "セクションを追加"
 
-#: edit.php:659 edit.php:825
+#: edit.php:653 edit.php:819
 msgid "Lyrics & Chords"
 msgstr "歌詞とコード"
 
-#: edit.php:672
+#: edit.php:666
 msgid "Lyrics & Chords Help"
 msgstr "歌詞とコードのヘルプ"
 
-#: edit.php:674
+#: edit.php:668
 msgid "Visual view"
 msgstr "ビジュアル表示"
 
-#: edit.php:674
+#: edit.php:668
 msgid "chords are shown above the lyrics"
 msgstr "コードが歌詞の上に表示されます"
 
-#: edit.php:676
+#: edit.php:670
 msgid ""
 "Click a character to put a chord above it. Type the chord, or pick one from "
 "the list: chords already used in this song, then common chords for the "
@@ -755,13 +913,13 @@ msgstr ""
 "ら選んでください。リストには、この曲で使用済みのコード、続いて曲の調でよく使"
 "うコードが並びます。"
 
-#: edit.php:677
+#: edit.php:671
 msgid "To change or delete a chord, click the chord or the character below it."
 msgstr ""
 "コードを変更・削除するには、そのコードまたはその下の文字をクリックしてくださ"
 "い。"
 
-#: edit.php:678
+#: edit.php:672
 #, php-format
 msgid ""
 "To move a chord, click it and use %1$s and %2$s to shift it one character "
@@ -770,7 +928,7 @@ msgstr ""
 "コードを移動するには、コードをクリックし、%1$s と %2$s で1文字ずつ左右にずら"
 "してください。"
 
-#: edit.php:679
+#: edit.php:673
 #, php-format
 msgid ""
 "Click %s at the end of a line to correct its words. The chords stay with "
@@ -779,7 +937,7 @@ msgstr ""
 "行末の %s をクリックすると、その行の歌詞を修正できます。コードは元の音節に付"
 "いたままです。"
 
-#: edit.php:680
+#: edit.php:674
 msgid ""
 "Click R at the start of a line to mark it as Japanese lyrics written in "
 "romaji."
@@ -787,21 +945,21 @@ msgstr ""
 "行頭の R をクリックすると、その行をローマ字で書かれた日本語の歌詞として指定で"
 "きます。"
 
-#: edit.php:681
+#: edit.php:675
 msgid "To add or remove lines, or to split a section, switch to Text."
 msgstr ""
 "行の追加・削除やセクションの分割をするには、テキスト表示に切り替えてくださ"
 "い。"
 
-#: edit.php:683
+#: edit.php:677
 msgid "Text view"
 msgstr "テキスト表示"
 
-#: edit.php:683
+#: edit.php:677
 msgid "for typing or pasting lyrics"
 msgstr "歌詞の入力や貼り付け用"
 
-#: edit.php:685
+#: edit.php:679
 msgid ""
 "Chords go in [square brackets] just before the syllable where the chord is "
 "played:"
@@ -809,7 +967,7 @@ msgstr ""
 "コードを入力するには、一緒に歌う最初の音節の直前に入れて［角括弧］で囲んでく"
 "ださい。例："
 
-#: edit.php:687
+#: edit.php:681
 msgid ""
 "If a kanji character represents multiple syllables and the chord is not "
 "played with the first one, you can use spaces to control the location:"
@@ -817,12 +975,12 @@ msgstr ""
 "漢字が複数の音節を表す場合で、コードが最初の音節ではないときは、スペースで位"
 "置を調整できます。例："
 
-#: edit.php:689
+#: edit.php:683
 msgid "To indicate Japanese lyrics written in romaji, start the line with [r]:"
 msgstr ""
 "日本語の歌詞をローマ字で書く場合は、行の先頭に[r]を入れてください。例："
 
-#: edit.php:691
+#: edit.php:685
 msgid ""
 "To add a note for worshippers, such as a Bible verse or a short translation, "
 "start the line with [n]. A notes line has no chords:"
@@ -830,36 +988,36 @@ msgstr ""
 "聖書の箇所や簡単な訳など、会衆向けの補足を加えるには、行の先頭に[n]を入れてく"
 "ださい。補足の行にはコードを付けられません。例："
 
-#: edit.php:699
+#: edit.php:693
 msgid "chord"
 msgstr "コード"
 
-#: edit.php:700 tours.php:556
+#: edit.php:694 tours.php:557
 msgid "OK"
 msgstr "OK"
 
-#: edit.php:703
+#: edit.php:697
 msgid "Move left"
 msgstr "左へ移動"
 
-#: edit.php:704
+#: edit.php:698
 msgid "Move right"
 msgstr "右へ移動"
 
-#: edit.php:774
+#: edit.php:768
 msgid "A \"[\" bracket is opened but never closed."
 msgstr "「[」に対応する「]」が抜けています。"
 
-#: edit.php:775
+#: edit.php:769
 msgid "A closing \"]\" has no matching \"[\"."
 msgstr "「]」に対応する「[」が抜けています。"
 
-#: edit.php:776
+#: edit.php:770
 #, php-format
 msgid "Problem with the brackets in %1$s, line %2$s:"
 msgstr "%1$s の %2$s 行目の角括弧に問題があります："
 
-#: edit.php:801
+#: edit.php:795
 msgid ""
 "One section is too long ({COUNT} characters, maximum 3000). Please shorten "
 "it or split it."
@@ -867,19 +1025,19 @@ msgstr ""
 "セクションの一つが長すぎます（{COUNT}文字、最大3000文字）。短くするか、分割し"
 "てください。"
 
-#: edit.php:813
+#: edit.php:807
 msgid "Please enter the title!"
 msgstr "タイトルを入力してください！"
 
-#: edit.php:830
+#: edit.php:824
 msgid "Instructions is too long (maximum 250 characters). Please shorten it."
 msgstr "指示が長すぎます。250文字以内にしてください。"
 
-#: edit.php:843
+#: edit.php:837
 msgid "Only MP3 files can be accepted for audio."
 msgstr "オーディオファイルはMP3形式のみ受け付けます。"
 
-#: edit.php:848 edit.php:1491
+#: edit.php:842 edit.php:1485
 #, php-format
 msgid ""
 "The selected file is too large (%1$s, limit: %2$s). Please choose a smaller "
@@ -888,7 +1046,7 @@ msgstr ""
 "選択されたファイルが大きすぎます（%1$s、上限：%2$s）。より小さいファイルを選"
 "んでください。"
 
-#: edit.php:863
+#: edit.php:857
 msgid ""
 "Pattern letter {LETTER} (and any higher letters) refers to a section that "
 "doesn't exist. The Lyrics have only {COUNT} section(s) (separated by blank "
@@ -898,15 +1056,15 @@ msgstr ""
 "ています。歌詞にはセクションが {COUNT} 個しかありません（空行またはダッシュで"
 "区切られます）。パターンを修正するか、セクションを追加してください。"
 
-#: edit.php:889
+#: edit.php:883
 msgid "Switch to Text view to split a section."
 msgstr "セクションを分割するには、テキスト表示に切り替えてください。"
 
-#: edit.php:890
+#: edit.php:884
 msgid "Bracket problem on this line - fix it in the Text view"
 msgstr "この行の角括弧に問題があります - テキスト表示で修正してください"
 
-#: edit.php:891
+#: edit.php:885
 msgid ""
 "[Brackets] on a notes line are left out of every output - use parentheses in "
 "the Text view"
@@ -914,19 +1072,19 @@ msgstr ""
 "補足の行の［角括弧］はすべての出力から省かれます - テキスト表示で（丸括弧）を"
 "使ってください"
 
-#: edit.php:892
+#: edit.php:886
 msgid "Romaji line"
 msgstr "ローマ字の行"
 
-#: edit.php:893
+#: edit.php:887
 msgid "Notes line"
 msgstr "補足の行"
 
-#: edit.php:894
+#: edit.php:888
 msgid "Edit the words on this line"
 msgstr "この行の歌詞を編集"
 
-#: edit.php:1303
+#: edit.php:1297
 #, php-format
 msgid ""
 "This section is in %d usage records and will be taken out of them. Remove it?"
@@ -934,35 +1092,35 @@ msgstr ""
 "このセクションは%d件の使用記録に含まれていて、そこからも外されます。削除しま"
 "すか？"
 
-#: edit.php:1605
+#: edit.php:1599
 msgid "Transpose failed. Please try again or check with the administrator."
 msgstr ""
 "移調に失敗しました。もう一度お試しいただくか、管理者にお問い合わせください。"
 
-#: edit.php:1624
+#: edit.php:1618
 msgid "Saving..."
 msgstr "保存中..."
 
-#: edit.php:1643
+#: edit.php:1637
 msgid "Saved."
 msgstr "保存しました。"
 
-#: edit.php:1655
+#: edit.php:1649
 #, php-format
 msgid "Upload failed. The file may exceed the %s limit."
 msgstr ""
 "アップロードに失敗しました。ファイルが%sの上限を超えている可能性があります。"
 
-#: edit.php:1656 song.php:808 song.php:861
+#: edit.php:1650 song.php:808 song.php:861
 msgid "Save failed. Please try again or check with the administrator."
 msgstr ""
 "保存に失敗しました。もう一度お試しいただくか、管理者にお問い合わせください。"
 
-#: event_use.php:126 list.php:166
+#: event_use.php:126 pdfformat_edit.php:25
 msgid "Title"
 msgstr "曲名"
 
-#: event_use.php:127 list.php:311
+#: event_use.php:127 list.php:191
 msgid "Check/uncheck all"
 msgstr "全部にチェックを付ける"
 
@@ -978,7 +1136,7 @@ msgstr "曲使用の表"
 msgid "Select an event..."
 msgstr "イベントを選択..."
 
-#: event_use.php:227 list.php:122
+#: event_use.php:227 functions.php:633 list.php:124
 msgid "archive"
 msgstr "過去"
 
@@ -1010,7 +1168,7 @@ msgstr "（曲・言語のみ）"
 msgid "Song (Count)"
 msgstr "曲名（使用数）"
 
-#: event_use.php:515 list.php:319
+#: event_use.php:515 list.php:128
 msgid "Update basket according to checkboxes"
 msgstr "チェックボックスに合わせてかごを更新する"
 
@@ -1067,61 +1225,9 @@ msgstr "含む必要"
 msgid "Must Not<br>Include"
 msgstr "含んでは<br>ならない"
 
-#: flextable.php:629
+#: flextable.php:66
 msgid "Column Selector"
 msgstr "表示する列の選択"
-
-#: flextable.php:633 list.php:310
-msgid "Basket"
-msgstr "かご"
-
-#: flextable.php:635
-msgid "Add to Basket"
-msgstr "かごに入れる"
-
-#: flextable.php:636
-msgid "Remove from Basket"
-msgstr "かごから外す"
-
-#: flextable.php:637
-msgid "Set Basket to these only"
-msgstr "Set Basket to these only (unused)"
-
-#: flextable.php:640
-msgid "Go to Batch Processing page with these entries preselected"
-msgstr "Go to Batch Processing page with these entries preselected (unused)"
-
-#: flextable.php:640
-msgid "To Batch Processing"
-msgstr "To Batch Processing (unused)"
-
-#: flextable.php:646
-msgid "Download CSV"
-msgstr "CSVをダウンロード"
-
-#: flextable.php:666
-msgid "Check All"
-msgstr "全部にチェックを付ける"
-
-#: flextable.php:667
-msgid "Save Checkbox Changes"
-msgstr "チェックボックスの変更を保存"
-
-#: flextable.php:901 flextable.php:1012
-msgid "Show More Records"
-msgstr "もっと表示"
-
-#: flextable.php:977
-msgid "[Read more]"
-msgstr "[続きを読む]"
-
-#: flextable.php:978
-msgid "[Close]"
-msgstr "[閉じる]"
-
-#: flextable.php:1006
-msgid "Show Fewer Records"
-msgstr "表示を減らす"
 
 #: functions.php:33
 #, php-format
@@ -1185,21 +1291,77 @@ msgstr "(SQL直接実行)"
 msgid "User"
 msgstr "ユーザー"
 
-#: functions.php:159 user_settings.php:37 user_settings.php:39
+#: functions.php:159 user_settings.php:43 user_settings.php:45
 msgid "User Settings"
 msgstr "私のユーザー設定"
 
-#: functions.php:160
+#: functions.php:162
 msgid "Log Out"
 msgstr "ログアウト"
 
-#: functions.php:193
+#: functions.php:195
 msgid ""
 "Something went wrong. Please try again, and let the developer know if it "
 "keeps happening."
 msgstr ""
 "問題が発生しました。もう一度お試しください。繰り返し起こる場合は開発者にお知"
 "らせください。"
+
+#: functions.php:652
+msgid "Max lines per slide"
+msgstr "1スライドの最大行数"
+
+#: functions.php:653
+msgid "Include"
+msgstr "含める"
+
+#: functions.php:654
+msgid "Slide # (e.g. \"[2/5]\") after song title"
+msgstr "曲名の後のスライド番号（例「[2/5]」）"
+
+#: functions.php:655
+msgid "Title slide for each song"
+msgstr "各曲のタイトルスライド"
+
+#: functions.php:656 pdfformat_edit.php:47 pdflayout.php:326 pdflayout.php:430
+msgid "Notes (lines prefaced with \"[n]\")"
+msgstr "補足（[n]で始まる行）"
+
+#: functions.php:657
+msgid "After all the lyrics on the slide"
+msgstr "スライドのすべての歌詞の後"
+
+#: functions.php:658
+msgid "Where they are in each section"
+msgstr "各セクション内の元の位置"
+
+#: functions.php:660
+msgid "Composer/copyright on each song's last slide"
+msgstr "各曲の最後のスライドに作曲者・著作権"
+
+#: functions.php:663 pdfformat_edit.php:699 pdflayout.php:425
+msgid "Romaji (lines prefaced with \"[r]\")"
+msgstr "ローマ字（[r]で始まる行）"
+
+#: functions.php:664
+msgid "Show both Japanese and romaji"
+msgstr "日本語とローマ字の両方を表示"
+
+#: functions.php:665 pdfformat_edit.php:40 pdflayout.php:427
+msgid "Hide romaji"
+msgstr "ローマ字を非表示"
+
+#: functions.php:667
+msgid "Slide shape"
+msgstr "スライドの形"
+
+#: functions.php:668
+msgid "Widescreen (16:9)"
+msgstr "ワイド画面（16:9）"
+
+#: functions.php:669
+msgid "Standard (4:3)"
+msgstr "標準（4:3）"
 
 #: guides.php:35
 msgid ""
@@ -1260,14 +1422,14 @@ msgid "Clear filters"
 msgstr "フィルターを解除"
 
 #: index.php:104
-msgid "Title/Original Title"
-msgstr "曲名／原曲名"
+msgid "Title (original or translated)"
+msgstr "曲名（原曲名または翻訳曲名）"
 
-#: index.php:105
+#: index.php:105 pdfformat_edit.php:26
 msgid "Lyrics"
 msgstr "歌詞"
 
-#: index.php:107 song.php:505 tours.php:458
+#: index.php:107 song.php:505 tours.php:459
 msgid "Tags"
 msgstr "タグ"
 
@@ -1287,7 +1449,7 @@ msgstr "フィルターを無視"
 msgid "Search!"
 msgstr "検索！"
 
-#: index.php:164 pdflayout.php:372 pdflayout.php:393 task.php:120
+#: index.php:164 pdflayout.php:375 pdflayout.php:396 task.php:120
 msgid "Select..."
 msgstr "選択…"
 
@@ -1359,59 +1521,336 @@ msgstr "この検索では曲が見つかりませんでした。"
 msgid "Search Results"
 msgstr "検索の結果"
 
-#: list.php:111
+#: list.php:113
 #, php-format
 msgid "%d songs in Basket"
 msgstr "かごに入っている%d曲"
 
-#: list.php:113
+#: list.php:115
 #, php-format
 msgid "%d songs of these criteria:"
 msgstr "この条件の結果（%d曲）："
 
-#: list.php:125
+#: list.php:127
 #, php-format
 msgid "Show usage history for: %s"
 msgstr "%sの使用履歴を表示"
 
-#: list.php:150
-msgid "ID"
-msgstr "ID"
+#: list.php:190
+msgid "Basket"
+msgstr "かご"
 
-#: list.php:196 song.php:355
-msgid "In Basket"
-msgstr "かごに入っている"
-
-#: list.php:226
-msgid "First Line"
-msgstr "最初の行"
-
-#: list.php:233
-msgid "Last Use"
-msgstr "最新の使用"
-
-#: list.php:242
-msgid "Uses"
-msgstr "使用数"
-
-#: list.php:286
-msgid "Audio"
-msgstr "オーディオ"
-
-#: list.php:293
+#: list.php:275
 msgid "Go to task page with this list in this order"
 msgstr "この順番で作業ページへ移動"
 
-#: list.php:347 song.php:620
+#: list.php:311 song.php:620
 msgid "Error updating basket."
 msgstr "かごの更新中にエラーが発生しました。"
+
+#: pdfformat_edit.php:27 song.php:372
+msgid "Romaji"
+msgstr "ローマ字"
+
+#: pdfformat_edit.php:28 song.php:375
+msgid "Notes"
+msgstr "補足"
+
+#: pdfformat_edit.php:30 pdfformat_edit.php:698 pdflayout.php:441
+#: pdflayout.php:649
+msgid "Copyright info"
+msgstr "作曲者・著作権"
+
+#: pdfformat_edit.php:35 pdfformat_edit.php:645
+msgid "Left"
+msgstr "左"
+
+#: pdfformat_edit.php:35
+msgid "Center"
+msgstr "中央"
+
+#: pdfformat_edit.php:35 pdfformat_edit.php:646
+msgid "Right"
+msgstr "右"
+
+#: pdfformat_edit.php:37 pdflayout.php:436
+msgid "Short (omit \"[text in brackets]\")"
+msgstr "簡略版（[角括弧内のテキスト]を省略）"
+
+#: pdfformat_edit.php:37 pdflayout.php:437
+msgid "Long (include \"[text]\")"
+msgstr "完全版（[角括弧内のテキスト]も含む）"
+
+#: pdfformat_edit.php:38 pdflayout.php:442
+msgid "Before lyrics, one line"
+msgstr "歌詞の前、一行"
+
+#: pdfformat_edit.php:38 pdflayout.php:443
+msgid "Before lyrics, two lines"
+msgstr "歌詞の前、二行"
+
+#: pdfformat_edit.php:39 pdflayout.php:444
+msgid "After lyrics, one line"
+msgstr "歌詞の後、一行"
+
+#: pdfformat_edit.php:39 pdflayout.php:445
+msgid "After lyrics, two lines"
+msgstr "歌詞の後、二行"
+
+#: pdfformat_edit.php:40 pdflayout.php:426
+msgid "Show all lines, but omit chords on romaji"
+msgstr "全行を表示するが、ローマ字行に付くコードは省略"
+
+#: pdfformat_edit.php:41 pdflayout.php:428
+msgid "Show <em>only</em> romaji (in sections that have it)"
+msgstr "ローマ字<strong>のみ</strong>を表示（ローマ字があるセクションのみ）"
+
+#: pdfformat_edit.php:41 pdflayout.php:429
+msgid "Show all content"
+msgstr "すべての内容を表示"
+
+#: pdfformat_edit.php:44 pdflayout.php:421
+msgid "Include \"[key]\" after titles"
+msgstr "曲名の後に [調] を含む"
+
+#: pdfformat_edit.php:45 pdflayout.php:274 song.php:369
+msgid "Chords"
+msgstr "コード"
+
+#: pdfformat_edit.php:46 pdflayout.php:422
+msgid "Use capo settings (guitar chord sheet)"
+msgstr "カポ設定を使用（ギター用コード譜）"
+
+#: pdfformat_edit.php:48 pdflayout.php:464
+msgid "Use Color"
+msgstr "カラーを使用"
+
+#: pdfformat_edit.php:97 pdfformat_edit.php:628
+msgid "Page"
+msgstr "ページ"
+
+#: pdfformat_edit.php:135 pdfformat_edit.php:681
+msgid "Spacing"
+msgstr "間隔"
+
+#: pdfformat_edit.php:143 pdfformat_edit.php:693
+msgid "Starting options"
+msgstr "オプションの初期値"
+
+#: pdfformat_edit.php:204 pdfformat_edit.php:805
+msgid "Please enter a name for the preset."
+msgstr "プリセットの名前を入力してください。"
+
+#: pdfformat_edit.php:205
+msgid "The name is too long (100 characters maximum)."
+msgstr "名前が長すぎます（最大100文字）。"
+
+#: pdfformat_edit.php:207
+msgid ""
+"This preset is no longer in the database. Reload the page to see the current "
+"ones."
+msgstr ""
+"このプリセットはもうデータベースにありません。ページを再読み込みすると、現在"
+"のプリセットが表示されます。"
+
+#: pdfformat_edit.php:209
+#, php-format
+msgid "There is already a preset named \"%s\"."
+msgstr "「%s」という名前のプリセットがすでにあります。"
+
+#: pdfformat_edit.php:224
+msgid "Preset saved."
+msgstr "プリセットを保存しました。"
+
+#: pdfformat_edit.php:229
+msgid "Preset deleted."
+msgstr "プリセットを削除しました。"
+
+#: pdfformat_edit.php:235
+msgid "Order saved."
+msgstr "順番を保存しました。"
+
+#: pdfformat_edit.php:619
+msgid "Preset"
+msgstr "プリセット"
+
+#: pdfformat_edit.php:620
+msgid "Change the order"
+msgstr "順番を変更"
+
+#: pdfformat_edit.php:626
+msgid "(to copy a preset, change its name and click \"Save as New\")"
+msgstr ""
+"（プリセットをコピーするには、名前を変えて「新規として保存」をクリックしてく"
+"ださい）"
+
+#: pdfformat_edit.php:630
+msgid "Paper"
+msgstr "用紙"
+
+#: pdfformat_edit.php:634
+msgid "Custom size"
+msgstr "サイズを指定"
+
+#: pdfformat_edit.php:637
+msgid "Portrait"
+msgstr "縦"
+
+#: pdfformat_edit.php:638
+msgid "Landscape"
+msgstr "横"
+
+#: pdfformat_edit.php:640
+msgid "Width"
+msgstr "幅"
+
+#: pdfformat_edit.php:641
+msgid "Height"
+msgstr "高さ"
+
+#: pdfformat_edit.php:644
+msgid "Margins"
+msgstr "余白"
+
+#: pdfformat_edit.php:647
+msgid "Top"
+msgstr "上"
+
+#: pdfformat_edit.php:648
+msgid "Bottom"
+msgstr "下"
+
+#: pdfformat_edit.php:651
+msgid "Columns"
+msgstr "段数"
+
+#: pdfformat_edit.php:652
+msgid "Space between columns"
+msgstr "段の間隔"
+
+#: pdfformat_edit.php:657
+msgid ""
+"Chords are printed in bold at the size of the lyrics. Romaji has its own "
+"size and style only when its chords are omitted; otherwise it looks like the "
+"lyrics. One em is the width of one Japanese character."
+msgstr ""
+"コードは歌詞と同じ大きさの太字になります。ローマ字独自のサイズとスタイルが使"
+"われるのは、ローマ字のコードを省略する場合だけです。それ以外は歌詞と同じにな"
+"ります。1emは日本語1文字分の幅です。"
+
+#: pdfformat_edit.php:658
+msgid "Indent of wrapped <br>lines (em)"
+msgstr "折り返した行の<br>字下げ（em）"
+
+#: pdfformat_edit.php:660 pdfformat_edit.php:669
+msgid "Size (pt)"
+msgstr "サイズ（pt）"
+
+#: pdfformat_edit.php:660 pdfformat_edit.php:670
+msgid "Line height (pt)"
+msgstr "行の高さ（pt）"
+
+#: pdfformat_edit.php:660 pdfformat_edit.php:671
+msgid "Bold"
+msgstr "太字"
+
+#: pdfformat_edit.php:660 pdfformat_edit.php:672
+msgid "Italic"
+msgstr "斜体"
+
+#: pdfformat_edit.php:661 pdfformat_edit.php:674
+msgid "Alignment"
+msgstr "配置"
+
+#: pdfformat_edit.php:683
+msgid "Extra space between lines"
+msgstr "行間に追加する空き"
+
+#: pdfformat_edit.php:684
+msgid "Between songs"
+msgstr "曲と曲の間"
+
+#: pdfformat_edit.php:685
+msgid "Vertical gap"
+msgstr "縦の空き"
+
+#: pdfformat_edit.php:686
+msgid "New column"
+msgstr "新しい段"
+
+#: pdfformat_edit.php:687
+msgid "New page"
+msgstr "新しいページ"
+
+#: pdfformat_edit.php:694
+msgid ""
+"Choosing this preset on the Song Plan page sets the PDF Layout Options this "
+"way. (Users can still change them there each time.)"
+msgstr ""
+"「賛美の流れ」ページでこのプリセットを選ぶと、PDFレイアウトオプションがこのよ"
+"うに設定されます。（ユーザーはそのページで毎回変更できます。）"
+
+#: pdfformat_edit.php:696 pdflayout.php:417
+msgid "Song numbering"
+msgstr "曲の通し番号"
+
+#: pdfformat_edit.php:711
+msgid "Save as New"
+msgstr "新規として保存"
+
+#: pdfformat_edit.php:717
+msgid "Preview"
+msgstr "プレビュー"
+
+#: pdfformat_edit.php:720
+msgid ""
+"Sample songs. In the real PDF, lines, columns and pages may break in "
+"different places."
+msgstr ""
+"サンプルの曲です。実際のPDFでは、行・段・ページの区切りの位置が異なる場合があ"
+"ります。"
+
+#: pdfformat_edit.php:724
+msgid "Order of the presets"
+msgstr "プリセットの順番"
+
+#: pdfformat_edit.php:725
+msgid "Drag &#9776; to change the order of the preset menus."
+msgstr "&#9776; をドラッグすると、プリセットのメニューの順番を変更できます。"
+
+#: pdfformat_edit.php:750
+msgid "New Preset..."
+msgstr "新規プリセット..."
+
+#: pdfformat_edit.php:767
+#, php-format
+msgid ""
+"This preset has special settings that this page cannot show (%s). They stay "
+"as they are unless you change those fields."
+msgstr ""
+"このプリセットには、このページで表示できない特別な設定があります（%s）。該当"
+"する欄を変更しない限り、そのまま保たれます。"
+
+#: pdfformat_edit.php:798
+#, php-format
+msgid "Please enter a number from %1$s to %2$s."
+msgstr "%1$sから%2$sまでの数字を入力してください。"
+
+#: pdfformat_edit.php:826
+msgid "Discard your unsaved changes?"
+msgstr "保存していない変更を破棄しますか？"
+
+#: pdfformat_edit.php:852
+#, php-format
+msgid "Delete the preset \"%s\"?"
+msgstr "プリセット「%s」を削除しますか？"
 
 #: pdfgenerate.php:38
 #, php-format
 msgid "%1$s, capo %2$d"
 msgstr "%1$s、カポ %2$d"
 
-#: pdfgenerate.php:315 pdfgenerate.php:323
+#: pdfgenerate.php:316 pdfgenerate.php:324
 msgid ""
 "Failed to create the PDF. Please send the following text to the developer."
 msgstr "PDFの作成に失敗しました。次のテキストを開発者に送ってください。"
@@ -1425,7 +1864,7 @@ msgstr "この曲はこのままでは記録できません：%s"
 msgid "Song Plan"
 msgstr "賛美の流れ"
 
-#: pdflayout.php:93 pdflayout.php:657 pdflayout.php:675
+#: pdflayout.php:93 pdflayout.php:631 pdflayout.php:649
 msgid "Turn output on or off"
 msgstr "出力のオン・オフを切り替え"
 
@@ -1445,18 +1884,18 @@ msgstr "含まれていないセクションを追加"
 msgid "How to make a PDF for printing or tablet"
 msgstr "印刷やタブレット用のPDFの作り方"
 
-#: pdflayout.php:263 pdflayout.php:290
+#: pdflayout.php:263 pdflayout.php:293
 msgid ""
 "Drag the title bar to move this help aside; it stays open while you work."
 msgstr ""
 "タイトルバーをドラッグすると、このヘルプを脇へ移動できます。開いたまま作業で"
 "きます。"
 
-#: pdflayout.php:264 pdflayout.php:291
+#: pdflayout.php:264 pdflayout.php:294
 msgid "Sections and order"
 msgstr "セクションと順番"
 
-#: pdflayout.php:265 pdflayout.php:292
+#: pdflayout.php:265 pdflayout.php:295
 msgid ""
 "Drag sections (or even whole songs) into the order you want. Hover over any "
 "section to see the complete content."
@@ -1464,7 +1903,7 @@ msgstr ""
 "セクション（または曲全体）をお好みの順番にドラッグしてください。どのセクショ"
 "ンでもカーソルを合わせると全内容が表示されます。"
 
-#: pdflayout.php:267 pdflayout.php:294
+#: pdflayout.php:267 pdflayout.php:297
 #, php-format
 msgid ""
 "Click %1$s to duplicate an item, %2$s to delete it, or %3$s to disable an "
@@ -1473,7 +1912,7 @@ msgstr ""
 "%1$s をクリックすると項目を複製、%2$s をクリックすると削除、%3$s をクリックす"
 "ると削除せずに一時的に無効にできます。"
 
-#: pdflayout.php:272 pdflayout.php:299
+#: pdflayout.php:272 pdflayout.php:302
 #, php-format
 msgid ""
 "Click %s on a song to add back any of its sections that are not in the list."
@@ -1490,10 +1929,6 @@ msgstr ""
 "セクションをダブルクリックすると、そこから新しい段が始まります（1段組みのレイ"
 "アウトでは新しいページ）。区切りの位置には黒い線が表示されます。もう一度ダブ"
 "ルクリックすると解除されます。"
-
-#: pdflayout.php:274 song.php:369
-msgid "Chords"
-msgstr "コード"
 
 #: pdflayout.php:276
 #, php-format
@@ -1534,7 +1969,7 @@ msgstr ""
 "レイアウトオプション」をクリックし、設定を変更して出力をカスタマイズできま"
 "す。"
 
-#: pdflayout.php:285 pdflayout.php:306
+#: pdflayout.php:285 pdflayout.php:309
 msgid "How to use"
 msgstr "使い方"
 
@@ -1546,24 +1981,31 @@ msgstr ""
 "PDFを印刷する際は、より良い結果のために、ページに「合わせる」設定をオフにし、"
 "「実際のサイズ」に設定してください。"
 
-#: pdflayout.php:287
-msgid "Contact Karen if you need new/different layout presets."
-msgstr ""
-"レイアウトプリセットの変更や新規作成が必要な場合はカレンにご連絡ください。"
+#: pdflayout.php:288
+msgid "Changing or adding presets"
+msgstr "プリセットの変更・追加"
 
 #: pdflayout.php:289
+msgid ""
+"\"Edit presets\" beside the preset menu opens a page where you can change "
+"the presets your church uses, or make new ones."
+msgstr ""
+"プリセットのメニューの横にある「プリセットを編集」をクリックすると、教会で使"
+"うプリセットを変更したり、新しく作ったりできるページが開きます。"
+
+#: pdflayout.php:292
 msgid "How to make slides for PowerPoint or Keynote"
 msgstr "PowerPointやKeynote用スライドの作り方"
 
-#: pdflayout.php:300
+#: pdflayout.php:303
 msgid "(Chords are never used for slides.)"
 msgstr "（スライドではコードは使用されません。）"
 
-#: pdflayout.php:301 tours.php:266
+#: pdflayout.php:304 tours.php:267
 msgid "Slide Options"
 msgstr "スライドのオプション"
 
-#: pdflayout.php:302
+#: pdflayout.php:305
 msgid ""
 "\"Max lines per slide\" decides whether several short sections share one "
 "slide. A single section is never split between slides, so a very long one "
@@ -1577,15 +2019,15 @@ msgstr ""
 "た、内容の種類や教会で使うフォントの大きさによって、同じ行数でも収まるスライ"
 "ドと収まらないスライドがあることにご注意ください。"
 
-#: pdflayout.php:305
+#: pdflayout.php:308
 msgid ""
-"The defaults for all these options come from a configuration made for your "
-"church. Contact Karen if they need to be different."
+"The defaults for all these options are set for your church as a whole. An "
+"admin user can change them in Admin Settings."
 msgstr ""
-"これらのオプションの初期値は、教会ごとに用意された設定から読み込まれます。変"
-"更が必要な場合はカレンにご連絡ください。"
+"これらのオプションの初期値は、教会全体で設定されています。管理者は「管理者設"
+"定」で変更できます。"
 
-#: pdflayout.php:307
+#: pdflayout.php:310
 msgid ""
 "Save the .pptx file. It has no design of its own; your church's theme "
 "supplies every font, color and position."
@@ -1593,7 +2035,7 @@ msgstr ""
 ".pptxファイルを保存します。このファイル自体にはデザインがなく、フォント・色・"
 "配置はすべて教会のテーマで決まります。"
 
-#: pdflayout.php:308
+#: pdflayout.php:311
 msgid ""
 "Open the file, choose File > Change Theme, and pick your SambiDB theme. "
 "Untick \"Keep your style changes\" every time; otherwise the slides keep the "
@@ -1603,7 +2045,7 @@ msgstr ""
 "毎回「スタイルの変更を保持」のチェックを外してください。外さないと、スライド"
 "はファイルの飾りのない見た目のままになります。"
 
-#: pdflayout.php:310
+#: pdflayout.php:313
 msgid ""
 "Open the file, choose Design > Themes (the More arrow) > Browse for Themes, "
 "and pick your SambiDB theme (any PowerPoint file with the applicable "
@@ -1613,11 +2055,11 @@ msgstr ""
 "で、SambiDB用のテーマ（該当するレイアウトがあるPowerPointファイルなら何でも"
 "可）を選びます。"
 
-#: pdflayout.php:313
+#: pdflayout.php:316
 msgid "Setting up the theme (once)"
 msgstr "テーマの準備（最初に一度だけ）"
 
-#: pdflayout.php:314
+#: pdflayout.php:317
 msgid ""
 "Make a SambiDB theme with a slide layout named exactly \"Lyrics\", and if "
 "you use title slides, a second one named \"Song Title\". In PowerPoint it "
@@ -1630,7 +2072,7 @@ msgstr ""
 "テーション（.pptx）なら何でも使えます。Keynoteでは、「ファイル」>「テーマを保"
 "存」>「テーマセレクタに追加」で保存すると、「テーマを変更」に表示されます。"
 
-#: pdflayout.php:317
+#: pdflayout.php:320
 msgid ""
 "\"Lyrics\": the title box shows the song title (and slide number if that "
 "option is used). The body text box holds everything else, at these text "
@@ -1639,27 +2081,23 @@ msgstr ""
 "「Lyrics」：タイトルの枠には曲名（スライド番号を含める設定の場合は、スライド"
 "番号も）が入ります。本文の枠には、それ以外のすべてが次のレベルで入ります："
 
-#: pdflayout.php:320
+#: pdflayout.php:323
 msgid "English lyrics"
 msgstr "英語の歌詞"
 
-#: pdflayout.php:321
+#: pdflayout.php:324
 msgid "Japanese lyrics"
 msgstr "日本語の歌詞"
 
-#: pdflayout.php:322
+#: pdflayout.php:325
 msgid "Romaji, and the blank line between two sections"
 msgstr "ローマ字と、2つのセクションの間の空行"
 
-#: pdflayout.php:323 pdflayout.php:423 pdflayout.php:490
-msgid "Notes (lines prefaced with \"[n]\")"
-msgstr "補足（[n]で始まる行）"
-
-#: pdflayout.php:324
+#: pdflayout.php:327
 msgid "Composer/copyright"
 msgstr "作曲者・著作権"
 
-#: pdflayout.php:326
+#: pdflayout.php:329
 msgid ""
 "\"Song Title\" (if used): a body text box only, with the title at level 1 "
 "and, when both titles are shown, the translated title at level 2. In "
@@ -1671,16 +2109,16 @@ msgstr ""
 "アウトのタイトルのプレースホルダーを削除してください。非表示にするだけでは不"
 "十分です。"
 
-#: pdflayout.php:329
+#: pdflayout.php:332
 msgid "Style each level (font, size, color, spacing) in the layouts."
 msgstr ""
 "各レベルのスタイル（フォント、サイズ、色、間隔）は、レイアウトで設定します。"
 
-#: pdflayout.php:330
+#: pdflayout.php:333
 msgid "Starter files"
 msgstr "スターターファイル"
 
-#: pdflayout.php:331
+#: pdflayout.php:334
 msgid ""
 "Instead of starting from scratch or from an existing presentation, you can "
 "use a starter file that already has the two layouts and levels set up, then "
@@ -1692,7 +2130,7 @@ msgstr ""
 "ることもできます。お使いのソフトと画面の形（16:9または4:3）に合うものを選んで"
 "ください。"
 
-#: pdflayout.php:335
+#: pdflayout.php:338
 #, php-format
 msgid ""
 "Starter for %1$s16:9%3$s or %2$s4:3%3$s. Change the design in View > Slide "
@@ -1701,7 +2139,7 @@ msgstr ""
 "スターターは%1$s16:9用%3$sと%2$s4:3用%3$sがあります。「表示」>「スライド マス"
 "ター」でデザインを変えて保存すると、そのファイルがテーマになります。"
 
-#: pdflayout.php:342
+#: pdflayout.php:345
 #, php-format
 msgid ""
 "Starter for %1$s16:9%3$s or %2$s4:3%3$s (its line spacing is set for how "
@@ -1715,195 +2153,83 @@ msgstr ""
 "示」>「スライドレイアウトを編集」で変えてから、「ファイル」>「テーマを保存」>"
 "「テーマセレクタに追加」を選びます。"
 
-#: pdflayout.php:351
+#: pdflayout.php:354
 msgid "Help for PDFs"
 msgstr "PDF作成のヘルプ"
 
-#: pdflayout.php:352
+#: pdflayout.php:355
 msgid "Help for Slides"
 msgstr "スライド作成のヘルプ"
 
-#: pdflayout.php:382 task.php:107
+#: pdflayout.php:385 task.php:107
 msgid "Date Used:"
 msgstr "使用日："
 
-#: pdflayout.php:385
+#: pdflayout.php:388
 msgid "Save as song usage"
 msgstr "曲の使用記録を保存"
 
-#: pdflayout.php:386
+#: pdflayout.php:389
 msgid "Song usage saved."
 msgstr "曲の使用記録を保存しました。"
 
-#: pdflayout.php:391
+#: pdflayout.php:394
 msgid "PDF Layout Preset"
 msgstr "PDFレイアウトプリセット"
 
-#: pdflayout.php:404 tours.php:213
+#: pdflayout.php:411 tours.php:214
 msgid "PDF Layout Options"
 msgstr "PDFレイアウトオプション"
 
-#: pdflayout.php:407
+#: pdflayout.php:414
 msgid "Content Settings"
 msgstr "コンテンツ設定"
 
-#: pdflayout.php:410
-msgid "Song numbering"
-msgstr "曲の通し番号"
-
-#: pdflayout.php:414
-msgid "Include \"[key]\" after titles"
-msgstr "曲名の後に [調] を含む"
-
-#: pdflayout.php:415
-msgid "Use capo settings (guitar chord sheet)"
-msgstr "カポ設定を使用（ギター用コード譜）"
-
-#: pdflayout.php:418 pdflayout.php:497
-msgid "Romaji (lines prefaced with \"[r]\")"
-msgstr "ローマ字（[r]で始まる行）"
-
-#: pdflayout.php:419
-msgid "Show all lines, but omit chords on romaji"
-msgstr "全行を表示するが、ローマ字行に付くコードは省略"
-
-#: pdflayout.php:420 pdflayout.php:499
-msgid "Hide romaji"
-msgstr "ローマ字を非表示"
-
-#: pdflayout.php:421
-msgid "Show <em>only</em> romaji (in sections that have it)"
-msgstr "ローマ字<strong>のみ</strong>を表示（ローマ字があるセクションのみ）"
-
-#: pdflayout.php:422
-msgid "Show all content"
-msgstr "すべての内容を表示"
-
-#: pdflayout.php:429
-msgid "Short (omit \"[text in brackets]\")"
-msgstr "簡略版（[角括弧内のテキスト]を省略）"
-
-#: pdflayout.php:430
-msgid "Long (include \"[text]\")"
-msgstr "完全版（[角括弧内のテキスト]も含む）"
-
-#: pdflayout.php:434 pdflayout.php:675
-msgid "Copyright info"
-msgstr "作曲者・著作権"
-
-#: pdflayout.php:435
-msgid "Before lyrics, one line"
-msgstr "歌詞の前、一行"
-
-#: pdflayout.php:436
-msgid "Before lyrics, two lines"
-msgstr "歌詞の前、二行"
-
-#: pdflayout.php:437
-msgid "After lyrics, one line"
-msgstr "歌詞の後、一行"
-
-#: pdflayout.php:438
-msgid "After lyrics, two lines"
-msgstr "歌詞の後、二行"
-
-#: pdflayout.php:442
+#: pdflayout.php:449
 msgid "All-section actions"
 msgstr "全セクションへの一括操作"
 
-#: pdflayout.php:444
+#: pdflayout.php:451
 msgid "Disable all chords"
 msgstr "コードすべて無効"
 
-#: pdflayout.php:445
+#: pdflayout.php:452
 msgid "Enable all chords"
 msgstr "コードすべて有効"
 
-#: pdflayout.php:446
+#: pdflayout.php:453
 msgid "Re-enable all output"
 msgstr "すべての出力を有効に戻す"
 
-#: pdflayout.php:450
+#: pdflayout.php:457
 msgid "PDF Settings"
 msgstr "PDF設定"
 
-#: pdflayout.php:451
+#: pdflayout.php:458
 msgid "Override paper size (optional)"
 msgstr "プリセットの用紙サイズを上書き（任意）"
 
-#: pdflayout.php:457
-msgid "Use Color"
-msgstr "カラーを使用"
-
-#: pdflayout.php:462
+#: pdflayout.php:469
 msgid "Generate PDF"
 msgstr "PDFを作成"
 
 #: pdflayout.php:482
-msgid "Slide Options (PowerPoint / Keynote)"
-msgstr "スライドのオプション（PowerPoint／Keynote）"
-
-#: pdflayout.php:486
-msgid "Max lines per slide"
-msgstr "1スライドの最大行数"
-
-#: pdflayout.php:487
-msgid "Include"
-msgstr "含める"
-
-#: pdflayout.php:488
-msgid "Slide # (e.g. \"[2/5]\") after song title"
-msgstr "曲名の後のスライド番号（例「[2/5]」）"
-
-#: pdflayout.php:489
-msgid "Title slide for each song"
-msgstr "各曲のタイトルスライド"
-
-#: pdflayout.php:491
-msgid "After all the lyrics on the slide"
-msgstr "スライドのすべての歌詞の後"
-
-#: pdflayout.php:492
-msgid "Where they are in each section"
-msgstr "各セクション内の元の位置"
-
-#: pdflayout.php:494
-msgid "Composer/copyright on each song's last slide"
-msgstr "各曲の最後のスライドに作曲者・著作権"
-
-#: pdflayout.php:498
-msgid "Show both Japanese and romaji"
-msgstr "日本語とローマ字の両方を表示"
-
-#: pdflayout.php:501
-msgid "Slide shape"
-msgstr "スライドの形"
-
-#: pdflayout.php:502
-msgid "Widescreen (16:9)"
-msgstr "ワイド画面（16:9）"
-
-#: pdflayout.php:503
-msgid "Standard (4:3)"
-msgstr "標準（4:3）"
-
-#: pdflayout.php:509
 msgid "Generate slides (.pptx)"
 msgstr "スライドを作成（.pptx）"
 
-#: pdflayout.php:564 pdflayout.php:821
+#: pdflayout.php:537 pdflayout.php:795
 msgid "Please select a layout preset first."
 msgstr "まず「PDFレイアウトプリセット」を選択してください。"
 
-#: pdflayout.php:783
+#: pdflayout.php:757
 msgid "There is already a song session for this event and date. Replace it?"
 msgstr "このイベントと日付には、すでに曲の使用記録があります。置き換えますか？"
 
-#: pdflayout.php:798
+#: pdflayout.php:772
 msgid "Please select an event."
 msgstr "イベントを選択してください。"
 
-#: pdflayout.php:803 task.php:145
+#: pdflayout.php:777 task.php:145
 msgid "Date is invalid."
 msgstr "日付は正しくありません。"
 
@@ -1933,15 +2259,7 @@ msgstr "クリックで切り替え"
 msgid "Show:"
 msgstr "表示："
 
-#: song.php:372
-msgid "Romaji"
-msgstr "ローマ字"
-
-#: song.php:375
-msgid "Notes"
-msgstr "補足"
-
-#: song.php:378 tours.php:429
+#: song.php:378 tours.php:430
 msgid "Alternates"
 msgstr "別バージョン"
 
@@ -1999,7 +2317,7 @@ msgstr ""
 "きます（例：英語のみ、二か国語）。礼拝の曲を準備するとき、デフォルト（★）の構"
 "成が最初に選ばれます。"
 
-#: song.php:493 tours.php:327 tours.php:449
+#: song.php:493 tours.php:328 tours.php:450
 msgid "Arrangements"
 msgstr "構成"
 
@@ -2308,7 +2626,7 @@ msgstr ""
 "いくつかの曲が見つかる程度に広い条件で一つか二つの欄に入力し、[[検索！]]をク"
 "リックしてください。"
 
-#: tours.php:71 tours.php:176
+#: tours.php:71 tours.php:177
 msgid "Which event?"
 msgstr "どのイベントですか？"
 
@@ -2368,34 +2686,34 @@ msgstr ""
 "回数で並べ替えます。二つ目の列でも並べ替えるには、Shiftキーを押しながらその見"
 "出しをクリックしてください。"
 
-#: tours.php:91
+#: tours.php:92
 msgid "Pick some songs"
 msgstr "曲を選ぶ"
 
-#: tours.php:92
+#: tours.php:93
 #, php-format
 msgid "Tick the Basket box for a few songs you might use, such as \"%1$s\"."
 msgstr ""
 "「%1$s」など、使えそうな曲をいくつか選び、「かご」欄にチェックを入れてくださ"
 "い。"
 
-#: tours.php:93
+#: tours.php:94
 msgid "the first one"
 msgstr "最初の曲"
 
-#: tours.php:94
+#: tours.php:95
 msgid "Tick a few boxes, then click [[Next]]."
 msgstr "いくつかチェックを入れてから、[[次へ]]をクリックしてください。"
 
-#: tours.php:96
+#: tours.php:97
 msgid "Tick at least one box first."
 msgstr "先に、少なくとも一つチェックを入れてください。"
 
-#: tours.php:98
+#: tours.php:99
 msgid "Put them in your Basket"
 msgstr "かごに入れる"
 
-#: tours.php:99
+#: tours.php:100
 msgid ""
 "Ticking only marks them. This button puts them in your Basket, and the count "
 "in the menu goes up."
@@ -2403,15 +2721,15 @@ msgstr ""
 "チェックを入れただけでは、印が付くだけです。このボタンで曲がかごに入り、メ"
 "ニューの数が増えます。"
 
-#: tours.php:100
+#: tours.php:101
 msgid "Click [[Update basket according to checkboxes]]."
 msgstr "[[チェックボックスに合わせてかごを更新する]]をクリックしてください。"
 
-#: tours.php:103
+#: tours.php:104
 msgid "Other ways to the Basket"
 msgstr "かごに入れるほかの方法"
 
-#: tours.php:104
+#: tours.php:105
 msgid ""
 "You can also add a song to the Basket from its own page, with the button at "
 "the top, or take songs from a past song session: in the Song Use Chart, "
@@ -2423,11 +2741,11 @@ msgstr ""
 "い曲にチェックを入れてください。何度でも検索し直せます。かごはそのたびに更新"
 "されます。"
 
-#: tours.php:107
+#: tours.php:108
 msgid "Your Basket goes with you"
 msgstr "かごの中身は残ります"
 
-#: tours.php:108
+#: tours.php:109
 msgid ""
 "The Basket keeps its songs while you search again, open songs, or come back "
 "another day."
@@ -2435,17 +2753,17 @@ msgstr ""
 "検索し直しても、曲を開いても、別の日に戻ってきても、かごの曲はそのまま残りま"
 "す。"
 
-#: tours.php:109
+#: tours.php:110
 msgid "Hover over (or tap) Basket/Tasks, then click Tasks."
 msgstr ""
 "「かご/作業」にマウスを合わせて（またはタップして）から、「曲の作業」をクリッ"
 "クしてください。"
 
-#: tours.php:112
+#: tours.php:113
 msgid "Ready to plan"
 msgstr "準備を始めましょう"
 
-#: tours.php:113
+#: tours.php:114
 msgid ""
 "These are the songs in your Basket, ready for planning: putting them in "
 "order, choosing arrangements, and making a PDF or slides."
@@ -2453,11 +2771,11 @@ msgstr ""
 "かごの中の曲です。ここから準備ができます。曲の順番を決め、構成を選び、PDFやス"
 "ライドを作ります。"
 
-#: tours.php:120
+#: tours.php:121
 msgid "Plan the song session and save it"
 msgstr "賛美の流れを準備して保存する"
 
-#: tours.php:121
+#: tours.php:122
 msgid ""
 "Put the songs in your Basket in order, choose arrangements, adjust the "
 "sections, and save the plan as song usage."
@@ -2465,11 +2783,11 @@ msgstr ""
 "かごの曲を並べ、構成を選び、セクションを調整して、その流れを曲の使用記録とし"
 "て保存します。"
 
-#: tours.php:128
+#: tours.php:129
 msgid "Plan the song session"
 msgstr "賛美の流れの準備"
 
-#: tours.php:129
+#: tours.php:130
 msgid ""
 "You'll put the songs in your Basket in order, choose an arrangement for "
 "each, adjust the sections, and record the plan as song usage. Once it's "
@@ -2479,11 +2797,11 @@ msgstr ""
 "記録として保存します。保存しておけば、後であなたや他のユーザーがそこからPDFや"
 "スライドを作れます。"
 
-#: tours.php:132
+#: tours.php:133
 msgid "Put the songs in order"
 msgstr "曲を並べる"
 
-#: tours.php:133
+#: tours.php:134
 msgid ""
 "Drag ☰ to put the songs in the order you'll sing them. Duplicate (the copy "
 "icon) is for a song sung twice, and Remove (✕) takes a song out of this "
@@ -2493,19 +2811,19 @@ msgstr ""
 "製」（コピーのアイコン）を使います。「削除」（✕）でこの一覧から曲を外しても、"
 "その曲はかごに残ります。"
 
-#: tours.php:136
+#: tours.php:137
 msgid "On to the song plan"
 msgstr "「賛美の流れ」へ"
 
-#: tours.php:137
+#: tours.php:138
 msgid "Click [[Prepare Song Plan]]."
 msgstr "[[賛美の流れを準備]]をクリックしてください。"
 
-#: tours.php:140
+#: tours.php:141
 msgid "Choose arrangements"
 msgstr "構成を選ぶ"
 
-#: tours.php:141
+#: tours.php:142
 msgid ""
 "Each song starts with its default arrangement, the one marked ★ on the "
 "song's page. Pick another if you'll sing it differently, such as English "
@@ -2515,18 +2833,18 @@ msgstr ""
 "英語だけなど、違う歌い方をする場合は別の構成を選んでください。まだ構成がない"
 "曲では、各セクションが一回ずつになります。"
 
-#: tours.php:142
+#: tours.php:143
 msgid ""
 "Click [[Go to Song Plan]]. It opens in a new tab, and the guide goes with it."
 msgstr ""
 "[[「賛美の流れ」へ進む]]をクリックしてください。新しいタブで開き、ガイドもそ"
 "ちらへ移ります。"
 
-#: tours.php:145
+#: tours.php:146
 msgid "The song plan"
 msgstr "賛美の流れ"
 
-#: tours.php:146
+#: tours.php:147
 msgid ""
 "Each song is listed with its sections, in the order of the arrangement you "
 "chose. The code that starts each line is the section's type, with its "
@@ -2538,21 +2856,21 @@ msgstr ""
 "と、セクション全体が表示されます。☰ をドラッグすると、セクションや曲全体を移"
 "動できます。"
 
-#: tours.php:149
+#: tours.php:150
 msgid "Repeat or remove"
 msgstr "繰り返す・外す"
 
-#: tours.php:150
+#: tours.php:151
 msgid ""
 "Duplicate (the copy icon) repeats a section, and Remove (✕) takes it out."
 msgstr ""
 "「複製」（コピーのアイコン）でセクションを繰り返し、「削除」（✕）で外します。"
 
-#: tours.php:153
+#: tours.php:154
 msgid "Bring sections back"
 msgstr "セクションを戻す"
 
-#: tours.php:154
+#: tours.php:155
 msgid ""
 "Removed something by mistake, or want a section the arrangement leaves out, "
 "such as the other language? The + on the song adds the missing sections at "
@@ -2564,11 +2882,11 @@ msgstr ""
 "その曲の最後に追加されるので、ドラッグして正しい位置に移します。+ は足りない"
 "ものがあるときだけ表示されます。"
 
-#: tours.php:157
+#: tours.php:158
 msgid "Record the plan"
 msgstr "流れを記録する"
 
-#: tours.php:158
+#: tours.php:159
 msgid ""
 "The plan goes into the Song Use Chart and each song's history. If a session "
 "is already recorded for that event and date, you'll be asked before it's "
@@ -2581,16 +2899,16 @@ msgstr ""
 "は飛ばしてください。保存した場合は「曲使用の表」で削除できます。日付をクリッ"
 "クし、ポップアップの下にある[[この使用記録を削除]]をクリックしてください。"
 
-#: tours.php:159
+#: tours.php:160
 msgid "Choose the event and the date, then click [[Save as song usage]]."
 msgstr ""
 "イベントと日付を選んでから、[[曲の使用記録を保存]]をクリックしてください。"
 
-#: tours.php:162
+#: tours.php:163
 msgid "Your plan is safe"
 msgstr "記録すれば安心です"
 
-#: tours.php:163
+#: tours.php:164
 msgid ""
 "Once it's recorded, the PDF or slides can be made here now, or later from "
 "the Song Use Chart, by you or another user."
@@ -2598,11 +2916,11 @@ msgstr ""
 "記録してあれば、PDFやスライドは今ここで作ることも、後で「曲使用の表」から作る"
 "こともできます。作るのはあなたでも、他のユーザーでもかまいません。"
 
-#: tours.php:172
+#: tours.php:173
 msgid "Start from the Song Use Chart"
 msgstr "「曲使用の表」から始める"
 
-#: tours.php:173
+#: tours.php:174
 msgid ""
 "If you're already on the Song Plan page, you can make the PDF or slides "
 "right there. This guide starts from the Song Use Chart to show that it can "
@@ -2612,7 +2930,7 @@ msgstr ""
 "イドでは「曲使用の表」から始めて、別の作業として、後から、別の端末で、または"
 "別のユーザーが作れることを紹介します。"
 
-#: tours.php:177
+#: tours.php:178
 msgid ""
 "Make sure the right event is chosen. Each column in the chart is a date it "
 "was held."
@@ -2620,27 +2938,27 @@ msgstr ""
 "正しいイベントが選ばれているか確認してください。表の各列は、そのイベントが行"
 "われた日付です。"
 
-#: tours.php:178
+#: tours.php:179
 msgid "Choose an event first."
 msgstr "先にイベントを選んでください。"
 
-#: tours.php:181
+#: tours.php:182
 msgid "Pick the date"
 msgstr "日付を選ぶ"
 
-#: tours.php:182
+#: tours.php:183
 msgid "The newest date is first."
 msgstr "一番新しい日付が最初にあります。"
 
-#: tours.php:183
+#: tours.php:184
 msgid "Click the date at the top of the session's column."
 msgstr "目的の日の列の一番上にある日付をクリックしてください。"
 
-#: tours.php:186
+#: tours.php:187
 msgid "The session's songs"
 msgstr "その日の曲"
 
-#: tours.php:187
+#: tours.php:188
 msgid ""
 "If the title says \"(section detail included)\", the song plan will be "
 "exactly what was prepared. \"(songs/languages only)\" means it was recorded "
@@ -2654,15 +2972,15 @@ msgstr ""
 "2027年からは、詳細が残るように、曲の使用記録は「賛美の流れ」ページから保存し"
 "てください。"
 
-#: tours.php:188
+#: tours.php:189
 msgid "Click [[Open as a song plan]]."
 msgstr "[[賛美の流れとして開く]]をクリックしてください。"
 
-#: tours.php:193
+#: tours.php:194
 msgid "Make chord sheets and song sheets"
 msgstr "コード譜と歌詞シートを作る"
 
-#: tours.php:194
+#: tours.php:195
 msgid ""
 "Open a recorded session from the Song Use Chart, choose a layout preset and "
 "options, and make the PDF."
@@ -2670,11 +2988,11 @@ msgstr ""
 "「曲使用の表」から記録済みの使用記録を開き、レイアウトのプリセットとオプショ"
 "ンを選んで、PDFを作ります。"
 
-#: tours.php:200
+#: tours.php:201
 msgid "Choose a preset"
 msgstr "プリセットを選ぶ"
 
-#: tours.php:201
+#: tours.php:202
 msgid ""
 "A preset is a set of layout choices made for your church, such as chord "
 "sheets for the band or words only for the congregation."
@@ -2682,15 +3000,15 @@ msgstr ""
 "プリセットとは、あなたの教会のために用意されたレイアウトの設定一式です。たと"
 "えば、バンド用のコード譜や、会衆用の歌詞だけのものがあります。"
 
-#: tours.php:202
+#: tours.php:203
 msgid "Choose a PDF Layout Preset."
 msgstr "「PDFレイアウトプリセット」を選んでください。"
 
-#: tours.php:206
+#: tours.php:207
 msgid "Optional overrides"
 msgstr "必要に応じて変更"
 
-#: tours.php:207
+#: tours.php:208
 msgid ""
 "The preset decides how the PDF looks. If this PDF needs something different, "
 "PDF Layout Options lets you change any of its settings for this PDF only; "
@@ -2700,11 +3018,11 @@ msgstr ""
 "イアウトオプション」でこのPDFだけ設定を変えられます。プリセット自体はそのまま"
 "です。"
 
-#: tours.php:208
+#: tours.php:209
 msgid "Click PDF Layout Options."
 msgstr "「PDFレイアウトオプション」をクリックしてください。"
 
-#: tours.php:214
+#: tours.php:215
 msgid ""
 "Everything here starts from the preset. Watch the song list as you change "
 "things: numbers, [key] after titles, copyright lines and chord icons appear "
@@ -2714,11 +3032,11 @@ msgstr ""
 "見てください。番号、曲名の後の [調]、著作権の行、コードのアイコンが現れたり消"
 "えたりします。"
 
-#: tours.php:218
+#: tours.php:219
 msgid "Title, key and capo"
 msgstr "曲名、調、カポ"
 
-#: tours.php:219
+#: tours.php:220
 msgid ""
 "Choose which title to print for each song. Capo writes the chords for a "
 "guitarist using a capo. These are for this PDF only; the song itself doesn't "
@@ -2731,11 +3049,11 @@ msgstr ""
 "ん。「調」のメニューでも、このPDFだけ移調できますが、調をずっと変えるなら、曲"
 "の編集ページで移調するほうがよいでしょう。"
 
-#: tours.php:222
+#: tours.php:223
 msgid "Section by section"
 msgstr "セクションごとに"
 
-#: tours.php:223
+#: tours.php:224
 msgid ""
 "Each section has two switches of its own. The guitar icon turns its chords "
 "on or off. The printer icon leaves the section out of this PDF, handy for "
@@ -2745,20 +3063,20 @@ msgstr ""
 "セクションのコードのオン・オフを切り替えます。プリンターのアイコンでは、その"
 "セクションをこのPDFから外せます。短い歌詞シートで繰り返しを省くのに便利です。"
 
-#: tours.php:226
+#: tours.php:227
 msgid "Make the PDF"
 msgstr "PDFを作る"
 
-#: tours.php:227
+#: tours.php:228
 msgid "Click [[Generate PDF]], and open the file once it has downloaded."
 msgstr ""
 "[[PDFを作成]]をクリックし、ダウンロードされたらファイルを開いてください。"
 
-#: tours.php:230
+#: tours.php:231
 msgid "Column and page breaks"
 msgstr "段と改ページ"
 
-#: tours.php:231
+#: tours.php:232
 msgid ""
 "If a column or page breaks in an awkward place, double-click the section "
 "that should start the next column or page. A black line marks the break; "
@@ -2772,11 +3090,11 @@ msgstr ""
 "さい。印刷するときは、PDFビューアーの印刷設定で「ページに合わせる」ではなく"
 "「実際のサイズ」を選んでください。"
 
-#: tours.php:237
+#: tours.php:238
 msgid "Make presentation slides"
 msgstr "プレゼン用スライドを作る"
 
-#: tours.php:238
+#: tours.php:239
 msgid ""
 "Open a recorded session from the Song Use Chart and make a .pptx file for "
 "PowerPoint or Keynote."
@@ -2784,11 +3102,11 @@ msgstr ""
 "「曲使用の表」から記録済みの使用記録を開き、PowerPointやKeynote用の .pptx "
 "ファイルを作ります。"
 
-#: tours.php:244
+#: tours.php:245
 msgid "A short how-to"
 msgstr "簡単な使い方"
 
-#: tours.php:245
+#: tours.php:246
 msgid ""
 "Help for making slides is always available on this page. Let's take a look "
 "at it."
@@ -2796,25 +3114,25 @@ msgstr ""
 "このページでは、スライド作成のヘルプをいつでも見られます。ちょっと見てみま"
 "しょう。"
 
-#: tours.php:246
+#: tours.php:247
 msgid "Click [[Help for Slides]]."
 msgstr "[[スライド作成のヘルプ]]をクリックしてください。"
 
-#: tours.php:250
+#: tours.php:251
 msgid "Keep it handy"
 msgstr "手元に置いておく"
 
-#: tours.php:251
+#: tours.php:252
 msgid "It stays open while you work. Drag its title bar to move it aside."
 msgstr ""
 "作業中も開いたままにできます。タイトルバーをドラッグして、脇へ移動してくださ"
 "い。"
 
-#: tours.php:255
+#: tours.php:256
 msgid "Your theme"
 msgstr "テーマ"
 
-#: tours.php:256
+#: tours.php:257
 msgid ""
 "At the bottom of the help panel: how to set up your church's SambiDB theme, "
 "with starter files. Someone may have made one already."
@@ -2822,11 +3140,11 @@ msgstr ""
 "ヘルプの一番下には、あなたの教会のSambiDBテーマの準備方法と、スターターファイ"
 "ルがあります。すでに誰かが作っているかもしれません。"
 
-#: tours.php:260
+#: tours.php:261
 msgid "Close it for now"
 msgstr "いったん閉じる"
 
-#: tours.php:261
+#: tours.php:262
 msgid ""
 "The next steps need the room. The same button opens the help panel again "
 "whenever you want it."
@@ -2834,11 +3152,11 @@ msgstr ""
 "次のステップでは画面の場所が必要です。同じボタンで、いつでもまたヘルプを開け"
 "ます。"
 
-#: tours.php:262
+#: tours.php:263
 msgid "Click ✕ at the top right of the help panel."
 msgstr "ヘルプの右上にある ✕ をクリックしてください。"
 
-#: tours.php:267
+#: tours.php:268
 msgid ""
 "The slides follow settings made for your church. Slide Options lets you "
 "change them for this file only."
@@ -2846,32 +3164,32 @@ msgstr ""
 "スライドは、あなたの教会のために用意された設定に従います。「スライドのオプ"
 "ション」で、このファイルだけ設定を変えられます。"
 
-#: tours.php:268
+#: tours.php:269
 msgid "Click Slide Options."
 msgstr "「スライドのオプション」をクリックしてください。"
 
-#: tours.php:272
+#: tours.php:273
 msgid "One-time changes"
 msgstr "今回だけの変更"
 
-#: tours.php:273
+#: tours.php:274
 msgid ""
 "Change anything this file needs; your church's settings stay as they are."
 msgstr "このファイルに必要な変更をしてください。教会の設定はそのままです。"
 
-#: tours.php:276
+#: tours.php:277
 msgid "Make the slides"
 msgstr "スライドを作る"
 
-#: tours.php:277
+#: tours.php:278
 msgid "Click [[Generate slides (.pptx)]]."
 msgstr "[[スライドを作成（.pptx）]]をクリックしてください。"
 
-#: tours.php:280
+#: tours.php:281
 msgid "Apply your theme"
 msgstr "テーマを適用する"
 
-#: tours.php:281
+#: tours.php:282
 msgid ""
 "Open the file in PowerPoint or Keynote and apply your SambiDB theme. The "
 "steps are under \"How to use\" in the help panel, which also explains the "
@@ -2881,21 +3199,21 @@ msgstr ""
 "てください。手順はヘルプの「使い方」にあり、スライドのオプションの説明もあり"
 "ます。[[スライド作成のヘルプ]]をクリックすると開きます。"
 
-#: tours.php:302
+#: tours.php:303
 msgid "What's new: sections, arrangements and section types"
 msgstr "新機能：セクション、構成、セクションタイプ"
 
-#: tours.php:303
+#: tours.php:304
 msgid ""
 "A tour of the new way songs are built, using one of your own bilingual songs."
 msgstr ""
 "あなたの教会の二か国語の曲を一つ使って、曲の新しい組み立て方を見て回ります。"
 
-#: tours.php:311
+#: tours.php:312
 msgid "What's new"
 msgstr "新機能"
 
-#: tours.php:312
+#: tours.php:313
 #, php-format
 msgid ""
 "Songs are now built from sections, and a song and its translation are one "
@@ -2906,7 +3224,7 @@ msgstr ""
 "ました。このガイドでは「%1$s」を使って、それがどういうことかを紹介します。何"
 "かを保存しない限り、何も変わりません。"
 
-#: tours.php:317
+#: tours.php:318
 #, php-format
 msgid ""
 "Each block of the song is a section, labelled with its type and language, "
@@ -2917,15 +3235,15 @@ msgstr ""
 "す。準備や印刷のときに、並べたり、繰り返したり、外したりするのはセクションで"
 "す。"
 
-#: tours.php:318
+#: tours.php:319
 msgid "Verse 1 (EN)"
 msgstr "1番 (EN)"
 
-#: tours.php:321
+#: tours.php:322
 msgid "Show options"
 msgstr "表示のオプション"
 
-#: tours.php:322
+#: tours.php:323
 msgid ""
 "Show or hide chords, romaji lines, alternates, and each language of a "
 "bilingual song. An alternate is a second set of words or chords for the same "
@@ -2935,7 +3253,7 @@ msgstr ""
 "いて、表示・非表示を切り替えます。別バージョンとは、同じ曲の別の歌詞やコード"
 "のことで、たとえば別の翻訳です。"
 
-#: tours.php:328
+#: tours.php:329
 msgid ""
 "An arrangement is a named order of sections, with repeats as applicable: "
 "English only, Japanese only, or bilingual, for example. A song can have as "
@@ -2949,16 +3267,16 @@ msgstr ""
 "成によって、このページの歌詞の順番は変わりません。その順番は曲の編集ページで"
 "決まります。"
 
-#: tours.php:329
+#: tours.php:330
 msgid "Click [[New arrangement]] (or [[Edit]] on one of them)."
 msgstr ""
 "[[新規構成]]（または、いずれかの構成の[[編集]]）をクリックしてください。"
 
-#: tours.php:332 tours.php:453
+#: tours.php:333 tours.php:454
 msgid "The arrangement editor"
 msgstr "構成の編集画面"
 
-#: tours.php:333
+#: tours.php:334
 msgid ""
 "Drag ☰ to put the sections in the order you sing them. Duplicate (the copy "
 "icon) repeats a section, and Remove (✕) leaves it out. [[Add omitted "
@@ -2970,28 +3288,28 @@ msgstr ""
 "ションを追加]]で、外したセクションを戻せます。もう一方の言語のセクションも追"
 "加できます。"
 
-#: tours.php:334
+#: tours.php:335
 msgid "Click [[Cancel]] to close it, or name and save an arrangement."
 msgstr ""
 "[[キャンセル]]をクリックして閉じるか、名前を付けて構成を保存してください。"
 
-#: tours.php:337
+#: tours.php:338
 msgid "The editor"
 msgstr "編集ページ"
 
-#: tours.php:338
+#: tours.php:339
 msgid "Sections are edited on the song editor page."
 msgstr "セクションは、曲の編集ページで編集します。"
 
-#: tours.php:339 tours.php:410
+#: tours.php:340 tours.php:411
 msgid "Click [[Edit This Song]]."
 msgstr "[[この曲を編集]]をクリックしてください。"
 
-#: tours.php:342
+#: tours.php:343
 msgid "A box for each section"
 msgstr "セクションごとの枠"
 
-#: tours.php:343
+#: tours.php:344
 msgid ""
 "In the editor, each section has its own box. [[Add Section]], below the last "
 "box, adds a new one."
@@ -2999,11 +3317,11 @@ msgstr ""
 "編集ページでは、セクションごとに枠があります。最後の枠の下にある[[セクション"
 "を追加]]で、新しい枠を追加できます。"
 
-#: tours.php:346
+#: tours.php:347
 msgid "Type, Language and Alternate"
 msgstr "種類、言語、別バージョン"
 
-#: tours.php:347
+#: tours.php:348
 msgid ""
 "Type and Language say what the section is. Alternate… marks it as another "
 "version of a section that's already there, with the same type and language: "
@@ -3013,11 +3331,11 @@ msgstr ""
 "じ種類と言語のセクションがすでにある場合に、その別バージョンとして指定しま"
 "す。たとえば、別の翻訳や別のコードです。"
 
-#: tours.php:350
+#: tours.php:351
 msgid "Visual and Text views"
 msgstr "ビジュアル表示とテキスト表示"
 
-#: tours.php:351
+#: tours.php:352
 msgid ""
 "[[Visual]] view shows the chords above the words. Click a chord to change "
 "it, delete it or move it a letter at a time. Click ✎ to fix a line's words "
@@ -3033,11 +3351,11 @@ msgstr ""
 "す。最初の枠の上にある「すべて切り替え」で、すべての枠を一度に切り替えられま"
 "す。試してみてください。保存するまでは何も記録されません。"
 
-#: tours.php:354
+#: tours.php:355
 msgid "Moving, splitting and combining"
 msgstr "移動・分割・結合"
 
-#: tours.php:355
+#: tours.php:356
 msgid ""
 "▲ and ▼ move the section up or down. [[Split at cursor]] divides it in two "
 "where the cursor is (in [[Text]] view). [[Combine with Previous]] joins it "
@@ -3047,7 +3365,7 @@ msgstr ""
 "る位置でセクションを二つに分けます（[[テキスト]]表示で使います）。[[前のセク"
 "ションと結合]]は上のセクションとつなげ、[[削除]]は曲から外します。"
 
-#: tours.php:359
+#: tours.php:360
 msgid ""
 "Transpose the whole song to another key here. It rewrites the chords and key "
 "in the display, so you can look it over before you save."
@@ -3055,7 +3373,7 @@ msgstr ""
 "ここで曲全体を別の調に移調できます。表示されているコードと調が書き換わるの"
 "で、保存する前に確認できます。"
 
-#: tours.php:363
+#: tours.php:364
 msgid ""
 "Remarks now holds the notes and references that used to be spread over "
 "several fields: albums, videos, sheet music and notes about the audio files. "
@@ -3065,11 +3383,11 @@ msgstr ""
 "います。アルバム、動画、楽譜、オーディオファイルについてのメモなどです。備考"
 "の中のリンクは、曲のページでクリックできます。"
 
-#: tours.php:366
+#: tours.php:367
 msgid "Section types"
 msgstr "セクションタイプ"
 
-#: tours.php:367
+#: tours.php:368
 msgid ""
 "The section types (verse, chorus, bridge and so on) are kept in DB Settings. "
 "Let's go take a look. (If you changed something on this edit page, the "
@@ -3079,11 +3397,11 @@ msgstr ""
 "す。見に行きましょう。（この編集ページで何か変更した場合は、移動する前にブラ"
 "ウザーが確認します。）"
 
-#: tours.php:368
+#: tours.php:369
 msgid "Click DB Settings."
 msgstr "「基本データ設定」をクリックしてください。"
 
-#: tours.php:372
+#: tours.php:373
 msgid ""
 "Edit the English and Japanese labels and the abbreviations used in "
 "arrangements, drag ☰ to change the order of the Type menu, add a type, or "
@@ -3095,11 +3413,11 @@ msgstr ""
 "各タイプの横の数字をクリックすると、そのタイプを使っている曲の一覧が開きま"
 "す。[[保存]]をクリックするまでは何も変わりません。"
 
-#: tours.php:375
+#: tours.php:376
 msgid "That's the tour"
 msgstr "ガイドは以上です"
 
-#: tours.php:376
+#: tours.php:377
 msgid ""
 "One more thing: when you plan a song session, the Tasks page asks which "
 "arrangement to use for each song, and the Song Plan page starts from it. The "
@@ -3110,11 +3428,11 @@ msgstr ""
 "び、「賛美の流れ」ページはその構成から始まります。ガイド「移行後の曲を確認す"
 "る」では、曲の確認作業を案内します。"
 
-#: tours.php:382
+#: tours.php:383
 msgid "Clean up a song after the migration"
 msgstr "移行後の曲を確認する"
 
-#: tours.php:383
+#: tours.php:384
 msgid ""
 "Review one song for real: its sections and other details, then its "
 "arrangements and tags. Run it again on the next song until it feels routine."
@@ -3122,11 +3440,11 @@ msgstr ""
 "実際に一曲を確認します。セクションなどの内容を確認し、続いて構成とタグを確認"
 "します。慣れるまで、次の曲でも繰り返してください。"
 
-#: tours.php:390
+#: tours.php:391
 msgid "Clean up a song"
 msgstr "曲を確認する"
 
-#: tours.php:391
+#: tours.php:392
 msgid ""
 "When songs were rebuilt from sections and languages merged, the work was "
 "done automatically, so every song was marked for review. This guide takes "
@@ -3139,11 +3457,11 @@ msgstr ""
 "までを案内します。行った変更は実際に保存されます。他の曲は自分で確認しても、"
 "続けて案内が必要ならこのガイドをもう一度使ってもかまいません。"
 
-#: tours.php:394
+#: tours.php:395
 msgid "How many are left"
 msgstr "残りの曲数"
 
-#: tours.php:395
+#: tours.php:396
 msgid ""
 "This count has to reach zero, rarely sung songs included: the old song data "
 "can't be retired until every song has been reviewed. Click it any time to "
@@ -3153,23 +3471,23 @@ msgstr ""
 "認するまで、古い曲データを廃止できないからです。いつでもここをクリックする"
 "と、この一覧に戻れます。"
 
-#: tours.php:398
+#: tours.php:399
 msgid "Pick a song"
 msgstr "曲を一つ選ぶ"
 
-#: tours.php:399
+#: tours.php:400
 msgid "Start with a song you know well."
 msgstr "よく知っている曲から始めましょう。"
 
-#: tours.php:400
+#: tours.php:401
 msgid "Click a song's title."
 msgstr "曲名をクリックしてください。"
 
-#: tours.php:404
+#: tours.php:405
 msgid "Look it over"
 msgstr "曲を見直す"
 
-#: tours.php:405
+#: tours.php:406
 msgid ""
 "Read through the song as it is now. Each block is a section, labelled with "
 "its type and language. The type was guessed based on indents made of spaces, "
@@ -3182,19 +3500,19 @@ msgstr ""
 "てください。何かが抜けていたり、順番が違っていたり、ラベルが間違っていたりし"
 "ませんか？"
 
-#: tours.php:408
+#: tours.php:409
 msgid "Fix it in the editor"
 msgstr "編集ページで直す"
 
-#: tours.php:409
+#: tours.php:410
 msgid "The ⚠ on the button means the song still needs review."
 msgstr "ボタンの ⚠ は、その曲がまだ確認を必要としていることを表しています。"
 
-#: tours.php:414
+#: tours.php:415
 msgid "Titles"
 msgstr "曲名"
 
-#: tours.php:415
+#: tours.php:416
 msgid ""
 "Check the Original Title, Translated Title, and Original Language. A song "
 "that used to be two copies, English and Japanese, took its titles from both."
@@ -3202,11 +3520,11 @@ msgstr ""
 "「原曲名」「翻訳曲名」「原曲の言語」を確認してください。以前は英語版と日本語"
 "版の二曲だった曲は、両方から曲名を取っています。"
 
-#: tours.php:419
+#: tours.php:420
 msgid "Type and Language"
 msgstr "種類と言語"
 
-#: tours.php:420
+#: tours.php:421
 msgid ""
 "Each section's Type and Language were guessed. Correct any that are wrong, "
 "in any section."
@@ -3214,11 +3532,11 @@ msgstr ""
 "各セクションの「種類」と「言語」は推測で設定されています。間違っているものが"
 "あれば、どのセクションでも直してください。"
 
-#: tours.php:424
+#: tours.php:425
 msgid "One part per box, in the right order"
 msgstr "一つの枠に一つの部分を、正しい順番で"
 
-#: tours.php:425
+#: tours.php:426
 msgid ""
 "If a box holds two parts, such as a verse and the chorus, split it: switch "
 "that box to [[Text]], put the cursor where the second part starts, and click "
@@ -3232,7 +3550,7 @@ msgstr ""
 "は、[[前のセクションと結合]]でつなげます。▲ と ▼ で順番を直し、[[削除]]で曲の"
 "一部でないものを外します。"
 
-#: tours.php:430
+#: tours.php:431
 msgid ""
 "Alternate… marks a section as another version of one that's already there, "
 "with the same type and language: a different translation or set of chords, "
@@ -3244,11 +3562,11 @@ msgstr ""
 "ら別バージョンがあった場合は、古いデータで二つあった同じ曲の一方から来たもの"
 "なので、本当にこの曲のものか確認してください。"
 
-#: tours.php:434
+#: tours.php:435
 msgid "Chords and words"
 msgstr "コードと歌詞"
 
-#: tours.php:435
+#: tours.php:436
 msgid ""
 "Look over the chords and words in [[Visual]] view. Click a chord to fix it, "
 "✎ to fix a line's words, and [[R]] to mark a romaji line."
@@ -3256,11 +3574,11 @@ msgstr ""
 "[[ビジュアル]]表示でコードと歌詞を確認してください。コードをクリックすると直"
 "せます。✎ で行の歌詞を直し、[[R]] でローマ字の行を指定します。"
 
-#: tours.php:439
+#: tours.php:440
 msgid "Remarks and audio"
 msgstr "備考とオーディオ"
 
-#: tours.php:440
+#: tours.php:441
 msgid ""
 "Remarks now holds what used to be in several separate fields. Tidy it up if "
 "it reads oddly. Audio files now have a slot for each language, under Upload "
@@ -3270,7 +3588,7 @@ msgstr ""
 "みにくい場合は整えてください。オーディオファイルは、「オーディオファイルを"
 "アップロード」の下に言語ごとの枠ができました。"
 
-#: tours.php:445
+#: tours.php:446
 msgid ""
 "If everything on this page is right, click [[Save & Mark Reviewed]]: the "
 "song leaves the Cleanup list. If you're not finished with this song's "
@@ -3282,14 +3600,14 @@ msgstr ""
 "ず、後でまた見つけたい場合は、代わりに[[変更を保存]]をクリックしてください。"
 "どちらの場合も、次は曲のページで構成を確認します。"
 
-#: tours.php:446
+#: tours.php:447
 msgid ""
 "Click one of these two buttons (or end the guide if you're just practicing)."
 msgstr ""
 "この二つのボタンのどちらかをクリックしてください（練習中なら、ガイドを終了し"
 "てください）。"
 
-#: tours.php:450
+#: tours.php:451
 msgid ""
 "An arrangement is the order you actually sing the sections in, with repeats. "
 "Songs that used to be two copies got \"EN auto\" and \"JP auto\": each "
@@ -3305,7 +3623,7 @@ msgstr ""
 "るには[[編集]]、追加するには[[新規構成]]をクリックします。すべて終わったら"
 "[[次へ]]をクリックしてください。"
 
-#: tours.php:454
+#: tours.php:455
 msgid ""
 "Give it a name, then drag ☰ to put the sections in the order you sing them. "
 "Duplicate (the copy icon) repeats a section, and Remove (✕) leaves it out. "
@@ -3317,12 +3635,12 @@ msgstr ""
 "まれていないセクションを追加]]で、足りないセクションを戻せます。もう一方の言"
 "語のセクションも追加できます。"
 
-#: tours.php:455
+#: tours.php:456
 msgid "Click [[Save arrangement]] when it's right, or [[Cancel]]."
 msgstr ""
 "よければ[[構成を保存]]を、やめる場合は[[キャンセル]]をクリックしてください。"
 
-#: tours.php:459
+#: tours.php:460
 msgid ""
 "Tags help people find songs. A song that used to be two copies kept the tags "
 "of both, but some songs have none at all, which makes them hard to find by "
@@ -3334,11 +3652,11 @@ msgstr ""
 "いていないタグを表示]]で残りのタグを表示し、合うものにチェックを入れて、[[タ"
 "グの変更を保存]]をクリックしてください。"
 
-#: tours.php:462
+#: tours.php:463
 msgid "Done with this song?"
 msgstr "この曲は終わりましたか？"
 
-#: tours.php:463
+#: tours.php:464
 msgid ""
 "If you used [[Save & Mark Reviewed]], the song is off the Cleanup list and "
 "the count in the menu has gone down by one. If you used [[Save Changes]], it "
@@ -3349,32 +3667,32 @@ msgstr ""
 "ニューの数が一つ減っています。[[変更を保存]]を使った場合は、確認済みにするま"
 "で一覧に残り、[[この曲を編集]]ボタンに ⚠ が付いたままになります。"
 
-#: tours.php:464
+#: tours.php:465
 msgid "Clean up another song"
 msgstr "別の曲を確認する"
 
-#: tours.php:501
+#: tours.php:502
 msgid "Next"
 msgstr "次へ"
 
-#: tours.php:502
+#: tours.php:503
 msgid "Previous"
 msgstr "前へ"
 
-#: tours.php:503
+#: tours.php:504
 msgid "Done"
 msgstr "完了"
 
-#: tours.php:504 tours.php:543 tours.php:550
+#: tours.php:505 tours.php:544 tours.php:551
 msgid "End guide"
 msgstr "ガイドを終了"
 
-#: tours.php:505
+#: tours.php:506
 #, php-format
 msgid "%1$s of %2$s"
 msgstr "%1$s / %2$s"
 
-#: tours.php:506
+#: tours.php:507
 msgid ""
 "(I can't find this on the page. You can end the guide and start it again "
 "from Guides.)"
@@ -3382,97 +3700,141 @@ msgstr ""
 "（このページで見つかりません。ガイドを終了して、「ガイド」からもう一度始めて"
 "ください。）"
 
-#: tours.php:507
+#: tours.php:508
 msgid "Continue with:"
 msgstr "続けて行うガイド："
 
-#: tours.php:508
+#: tours.php:509
 msgid "Heads-up: saving here changes data that other users see."
 msgstr "ご注意：ここで保存すると、他のユーザーにも見えるデータが変わります。"
 
-#: tours.php:540
+#: tours.php:541
 #, php-format
 msgid "Guide paused: %s"
 msgstr "ガイドを一時停止中：%s"
 
-#: tours.php:542
+#: tours.php:543
 msgid "Resume"
 msgstr "再開"
 
-#: tours.php:547
+#: tours.php:548
 #, php-format
 msgid "Guide hidden: %s"
 msgstr "ガイドを非表示中：%s"
 
-#: tours.php:549
+#: tours.php:550
 msgid "Show guide"
 msgstr "ガイドを表示"
 
-#: tours.php:554
+#: tours.php:555
 msgid "The guide continues in the new tab."
 msgstr "ガイドは新しいタブで続きます。"
 
-#: tours.php:560
+#: tours.php:561
 msgid "Hide guide"
 msgstr "ガイドを隠す"
 
-#: tours.php:560
+#: tours.php:561
 msgid "Start over"
 msgstr "最初からやり直す"
 
-#: user_settings.php:13
-msgid "Language successfully changed."
-msgstr "言語を変更しました。"
-
-#: user_settings.php:22
+#: user_settings.php:26
 msgid "The old password entry was incorrect. Password was not changed."
 msgstr ""
 "現在のパスワードは一致していませんので、パスワードは変更されませんでした。"
 
-#: user_settings.php:24
+#: user_settings.php:28
 msgid "The two new password entries do not match. Password was not changed."
 msgstr ""
 "入力された二つのパスワードは異なります。パスワードは変更されませんでした。"
 
-#: user_settings.php:29
+#: user_settings.php:33
 msgid "Password successfully changed."
 msgstr "パスワードを変更しました。"
 
-#: user_settings.php:47
+#: user_settings.php:53
 msgid "My User Settings"
 msgstr "私のユーザー設定"
 
-#: user_settings.php:48
+#: user_settings.php:54
 msgid "Default Language"
 msgstr "初期の言語"
 
-#: user_settings.php:58
+#: user_settings.php:60
+msgid "(the event you use most, pre-selected in all event pulldowns)"
+msgstr ""
+"（最もよく使うイベント。すべてのイベントのメニューで最初から選択されます）"
+
+#: user_settings.php:67
 msgid "Change My Password"
 msgstr "私のパスワードを変更"
 
-#: user_settings.php:59
+#: user_settings.php:68
 msgid "Old:"
 msgstr "現在のパスワード："
 
-#: user_settings.php:60
+#: user_settings.php:69
 msgid "New:"
 msgstr "新しいパスワード："
 
-#: user_settings.php:61
+#: user_settings.php:70
 msgid "New again:"
 msgstr "新しいパスワード（確認用）："
 
-#: user_settings.php:62
+#: user_settings.php:71
 msgid "Change Password"
 msgstr "パスワードを変更"
 
-#: user_settings.php:70
+#: user_settings.php:79
 msgid "You must enter your current password for validation."
 msgstr "確証のため、現在のパスワードを入力してください。"
 
-#: user_settings.php:74
+#: user_settings.php:83
 msgid "The two new password entries do not match."
 msgstr "入力された二つのパスワードは異なります。"
+
+#~ msgid "Add to Basket"
+#~ msgstr "かごに入れる"
+
+#~ msgid "Remove from Basket"
+#~ msgstr "かごから外す"
+
+#~ msgid "Set Basket to these only"
+#~ msgstr "Set Basket to these only (unused)"
+
+#~ msgid "Go to Batch Processing page with these entries preselected"
+#~ msgstr "Go to Batch Processing page with these entries preselected (unused)"
+
+#~ msgid "To Batch Processing"
+#~ msgstr "To Batch Processing (unused)"
+
+#~ msgid "Download CSV"
+#~ msgstr "CSVをダウンロード"
+
+#~ msgid "Check All"
+#~ msgstr "全部にチェックを付ける"
+
+#~ msgid "Save Checkbox Changes"
+#~ msgstr "チェックボックスの変更を保存"
+
+#~ msgid "Show More Records"
+#~ msgstr "もっと表示"
+
+#~ msgid "[Read more]"
+#~ msgstr "[続きを読む]"
+
+#~ msgid "[Close]"
+#~ msgstr "[閉じる]"
+
+#~ msgid "Show Fewer Records"
+#~ msgstr "表示を減らす"
+
+#~ msgid "Contact Karen if you need new/different layout presets."
+#~ msgstr ""
+#~ "レイアウトプリセットの変更や新規作成が必要な場合はカレンにご連絡ください。"
+
+#~ msgid "Language successfully changed."
+#~ msgstr "言語を変更しました。"
 
 #~ msgid "Floating Guide for PDFs"
 #~ msgstr "PDF作成のガイドを表示する"

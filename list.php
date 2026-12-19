@@ -14,7 +14,7 @@ if (!empty($_GET['basket'])) {
   if (!empty($_GET['title'])) {
     $criteria .= "<li>" . sprintf(_('Title contains "%s" (ignoring punctuation)'), d2h($_GET['title'])) . "</li>\n";
     $t = preg_replace('/[\W]+/u', '%', $_GET['title']);
-    $where .= ($where ? " AND " : "") . "(Title LIKE '%$t%' OR OrigTitle LIKE '%$t%' OR AltTitle LIKE '%$t%')";
+    $where .= ($where ? " AND " : "") . "(OrigTitle LIKE '%$t%' OR AltTitle LIKE '%$t%')";
   }
   if (!empty($_GET['lyrics'])) {
     $criteria .= "<li>" . sprintf(_('Lyrics contains "%s" (ignoring punctuation)'), d2h($_GET['lyrics'])) . "</li>\n";
@@ -93,14 +93,16 @@ while ($row = mysqli_fetch_object($result)) {
 
 pageheader(_("Search Results"), 1);
 ?>
-  <link rel="stylesheet" type="text/css" href="css/tablesorter.css">
+  <link rel="stylesheet" type="text/css" href="css/tablesorter.css?v=<?=filemtime('css/tablesorter.css')?>">
 <style>
-  /* Center the data cells for the basket checkbox and the short value columns */
-  #songlist-table tbody td.inbasket,
-  #songlist-table tbody td.tempo,
-  #songlist-table tbody td.songkey,
-  #songlist-table tbody td.lastuse,
-  #songlist-table tbody td.numuse { text-align: center; }
+  /* Center the basket boxes and the short value columns */
+  #songlist-table th.basket,
+  #songlist-table td.basket,
+  #songlist-table td.tempo,
+  #songlist-table td.songkey,
+  #songlist-table td.lastuse,
+  #songlist-table td.numuse { text-align: center; }
+  #basket-heading { display: flex; flex-direction: column; align-items: center; line-height: 1.3; }
 </style>
 <?php
 if ($_SESSION['userid'] == 'dev') {
@@ -114,42 +116,37 @@ if (!empty($_GET['basket'])) {
   echo $criteria;
 }
 
-/* EVENT DROPDOWN */
+/* TOOLBAR: which event's usage to show, and the button that saves the basket boxes */
 $eventOptions = '';
 $events = sqlquery_checked('SELECT * FROM event ORDER BY ' .
   (isset($_SESSION['default_event']) ? 'IF (EventID=' . (int)$_SESSION['default_event'] . ',0,1), ' : '') . 'Active DESC, Event');
 while ($ev = mysqli_fetch_object($events)) {
   $eventOptions .= "  <option class='" . ($ev->Active ? 'active' : 'inactive') . "' value='" . $ev->EventID . "'>" . $ev->Event . ($ev->Active ? '' : ' (' . _('archive') . ')') . "</option>\n";
 }
-echo "<div id='event-selector' style='display:none'>";
-echo sprintf(_('Show usage history for: %s'), "<select id='event' name='event'>\n$eventOptions</select>");
-echo "</div>\n";
+$toolbar = "<div id='event-selector'>" .
+  sprintf(_('Show usage history for: %s'), "<select id='event' name='event'>\n$eventOptions</select>") . "</div>\n" .
+  "<button type='button' id='update-basket' style='margin-left:auto' disabled>" . _('Update basket according to checkboxes') . "</button>\n";
 
 /* FLEXTABLE */
 require_once('flextable.php');
 
-$showcols = ',' . ($_SESSION['list_showcols'] ?? 'title,origtitle,tempo,songkey,firstline,audio,basket,lastuse,numuse') . ',';
-
 $tableopt = (object)[
-  'ids'        => implode(',', $song_ids),
-  'keyfield'   => 'song.SongID',
-  'tableid'    => 'songlist',
-  'heading'    => '',
-  'order'      => 'song.OrigTitle',
-  'showBasket' => false,
-  'showCSV'    => false,
-  'cols'       => []
+  'ids'      => implode(',', $song_ids),
+  'keyfield' => 'song.SongID',
+  'tableid'  => 'songlist',
+  'order'    => 'song.OrigTitle',
+  'show'     => explode(',', $_SESSION['list_showcols'] ?? 'title,origtitle,tempo,songkey,firstline,audio,basket,lastuse,numuse'),
+  'toolbar'  => $toolbar,
+  'cols'     => []
 ];
 
 $histJoin = "LEFT JOIN history ON song.SongID=history.SongID AND history.EventID=$eid";
 
-// SongID
+// The keys are also the names used in config's list_showcols. Keep admin_settings.php's list in step.
 $tableopt->cols[] = (object)[
-    'key' => 'songid',
-    'sel' => 'song.SongID',
-    'label' => _('ID'),
-    'show' => (stripos($showcols, ',songid,') !== FALSE),
-    'classes' => 'songid'
+  'key'   => 'songid',
+  'sel'   => 'song.SongID',
+  'label' => _('ID')
 ];
 
 $tableopt->cols[] = (object)[
@@ -163,56 +160,48 @@ $tableopt->cols[] = (object)[
            . ",song.Lyrics REGEXP '\\\\[[^rRnN]')"
            . ",' <img src=\"graphics/guitar.gif\" height=16 width=16>','')"
            . ")",
-  'label' => _('Title'),
-  'show'  => (stripos($showcols, ',title,') !== false)
+  'label' => _('Title (combined)')
 ];
 
 $tableopt->cols[] = (object)[
   'key'   => 'origtitle',
   'sel'   => 'song.OrigTitle',
   'label' => _('Original Title'),
-  'show'  => (stripos($showcols, ',origtitle,') !== false),
-  'sort'  => 1
+  'sort'  => true
 ];
 
 $tableopt->cols[] = (object)[
   'key'   => 'alttitle',
   'sel'   => 'song.AltTitle',
-  'label' => _('Translated Title'),
-  'show'  => (stripos($showcols, ',alttitle,') !== false)
+  'label' => _('Translated Title')
 ];
 
 $tableopt->cols[] = (object)[
   'key'   => 'origlang',
   'sel'   => "CASE song.OrigLang WHEN 'en' THEN '".mysqli_real_escape_string($db, _('English'))."'"
            . " WHEN 'jp' THEN '".mysqli_real_escape_string($db, _('Japanese'))."' ELSE '' END",
-  'label' => _('Original Language'),
-  'show'  => (stripos($showcols, ',origlang,') !== false)
+  'label' => _('Original Language')
 ];
 
 $tableopt->cols[] = (object)[
-    'key'              => 'inbasket',
-    'sel'              => "IF(song.SongID IN ($basketids),1,0)",
-    'label'            => _('In Basket'),
-    'show'             => (stripos($showcols, ',basket,') !== false),
-    'render'           => 'checkbox',
-    'checkbox_action'  => 'BasketUpdate',
-    'checkbox_idfield' => 'SongID',
-    'sortable'         => false
+  'key'     => 'basket',
+  'sel'     => "IF(song.SongID IN ($basketids),'<input type=\"checkbox\" checked>','<input type=\"checkbox\">')",
+  'label'   => _('In Basket'),
+  'heading' => '<div id="basket-heading">' . _('Basket') . '<input type="checkbox" id="basket-all" title="' .
+               htmlspecialchars(_('Check/uncheck all'), ENT_QUOTES, 'UTF-8') . '"></div>',
+  'classes' => 'sorter-false'
 ];
 
 $tableopt->cols[] = (object)[
   'key'   => 'tempo',
   'sel'   => 'song.Tempo',
-  'label' => _('Tempo'),
-  'show'  => (stripos($showcols, ',tempo,') !== false)
+  'label' => _('Tempo')
 ];
 
 $tableopt->cols[] = (object)[
   'key'   => 'songkey',
   'sel'   => 'song.SongKey',
-  'label' => _('Key'),
-  'show'  => (stripos($showcols, ',songkey,') !== false)
+  'label' => _('Key')
 ];
 
 $tableopt->cols[] = (object)[
@@ -223,15 +212,13 @@ $tableopt->cols[] = (object)[
            . ",SUBSTRING_INDEX(s3.Lyrics,'\\n',1))) FROM section s3"
            . " WHERE s3.SongID=song.SongID ORDER BY s3.SortOrder,s3.SectionID LIMIT 1)"
            . ",stripchord(LEFT(Lyrics,INSTR(Lyrics,'\\n')-1)))",
-  'label' => _('First Line'),
-  'show'  => (stripos($showcols, ',firstline,') !== false)
+  'label' => _('First Line')
 ];
 
 $tableopt->cols[] = (object)[
   'key'     => 'lastuse',
   'sel'     => 'MAX(history.UseDate)',
   'label'   => _('Last Use'),
-  'show'    => (stripos($showcols, ',lastuse,') !== false),
   'classes' => 'empty-emptymin',
   'join'    => $histJoin
 ];
@@ -240,7 +227,6 @@ $tableopt->cols[] = (object)[
   'key'     => 'numuse',
   'sel'     => 'COUNT(history.UseDate)',
   'label'   => _('Uses'),
-  'show'    => (stripos($showcols, ',numuse,') !== false),
   'classes' => 'sorter-digit',
   'join'    => $histJoin
 ];
@@ -248,22 +234,19 @@ $tableopt->cols[] = (object)[
 $tableopt->cols[] = (object)[
   'key'   => 'composer',
   'sel'   => 'song.Composer',
-  'label' => _('Composer'),
-  'show'  => (stripos($showcols, ',composer,') !== false)
+  'label' => _('Composer')
 ];
 
 $tableopt->cols[] = (object)[
   'key'   => 'copyright',
   'sel'   => 'song.Copyright',
-  'label' => _('Copyright'),
-  'show'  => (stripos($showcols, ',copyright,') !== false)
+  'label' => _('Copyright')
 ];
 
 $tableopt->cols[] = (object)[
   'key'   => 'remarks',
   'sel'   => 'song.Remarks',
-  'label' => _('Remarks'),
-  'show'  => (stripos($showcols, ',remarks,') !== false)
+  'label' => _('Remarks')
 ];
 
 // One player per recorded language, labelled only when there are two. Before phase0h, Audio is a
@@ -278,14 +261,13 @@ $audio_label = function($label) use ($db) {
          "'<div style=\"font-size:0.85em\">".mysqli_real_escape_string($db, $label)."</div>','')";
 };
 $tableopt->cols[] = (object)[
-  'key'      => 'audio',
-  'sel'      => "CASE WHEN FIND_IN_SET('en',song.Audio) OR FIND_IN_SET('jp',song.Audio) THEN CONCAT("
-              . "IF(FIND_IN_SET('en',song.Audio),CONCAT(".$audio_label(_('English')).",".$audio_player('en')."),''),"
-              . "IF(FIND_IN_SET('jp',song.Audio),CONCAT(".$audio_label(_('Japanese')).",".$audio_player('jp')."),''))"
-              . " WHEN song.Audio<>'' THEN CONCAT(".$audio_player('').") ELSE '' END",
-  'label'    => _('Audio'),
-  'show'     => (stripos($showcols, ',audio,') !== false),
-  'sortable' => false
+  'key'     => 'audio',
+  'sel'     => "CASE WHEN FIND_IN_SET('en',song.Audio) OR FIND_IN_SET('jp',song.Audio) THEN CONCAT("
+             . "IF(FIND_IN_SET('en',song.Audio),CONCAT(".$audio_label(_('English')).",".$audio_player('en')."),''),"
+             . "IF(FIND_IN_SET('jp',song.Audio),CONCAT(".$audio_label(_('Japanese')).",".$audio_player('jp')."),''))"
+             . " WHEN song.Audio<>'' THEN CONCAT(".$audio_player('').") ELSE '' END",
+  'label'   => _('Audio'),
+  'classes' => 'sorter-false'
 ];
 
 ?>
@@ -298,42 +280,24 @@ flextable($tableopt);
 
 <script>
 $(function() {
-  $('#event-selector').insertAfter('#songlist-colsel-toggle').show();
   $('audio').bind('contextmenu', function() { return false; });
 
-  // --- Basket column: toggle-all checkbox in the header (like the popup in event_use.php) ---
-  // flextable renders a "In Basket:" label + "Check All" button above the table; replace that
-  // with a single toggle-all checkbox in the column header, keeping the word "Basket" for clarity.
-  $('#songlist-table thead th.inbasket')
-    .css('text-align', 'center')
-    .html('<div style="display:flex;flex-direction:column;align-items:center;line-height:1.3">' +
-          '<span><?=_('Basket')?></span>' +
-          '<input type="checkbox" id="songlist-checkall-header" title="<?=htmlspecialchars(_('Check/uncheck all'), ENT_QUOTES, 'UTF-8')?>">' +
-          '</div>');
-
-  // Remove flextable's "In Basket:" label and "Check All" button from the row above the table
-  $('#songlist-checkall').prev('strong').remove();
-  $('#songlist-checkall').remove();
-
-  // Reword the save button to match event_use.php
-  $('#songlist-savechecks').button('option', 'label', '<?=addslashes(_('Update basket according to checkboxes'))?>');
-
-  // Header toggle-all: check/uncheck every basket checkbox, then enable the save button
-  $('#songlist-table').on('change', '#songlist-checkall-header', function() {
-    $('#songlist-table .table-checkbox').prop('checked', this.checked);
-    $('#songlist-savechecks').button('enable');
+  // Basket boxes: one for each song, and one in the heading for all of them
+  $('#update-basket').button();
+  $('#songlist-table').on('change', 'td.basket :checkbox', function() {
+    $('#update-basket').button('enable');
   });
-
-  // Override flextable's Save Checkbox Changes handler for basket-aware JSON response
-  $('#songlist-savechecks').off('click').on('click', function() {
+  $('#songlist-table').on('change', '#basket-all', function() {
+    $('#songlist-table td.basket :checkbox').prop('checked', this.checked);
+    $('#update-basket').button('enable');
+  });
+  $('#update-basket').click(function() {
     var checked_ids = [];
     var unchecked_ids = [];
-    $('#songlist-table .table-checkbox').each(function() {
-      if ($(this).is(':checked')) {
-        checked_ids.push($(this).data('id'));
-      } else {
-        unchecked_ids.push($(this).data('id'));
-      }
+    $('#songlist-table td.basket :checkbox').each(function() {
+      var sid = $(this).closest('tr').data('id');
+      if (this.checked) checked_ids.push(sid);
+      else unchecked_ids.push(sid);
     });
     $.post('ajax_request.php', {
       action: 'BasketUpdate',
@@ -342,7 +306,7 @@ $(function() {
     }, function(response) {
       if (response.success) {
         window.updateBasketCount(response.basketCount);
-        $('#songlist-savechecks').button('disable');
+        $('#update-basket').button('disable');
       } else {
         alert(response.error || '<?=_('Error updating basket.')?>');
       }
@@ -351,11 +315,7 @@ $(function() {
 
   // Go to task page — sends songs in current DOM display order (respects tablesorter sort)
   $('#go-to-tasks').click(function() {
-    var sids = [];
-    $('#songlist-table tbody tr').each(function() {
-      var keyMatch = $(this).find('td').first().attr('class').match(/key(\d+)/);
-      if (keyMatch) sids.push(keyMatch[1]);
-    });
+    var sids = $('#songlist-table tr[data-id]').map(function() { return $(this).data('id'); }).get();
     location.href = 'task.php?sid_list=' + sids.join(',');
   });
 
@@ -364,16 +324,12 @@ $(function() {
     $.getJSON('ajax_request.php', {action: 'HistoryData', eventid: $(this).val()}, function(data) {
       var map = {};
       $.each(data, function(i, row) { map[row.SongID] = row; });
-      $('#songlist-table tbody tr').each(function() {
-        var $row = $(this);
-        var keyMatch = $row.find('td').first().attr('class').match(/key(\d+)/);
-        if (!keyMatch) return;
-        var sid = keyMatch[1];
-        var h = map[sid];
-        $row.find('td.lastuse').text(h && h.LastUse ? h.LastUse : '');
-        $row.find('td.numuse').text(h && h.NumUse ? h.NumUse : 0);
+      $('#songlist-table tr[data-id]').each(function() {
+        var h = map[$(this).data('id')];
+        $(this).children('td.lastuse').text(h && h.LastUse ? h.LastUse : '');
+        $(this).children('td.numuse').text(h && h.NumUse ? h.NumUse : 0);
       });
-      $('#songlist-table').trigger('update');
+      $('#songlist-table').trigger('refold');
     });
   }).val('<?=(int)$eid?>');
 });

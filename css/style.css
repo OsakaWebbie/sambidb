@@ -364,6 +364,8 @@ fieldset, input, select, label, label textarea { vertical-align: middle; }
    between items comes from the container (gap) or the neighbor, not a trailing margin here. */
 .label-n-checkbox { display: inline-flex; align-items: baseline; cursor: pointer; }
 td.button-in-table { text-align: center; }
+/* Same look as jQuery UI's own disabled buttons, for those that only have its classes */
+.ui-button:disabled { opacity: .35; cursor: default; pointer-events: none; }
 
 div#actions { margin: 8px 0; text-align: center; }
 div#actions form { display: inline; margin: 2px 15px; }

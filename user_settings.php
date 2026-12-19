@@ -3,15 +3,19 @@ include("functions.php");
 include("accesscontrol.php");
 
 // ********** MY USER **********
-if (!empty($_POST['user_lang_upd'])) {
+if (!empty($_POST['user_settings_upd'])) {
   $language   = in_array($_POST['language'] ?? '', array('en_US', 'ja_JP')) ? $_POST['language'] : 'en_US';
+  $event      = intval($_POST['default_event'] ?? 0);
   $userid_esc = mysqli_real_escape_string($db, $_SESSION['userid']);
-  sqlquery_checked("UPDATE user set Language = '$language' WHERE UserID = '$userid_esc'");
-  if (mysqli_affected_rows($db) == 1) {
+  // Only a new default language changes the session's, which may have been switched with the menu link.
+  if ($language !== sql_single("SELECT Language FROM user WHERE UserID = '$userid_esc'")) {
     $_SESSION['lang'] = $language;
     setlocale(LC_ALL, $_SESSION['lang'].".utf8");
-    header("Location: ".$_SERVER['PHP_SELF'].'?msg='._("Language successfully changed."));
   }
+  sqlquery_checked("UPDATE user SET Language = '$language', DefaultEvent = $event WHERE UserID = '$userid_esc'");
+  refresh_default_event();
+  header("Location: ".$_SERVER['PHP_SELF'].'?msg='.urlencode(_("Changes saved.")));
+  exit;
 
 // ********** MY PASSWORD **********
 } elseif (!empty($_POST['user_pwd_upd'])) {
@@ -34,6 +38,8 @@ if (!empty($_POST['user_lang_upd'])) {
 $result = sqlquery_checked("SELECT Language FROM user WHERE UserID='".$_SESSION['userid']."'");
 $row = mysqli_fetch_object($result);
 $default_lang = $row->Language;
+refresh_default_event();
+$default_event = intval($_SESSION['default_event']);
 pageheader(_("User Settings"), 1);
 ?>
 <h1><?=_("User Settings")?></h1>
@@ -41,7 +47,7 @@ pageheader(_("User Settings"), 1);
     elseif (!empty($_GET['msg'])) echo '<h4>'.htmlspecialchars($_GET['msg']).'</h4>';
 ?>
 
-<!-- USER LANGUAGE -->
+<!-- USER LANGUAGE AND DEFAULT EVENT -->
 
 <form method="post" name="myuserform" id="myuserform" onsubmit="return validate('lang');">
   <fieldset><legend><?=_("My User Settings")?></legend>
@@ -49,7 +55,10 @@ pageheader(_("User Settings"), 1);
     <option value="en_US"<?php if($default_lang=="en_US") echo " selected"; ?>><?=_("English")?></option>
     <option value="ja_JP"<?php if($default_lang=="ja_JP") echo " selected"; ?>><?=_("Japanese")?></option>
   </select></label>
-  <input type="submit" name="user_lang_upd" class="ui-button ui-corner-all" value="<?=_("Save Changes")?>">
+  <label class="label-n-input"><?=_('Default event')?>: <select name="default_event" size="1">
+    <?=$default_event ? '' : '<option value="0"></option>'?><?=default_event_options($default_event)?>
+  </select> <span class="comment"><?=_('(the event you use most, pre-selected in all event pulldowns)')?></span></label>
+  <input type="submit" name="user_settings_upd" class="ui-button ui-corner-all" value="<?=_("Save Changes")?>">
 </fieldset></form>
 
 <!-- PASSWORD -->
