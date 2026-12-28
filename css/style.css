@@ -7,6 +7,11 @@
   --secondary-medium: #da0044;
   --secondary-dark:   #980023;
 
+  /* ── Guides (tours.php): their own hue, so the bubble's controls aren't mistaken for the app's ── */
+  --guide-medium:     #2a7a5f;
+  --caution-light:    #fff6e0;
+  --caution-medium:   #e0a000;
+
   /* ── Derived semantic variables ───────────────────────────── */
 
   /* layout */
@@ -20,6 +25,8 @@
   --nav-bg-hover:     var(--secondary-dark);
   --nav-link-hover:   White;
   --scrollnav-bg:     color-mix(in srgb, var(--primary-medium) 70%, transparent);
+  --nav-cleanup-bg:   #F5B700;
+  --nav-cleanup:      Black;
 
   /* page chrome */
   --title:            var(--primary-medium);
@@ -272,10 +279,19 @@ nav#nav-mobile a:hover, nav#nav-mobile a:active {
   color: var(--nav-link-hover);
 }
 
-/* general purpose typography */
+/* Temporary: post-migration cleanup reminder (song.NeedsWork); remove with it */
+ul.nav a.nav-cleanup, nav#nav-mobile a.nav-cleanup {
+  background-color: var(--nav-cleanup-bg);
+  color: var(--nav-cleanup);
+  border-radius: 10px;
+}
+nav#nav-mobile a.nav-cleanup { margin-left: -8px; padding-left: 8px; }
+ul.nav a.nav-cleanup:hover, nav#nav-mobile a.nav-cleanup:hover {
+  background-color: var(--nav-bg-hover);
+  color: var(--nav-link-hover);
+}
 
-body { font-family: Arial,"ＭＳ Ｐゴシック",sans-serif; }
-button, input, select, textarea { font-family: inherit; font-size: inherit; }
+/* general purpose typography */
 
 h1 {
   margin: 6px 0 6px 0;
@@ -344,8 +360,12 @@ fieldset, input, select, label, label textarea { vertical-align: middle; }
 .label-n-input select, .label-n-input textarea {
   max-width: 100%; box-sizing: border-box;
 }
-.label-n-checkbox { display: inline-block; white-space: nowrap; margin: 0.4em 2em 0.4em 0; }
+/* Checkbox + its text as one flex item: never split, and long text wraps beside the box. Space
+   between items comes from the container (gap) or the neighbor, not a trailing margin here. */
+.label-n-checkbox { display: inline-flex; align-items: baseline; cursor: pointer; }
 td.button-in-table { text-align: center; }
+/* Same look as jQuery UI's own disabled buttons, for those that only have its classes */
+.ui-button:disabled { opacity: .35; cursor: default; pointer-events: none; }
 
 div#actions { margin: 8px 0; text-align: center; }
 div#actions form { display: inline; margin: 2px 15px; }

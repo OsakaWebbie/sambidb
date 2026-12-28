@@ -45,9 +45,12 @@ pageheader(_('Search'), 1);
 </style>
 <style>
   #submit-row { display:flex; flex-wrap:wrap; gap:1em; align-items:center; margin-top:0.5em; }
-  #basket-only-label { white-space:nowrap; }
-  #basket-only-label.basket-empty { color:#BBB; }
+  #basket-only-label, #nofilter-label { white-space:nowrap; }
+  #basket-only-label.basket-empty, #nofilter-label.no-filters { color:#BBB; }
   #searchbutton { max-width:15em; width:80%; }
+  #freesql-box { margin-bottom:0.5em; }
+  #freesql-box summary { font-size:0.8em; color:#777; cursor:pointer; width:fit-content; }
+  #freesql-box textarea { height:2em; width:100%; box-sizing:border-box; margin-bottom:0.5em; }
 </style>
 
 <div id="disclaimer">
@@ -55,11 +58,11 @@ pageheader(_('Search'), 1);
       'recordings, etc.) in it does not give you permission to use that material in ways that violate the copyright. '.
       'Users of the material bear their own responsibility for how they use the information stored here.')?>
 </div>
-<h1><?=(isset($_SESSION['dbtitle']) ? $_SESSION['dbtitle'].': ' : '')._('Search')?></h1>
+<h1><?=(!empty($_SESSION['dbtitle']) ? htmlspecialchars($_SESSION['dbtitle'], ENT_QUOTES).': ' : '')._('Search')?></h1>
 <?php if ($_SESSION['access'] == 0)  echo '<div style="font-weight:bold; margin:10px 20px 10px 0">'.
     _('Your user status is "read-only"; if you need editing privileges, ask the administrator.').'</div>';
 ?>
-<?php if (!empty($text)) echo "<h3 class='alert'>$text</h3>"; ?>
+<?php if (!empty($_GET['text'])) echo "<h3 class='alert'>".d2h($_GET['text'])."</h3>"; ?>
 
 <div id="filter-status">
   <div id="filter-text">
@@ -98,7 +101,7 @@ pageheader(_('Search'), 1);
   <fieldset>
     <legend style="padding-left:1em;padding-right:1em"><?=_('Search')?></legend>
     <div style="line-height:2em;">
-      <label class="label-n-input"><?=_('Title/Original Title')?>: <input type="text" name="title" style="width:15em"></label>
+      <label class="label-n-input"><?=_('Title (original or translated)')?>: <input type="text" name="title" style="width:15em"></label>
       <label class="label-n-input"><?=_('Lyrics')?>: <input type="text" name="lyrics" style="width:15em"></label>
 
       <label class="label-n-input"><?=_('Tags')?>: <select size="1" name="tagid[]" multiple="multiple" id="tagselect">
@@ -121,21 +124,26 @@ foreach ($tag as $tagid => $tagname) {
       </select></label>
 
       <label class="label-n-input"><?=_('Key')?>: <input type="text" name="key" style="width:3em"></label>
-      <label class="label-n-input"><?=_('Source')?>: <input type="text" name="source" style="width:15em"></label>
+      <label class="label-n-input"><?=_('Remarks')?>: <input type="text" name="remarks" style="width:15em"></label>
       <label class="label-n-input"><?=_('Composer/Copyright')?>: <input type="text" name="credit" style="width:15em"></label>
     </div>
-<?php
-if ($_SESSION['access'] == 2) {
-  echo "  <div><label>Freeform SQL: SELECT this stuff FROM wherever WHERE...</label><br>\n";
-  echo "  <textarea name='freesql' style='height:2em; width:100%; box-sizing:border-box; margin-bottom:1em;'></textarea></div>\n";
-}
-
-?>
+<?php if ($_SESSION['access'] == 2): ?>
+    <details id="freesql-box">
+      <summary>Freeform SQL</summary>
+      <label for="freesql">SELECT this stuff FROM wherever WHERE...</label><br>
+      <textarea name="freesql" id="freesql"></textarea>
+    </details>
+<?php endif; ?>
 <?php $basket_empty = empty($_SESSION['basket']); ?>
+<?php $no_filters = empty($_SESSION['intags']) && empty($_SESSION['extags']); ?>
     <div id="submit-row">
       <label id="basket-only-label"<?=$basket_empty?' class="basket-empty"':''?>>
         <input type="checkbox" name="basket" value="1"<?=$basket_empty?' disabled':''?>>
         <?=_('in Basket only')?>
+      </label>
+      <label id="nofilter-label"<?=$no_filters?' class="no-filters"':''?>>
+        <input type="checkbox" name="nofilter" value="1"<?=$no_filters?' disabled':''?>>
+        <?=_('ignoring filters')?>
       </label>
       <input type="submit" class="bigbutton ui-button ui-corner-all" name="search" id="searchbutton" value="<?=_('Search!')?>">
     </div>
@@ -161,6 +169,9 @@ if ($_SESSION['access'] == 2) {
       label: '<?=_("Search")?>:'
     });
 
+    // Back to this page with SQL still in the box (the browser keeps it): show it, so it isn't applied unseen.
+    if ($('#freesql').val()) $('#freesql-box').prop('open', true);
+
     $('#searchform').submit(function() {
       $(this).find(':input').filter(function() {
         return !this.value;
@@ -185,6 +196,7 @@ if ($_SESSION['access'] == 2) {
           if (resp && resp.success) {
             $('#filter-text').html('<?=addslashes(_("You are not currently filtering data (you are seeing all songs)."))?>');
             $('#clear-filter').remove();
+            $('#nofilter-label').addClass('no-filters').find('input').prop({ checked: false, disabled: true });
             // Filtered tags were excluded from the search dropdown; restore the full list
             var $sel = $('#tagselect').empty();
             $.each(allTags, function(i, t) {

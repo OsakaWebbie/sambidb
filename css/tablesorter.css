@@ -41,21 +41,10 @@ table.tablesorter thead tr th.tablesorter-headerDesc {
 }
 
 /* Hide arrows on non-sortable columns */
-table.tablesorter thead tr th.sorter-false,
-table.tablesorter thead tr th.no-arrows {
+table.tablesorter thead tr th.sorter-false {
   background-image: none;
   cursor: default;
   padding: 5px;
-}
-
-/* Lazy column loading styles */
-.lazy-placeholder {
-  color: #999;
-  font-style: italic;
-}
-
-td.lazy-col {
-  background-color: #f9f9f9;
 }
 
 /* ============================================================

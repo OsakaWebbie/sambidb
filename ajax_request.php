@@ -23,7 +23,7 @@ switch($_REQUEST['action']) {
         $arr = array('tagid' => $row->TagID, 'tag' => $row->Tag, 'songtag_count' => (int)$row->songtag_count);
         die(json_encode($arr));
       } else {
-        die(json_encode(array('alert' => 'Record not found.')));
+        die(json_encode(array('alert' => _('Record not found.'))));
       }
     }
     break;
@@ -43,66 +43,24 @@ switch($_REQUEST['action']) {
                    'use_first' => $row->use_first, 'use_last' => $row->use_last);
       die(json_encode($arr));
     } else {
-      die(json_encode(array('alert' => 'Event not found.')));
-    }
-    break;
-
-  case 'User':
-    // Admin only
-    if ($_SESSION['access'] != 2) {
-      die(json_encode(array('alert' => 'Access denied.')));
-    }
-    if (isset($_REQUEST['userid']) && $_REQUEST['userid']!="") {
-      $userid = mysqli_real_escape_string($db, $_REQUEST['userid']);
-      $sql = "SELECT user.*, YEAR(LoginTime) loginyear, MAX(LoginTime) loginlast, COUNT(LoginTime) loginnum ".
-             "FROM user LEFT JOIN loginlog ON user.UserID=loginlog.UserID ".
-             "WHERE user.UserID='".$userid."' ".
-             "GROUP BY user.UserID, YEAR(LoginTime) ORDER BY YEAR(LoginTime) DESC";
-      $result = sqlquery_checked($sql);
-      if (mysqli_num_rows($result)>0) {
-        $arr = null;
-        $totalLogins = 0;
-        $yearStats = [];
-        $lastLogin = null;
-
-        while ($row = mysqli_fetch_object($result)) {
-          if ($arr === null) {
-            // Get user data from first row
-            $arr = array('userid' => $row->UserID, 'username' => $row->UserName,
-                         'language' => $row->Language, 'access' => $row->Access);
-            $lastLogin = $row->loginlast;
-          }
-          if ($row->loginyear !== null) {
-            $totalLogins += $row->loginnum;
-            $yearStats[] = $row->loginyear . ": " . $row->loginnum;
-          }
-        }
-
-        // Build login stats string
-        if ($lastLogin === null) {
-          $arr['loginstats'] = _("Never logged in");
-        } else {
-          $loginStats = sprintf(_("Last login: %s"), $lastLogin);
-          $loginStats .= " &bull; " . sprintf(_("Total: %d"), $totalLogins);
-          if (count($yearStats) > 1) {
-            $loginStats .= " (" . implode(", ", $yearStats) . ")";
-          }
-          $arr['loginstats'] = $loginStats;
-        }
-
-        die(json_encode($arr));
-      } else {
-        die(json_encode(array('alert' => 'Record not found.')));
-      }
+      die(json_encode(array('alert' => _('Event not found.'))));
     }
     break;
 
   case 'HistoryData':
-    $eventid = intval($_REQUEST['eventid'] ?? 0);
-    if ($eventid < 1) {
+    $eventid = $_REQUEST['eventid'] ?? '';   // an EventID, 'active' or 'all'
+    if ($eventid === 'all') {
+      $where = '';
+    } elseif ($eventid === 'active') {
+      $where = 'WHERE EventID IN (SELECT EventID FROM event WHERE Active=1)';
+    } else {
+      $eventid = intval($eventid);
+      if ($eventid < 1) {
         die(json_encode(array('error' => 'Invalid event ID.')));
+      }
+      $where = "WHERE EventID=$eventid";
     }
-    $result = sqlquery_checked("SELECT SongID, MAX(UseDate) AS LastUse, COUNT(UseDate) AS NumUse FROM history WHERE EventID=$eventid GROUP BY SongID");
+    $result = sqlquery_checked("SELECT SongID, MAX(UseDate) AS LastUse, COUNT(UseDate) AS NumUse FROM history $where GROUP BY SongID");
     die(json_encode(mysqli_fetch_all($result, MYSQLI_ASSOC)));
     break;
 
@@ -146,6 +104,14 @@ switch($_REQUEST['action']) {
     if (isset($_REQUEST['show_romaji'])) {
       $_SESSION['show_romaji'] = ($_REQUEST['show_romaji'] == '1') ? 1 : 0;
     }
+    if (isset($_REQUEST['show_notes'])) {
+      $_SESSION['show_notes'] = ($_REQUEST['show_notes'] == '1') ? 1 : 0;
+    }
+    die(json_encode(array('success' => true)));
+    break;
+
+  case 'TourEnd':
+    unset($_SESSION['tour']);
     die(json_encode(array('success' => true)));
     break;
 
