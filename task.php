@@ -84,7 +84,7 @@ function task_usage() {
   }
   ?>
   <div>
-    <p class="usage-note"><?=_('Songs only, without sections. To plan a service, save song usage on the Song Plan page instead.')?></p>
+    <p class="usage-note"><?=_('Songs only, without sections. To plan a session, save song usage on the Song Plan page instead.')?></p>
     <form action="task.php" method="post" name="hform" onsubmit="return validate();">
       <input type="hidden" name="action" value="usage">
       <input type="hidden" name="ajax" value="1">
@@ -381,7 +381,7 @@ while ($song = mysqli_fetch_object($result)) {
     <?php if ($_SESSION['access'] > 0): ?>
     <p><button type="button" class="action-btn ui-button ui-corner-all" data-action="tag"><?=_('Add a Tag to all')?></button></p>
     <p><button type="button" class="action-btn ui-button ui-corner-all" data-action="usage"><?=_('Record past usage')?></button>
-      <span class="action-hint"><?=_('Songs only, without sections. To plan a service, save song usage on the Song Plan page instead.')?></span></p>
+      <span class="action-hint"><?=_('Songs only, without sections. To plan a session, save song usage on the Song Plan page instead.')?></span></p>
     <?php endif; ?>
   </div>
 </div>

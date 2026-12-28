@@ -117,7 +117,7 @@ if (!empty($_GET['basket'])) {
 }
 
 /* TOOLBAR: which event's usage to show, and the button that saves the basket boxes */
-$eventOptions = '';
+$eventOptions = "  <option value='active'>" . _('All active events') . "</option>\n  <option value='all'>" . _('All events') . "</option>\n";
 $events = sqlquery_checked('SELECT * FROM event ORDER BY ' .
   (isset($_SESSION['default_event']) ? 'IF (EventID=' . (int)$_SESSION['default_event'] . ',0,1), ' : '') . 'Active DESC, Event');
 while ($ev = mysqli_fetch_object($events)) {

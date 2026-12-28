@@ -548,6 +548,12 @@ function get_song_sections($song) {
   return $sections;
 }
 
+// "JP", or "JP alt 1" for an alternate lyric set (section.Variant > 0).
+function section_lang_tag($s) {
+  $lang = strtoupper($s->language);
+  return $s->variant > 0 ? sprintf(_('%1$s alt %2$d'), $lang, $s->variant) : $lang;
+}
+
 // Languages with a recording, from song.Audio ('en,jp' -> ['en','jp']). Until phase0h runs the
 // column is a boolean, and '1' yields [''] — one recording of unknown language, which
 // sendaudio.php finds when no lang is given.

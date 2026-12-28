@@ -43,6 +43,27 @@ if (($_POST['action'] ?? '') === 'TagsSave') {
   exit;
 }
 
+// Delete the song and everything of its own. Only a song with no usage history can go.
+if (($_POST['action'] ?? '') === 'SongDelete') {
+  header('Content-Type: application/json; charset=utf-8');
+  if ($_SESSION['access'] < 1) { echo json_encode(['success' => false, 'error' => _('Access denied.')]); exit; }
+  if (sql_single("SELECT COUNT(*) FROM history WHERE SongID=$sid") > 0) {
+    echo json_encode(['success' => false, 'error' => _('This song has usage history, so it cannot be deleted.')]);
+    exit;
+  }
+  mysqli_begin_transaction($db);
+  foreach (['pattern', 'section', 'songtag'] as $table) sqlquery_checked("DELETE FROM $table WHERE SongID=$sid");
+  sqlquery_checked("UPDATE user SET Basket=TRIM(BOTH ',' FROM REPLACE(CONCAT(',',Basket,','), ',$sid,', ',')) ".
+                   "WHERE FIND_IN_SET('$sid', Basket)");
+  sqlquery_checked("DELETE FROM song WHERE SongID=$sid LIMIT 1");
+  mysqli_commit($db);
+  $_SESSION['basket'] = array_values(array_diff($_SESSION['basket'] ?? [], [$sid]));
+  foreach (array_merge(glob(CLIENT_PATH."/audio/s$sid.mp3"), glob(CLIENT_PATH."/audio/s$sid-*.mp3")) as $file)
+    if (!@unlink($file)) error_log("SambiDB: could not delete $file after deleting its song");
+  echo json_encode(['success' => true, 'message' => _('Song deleted.')]);
+  exit;
+}
+
 $result = sqlquery_checked("SELECT * FROM song WHERE SongID=$sid");
 if (mysqli_num_rows($result) == 0) die("<b>".sprintf(_('Song not found (ID: %s).'), $sid)."</b>");
 $song = mysqli_fetch_object($result);
@@ -55,12 +76,6 @@ $hasromaji = preg_match('/\[r\]/iu', $effectiveLyrics);
 $hasnotes = preg_match('/^\s*\[n\]/imu', $effectiveLyrics);
 $hasalt = (bool)array_filter($sections, fn($s) => $s->variant > 0);
 $langs = array_values(array_unique(array_filter(array_column($sections, 'language'))));   // in display order
-
-// "JP", or "JP alt 1" for an alternate lyric set (section.Variant > 0).
-function section_lang_tag($s) {
-  $lang = strtoupper($s->language);
-  return $s->variant > 0 ? sprintf(_('%1$s alt %2$d'), $lang, $s->variant) : $lang;
-}
 
 // Arrangement editor data (editors only; patterns reference saved section ids).
 $arrEnabled  = ($_SESSION['access'] > 0) && $isConverted;
@@ -490,7 +505,7 @@ if ($isConverted) {
 
     <?php if ($arrEnabled) { ?>
       <section id="arrangements">
-        <h2 class="section-title" title="<?=htmlspecialchars(_('Named orderings of this song\'s sections (with repeats) for output — e.g. English-only or bilingual. The default (★) is chosen first when you plan a service.'), ENT_QUOTES, 'UTF-8')?>"><?=_('Arrangements')?></h2>
+        <h2 class="section-title" title="<?=htmlspecialchars(_('Named orderings of this song\'s sections (with repeats) for output — e.g. English-only or bilingual. The default (★) is chosen first when you plan a session.'), ENT_QUOTES, 'UTF-8')?>"><?=_('Arrangements')?></h2>
         <ul id="arr-list"></ul>
         <button type="button" id="arr-new" class="ui-button ui-corner-all"><?=_('New arrangement')?></button>
       </section>
@@ -557,6 +572,16 @@ if (!$result) {
       <?php } ?>
     </ul>
   </section>
+<?php }
+
+if ($_SESSION['access'] > 0) {
+  if ($result && mysqli_num_rows($result) == 0) {   // a used song can only be merged into another
+    $confirm = sprintf($audioLangs ? _('Are you sure you want to delete the song "%s" and its audio file(s)?')
+                                   : _('Are you sure you want to delete the song "%s"?'),
+                       title_combo($song->OrigTitle, $song->AltTitle)); ?>
+  <button type="button" id="delete-song" class="ui-button ui-corner-all" data-confirm="<?=htmlspecialchars($confirm, ENT_QUOTES, 'UTF-8')?>"><?=_('Delete This Song')?></button>
+<?php } ?>
+  <a href="merge_songs.php?sid=<?=$sid?>" class="ui-button ui-corner-all"><?=_('Merge with Another Song')?></a>
 <?php } ?>
 
 <?php if ($arrEnabled) { ?>
@@ -725,6 +750,18 @@ $(document).ready(function(){
       }
       $('#tags-toggle').toggle(data.other !== '');
       showStatus(data.message);
+    }, 'json').fail(function() {
+      $btn.prop('disabled', false);
+    });
+  });
+
+  $('#delete-song').click(function() {
+    if (!confirm($(this).data('confirm'))) return;
+    var $btn = $(this).prop('disabled', true);
+    $.post('song.php', { action: 'SongDelete', sid: SID }, function(data) {
+      if (!data.success) { alert(data.error); $btn.prop('disabled', false); return; }
+      showStatus(data.message);
+      setTimeout(function() { location.replace('index.php'); }, 1500);
     }, 'json').fail(function() {
       $btn.prop('disabled', false);
     });

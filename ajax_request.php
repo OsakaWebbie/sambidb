@@ -48,11 +48,19 @@ switch($_REQUEST['action']) {
     break;
 
   case 'HistoryData':
-    $eventid = intval($_REQUEST['eventid'] ?? 0);
-    if ($eventid < 1) {
+    $eventid = $_REQUEST['eventid'] ?? '';   // an EventID, 'active' or 'all'
+    if ($eventid === 'all') {
+      $where = '';
+    } elseif ($eventid === 'active') {
+      $where = 'WHERE EventID IN (SELECT EventID FROM event WHERE Active=1)';
+    } else {
+      $eventid = intval($eventid);
+      if ($eventid < 1) {
         die(json_encode(array('error' => 'Invalid event ID.')));
+      }
+      $where = "WHERE EventID=$eventid";
     }
-    $result = sqlquery_checked("SELECT SongID, MAX(UseDate) AS LastUse, COUNT(UseDate) AS NumUse FROM history WHERE EventID=$eventid GROUP BY SongID");
+    $result = sqlquery_checked("SELECT SongID, MAX(UseDate) AS LastUse, COUNT(UseDate) AS NumUse FROM history $where GROUP BY SongID");
     die(json_encode(mysqli_fetch_all($result, MYSQLI_ASSOC)));
     break;
 
