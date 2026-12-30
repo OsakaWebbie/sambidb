@@ -70,6 +70,41 @@ if (($_POST['action'] ?? '') === 'SectionTypesSave') {
   exit;
 }
 
+// Cues, saved the same way. cues = JSON [{id, name, text}, ...], id 0 = new; deleted = JSON [CueID, ...]
+if (($_POST['action'] ?? '') === 'CuesSave') {
+  header('Content-Type: application/json; charset=utf-8');
+  if ($_SESSION['access'] < 1) { echo json_encode(['success' => false, 'error' => _('Access denied.')]); exit; }
+  $cues = json_decode($_POST['cues'] ?? '', true);
+  $deleted = json_decode($_POST['deleted'] ?? '', true);
+  $deleted = is_array($deleted) ? array_filter(array_map('intval', $deleted)) : [];
+  if (!is_array($cues) || (!$cues && !$deleted)) { echo json_encode(['success' => false, 'error' => 'Missing parameters.']); exit; }
+  $rows = [];
+  foreach (array_values($cues) as $i => $c) {
+    $name = jtrim((string)($c['name'] ?? ''));
+    if ($name === '') { echo json_encode(['success' => false, 'error' => _('Every cue needs a name.'), 'row' => $i]); exit; }
+    $rows[] = ['id' => intval($c['id'] ?? 0), 'name' => $name,
+               'text' => jtrim(str_replace(["\r\n", "\r"], "\n", (string)($c['text'] ?? '')))];
+  }
+  mysqli_begin_transaction($db);
+  foreach ($deleted as $id) {
+    sqlquery_checked("UPDATE history SET Sections=TRIM(LEADING ',' FROM REGEXP_REPLACE(Sections, '(^|,)c$id(?=,|$)', '')) ".
+                     "WHERE FIND_IN_SET('c$id', Sections)");
+    sqlquery_checked("DELETE FROM cue WHERE CueID=$id");
+  }
+  foreach ($rows as $i => $r) {
+    $order = ($i + 1) * 10;
+    if ($r['id']) {
+      mysqli_execute_query($db, "UPDATE cue SET Name=?, SlideText=?, ListOrder=? WHERE CueID=?", [$r['name'], $r['text'], $order, $r['id']]);
+    } else {
+      mysqli_execute_query($db, "INSERT INTO cue (Name, SlideText, ListOrder) VALUES (?,?,?)", [$r['name'], $r['text'], $order]);
+      $rows[$i]['id'] = mysqli_insert_id($db);
+    }
+  }
+  mysqli_commit($db);
+  echo json_encode(['success' => true, 'message' => _('Cues saved.'), 'cues' => $rows]);
+  exit;
+}
+
 pageheader(_("Database Settings"), 1);
 ?>
 <style>
@@ -100,6 +135,25 @@ fieldset select { max-width: 100%; }
 #types li.types-placeholder { background: #eef3fa; border: 1px dashed #9ab; }
 @media (max-width: 600px) {
   #types li { grid-template-columns: 1.6em 6.5em 1fr 3.5em; grid-template-areas: "h a en n" "h a jp d"; gap: 4px 6px; }
+}
+#cues { list-style: none; margin: 0.5em 0; padding: 0; max-width: 44em; }
+#cues li {
+  display: grid; grid-template-columns: 2em 2fr 3fr 1.5em; grid-template-areas: "h n t d";
+  gap: 4px 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid #ddd; background: White;
+}
+#cues li > :nth-child(1) { grid-area: h; }
+#cues li > :nth-child(2) { grid-area: n; }
+#cues li > :nth-child(3) { grid-area: t; }
+#cues li > :nth-child(4) { grid-area: d; justify-self: end; }
+#cues .cue-del { cursor: pointer; }
+#cues li.cues-head { font-weight: bold; border-bottom-width: 2px; }
+#cues input, #cues textarea { width: 100%; box-sizing: border-box; }
+#cues textarea { resize: vertical; }
+#cues .drag-handle { cursor: grab; color: #888; font-size: 22px; line-height: 1; text-align: center; user-select: none; }
+#cues .drag-handle:active { cursor: grabbing; }
+#cues li.cues-placeholder { background: #eef3fa; border: 1px dashed #9ab; }
+@media (max-width: 600px) {
+  #cues li { grid-template-columns: 1.6em 1fr 1.5em; grid-template-areas: "h n d" "h t t"; gap: 4px 6px; }
 }
 </style>
 <h1 id="title"><?=_("Database Settings")?></h1>
@@ -200,6 +254,36 @@ fieldset select { max-width: 100%; }
     <div class="submits">
       <button type="button" id="types_add" class="ui-button ui-corner-all"><?=_("Add a Section Type")?></button>
       <button type="button" id="types_save" class="ui-button ui-corner-all" disabled><?=_("Save")?></button>
+    </div>
+  </fieldset>
+
+  <!-- CUES -->
+
+  <fieldset><legend><?=_("Cues")?></legend>
+    <p><?=_('A cue marks the point in a song plan where something else happens, such as prayer or the message. Its name appears in the song plan and in PDFs. Its slide text makes a title slide: one or more lines of text, and then, if you like, smaller lines of extra information, each starting with "[n]". A cue with only a name and no slide text will appear in PDFs but won\'t generate a slide.')?></p>
+    <p><?=sprintf(_('Drag &#9776; to change the order of the Cue menu on the Song Plan page, add a cue, or delete one with %s. Nothing changes until you press Save; leaving the page without saving discards your changes.'),
+                  '<img src="graphics/delete.gif" alt="" style="vertical-align:middle">')?></p>
+    <ul id="cues">
+      <li class="cues-head"><span></span><span><?=_("Name")?></span><span><?=_("Slide text")?></span><span></span></li>
+      <?php
+      // $uses = how many usage sessions it's in, for the question before deleting it
+      function cue_row($id, $name, $text, $uses) {
+        return '<li class="cue" data-id="'.$id.'" data-uses="'.$uses.'"><span class="drag-handle">&#9776;</span>'.
+               '<input type="text" class="cue-name" maxlength="40" value="'.htmlspecialchars($name, ENT_QUOTES).'">'.
+               '<textarea class="cue-text" rows="3" maxlength="1000">'."\n".htmlspecialchars($text, ENT_QUOTES).'</textarea>'.
+               '<img src="graphics/delete.gif" class="cue-del" alt="" title="'._('Delete').'">'.
+               "</li>\n";
+      }
+      $result = sqlquery_checked("SELECT CueID, Name, SlideText, (SELECT COUNT(DISTINCT EventID, UseDate) FROM history ".
+                                 "WHERE FIND_IN_SET(CONCAT('c', CueID), Sections)) AS uses FROM cue ORDER BY ListOrder, CueID");
+      while ($c = mysqli_fetch_object($result))
+        echo '      '.cue_row($c->CueID, $c->Name, $c->SlideText, (int)$c->uses);
+      ?>
+    </ul>
+    <template id="cue-template"><?=cue_row(0, '', '', 0)?></template>
+    <div class="submits">
+      <button type="button" id="cues_add" class="ui-button ui-corner-all"><?=_("Add a Cue")?></button>
+      <button type="button" id="cues_save" class="ui-button ui-corner-all" disabled><?=_("Save")?></button>
     </div>
   </fieldset>
 <?php } // end of if admin > 0 ?>
@@ -472,7 +556,7 @@ fieldset select { max-width: 100%; }
     });
 
     window.addEventListener('beforeunload', function(e) {
-      if (typesChanged) {
+      if (typesChanged || cuesChanged) {
         e.preventDefault();
         return '';
       }
@@ -506,6 +590,67 @@ fieldset select { max-width: 100%; }
           $(this).find('.type-jp').val(data.types[i].jp);
         });
         typesChanged = false;
+        showStatus(data.message);
+      }, 'json').fail(function() {
+        $btn.prop('disabled', false);
+      });
+    });
+
+// Cues
+    var cuesChanged = false;
+    // In: nothing. Out: marks the cues as having unsaved changes.
+    function cuesDirty() {
+      cuesChanged = true;
+      $('#cues_save').prop('disabled', false);
+    }
+    $('#cues').sortable({ items: 'li.cue', handle: '.drag-handle', axis: 'y',
+                          placeholder: 'cues-placeholder', forcePlaceholderSize: true, update: cuesDirty });
+    $('#cues').on('input', 'input, textarea', cuesDirty);
+
+    $('#cues_add').click(function() {
+      var $li = $($('#cue-template').html());
+      $('#cues').append($li).sortable('refresh');
+      cuesDirty();
+      $li.find('.cue-name').focus();
+    });
+
+    // Like a section type: a saved cue is only marked here, and deleted on Save.
+    $('#cues').on('click', 'img.cue-del', function() {
+      var $li = $(this).closest('li');
+      var question = <?=json_encode(_('The cue "%1$s" is in %2$d usage sessions and will be taken out of them. Delete it?'))?>;
+      if ($li.data('uses') > 0 &&
+          !confirm(question.replace('%2$d', $li.data('uses')).replace('%1$s', () => $li.find('.cue-name').val()))) return;
+      if ($li.data('id')) $li.addClass('deleted').slideUp(150);
+      else $li.remove();   // added but never saved
+      cuesDirty();
+    });
+
+    $('#cues_save').click(function() {
+      var $btn = $(this);
+      var cues = $('#cues li.cue:not(.deleted)').map(function() {
+        var $li = $(this);
+        return { id: $li.data('id'), name: $li.find('.cue-name').val(), text: $li.find('.cue-text').val() };
+      }).get();
+      var deleted = $('#cues li.cue.deleted').map(function() { return $(this).data('id'); }).get();
+      $btn.prop('disabled', true);
+      $.post('db_settings.php', {
+        action: 'CuesSave',
+        cues: JSON.stringify(cues),
+        deleted: JSON.stringify(deleted)
+      }, function(data) {
+        if (!data.success) {
+          $btn.prop('disabled', false);
+          alert(data.error);
+          if (data.row !== undefined) $('#cues li.cue:not(.deleted)').eq(data.row).find('.cue-name').focus();
+          return;
+        }
+        $('#cues li.cue.deleted').remove();
+        $('#cues li.cue').each(function(i) {   // as stored: new ids, trimmed
+          $(this).data('id', data.cues[i].id);
+          $(this).find('.cue-name').val(data.cues[i].name);
+          $(this).find('.cue-text').val(data.cues[i].text);
+        });
+        cuesChanged = false;
         showStatus(data.message);
       }, 'json').fail(function() {
         $btn.prop('disabled', false);

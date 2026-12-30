@@ -142,12 +142,15 @@ function merge_songs($a, $b, $secsA, $secsB, $post) {
     }
   }
   // In: a list of B's SectionIDs. Out: the same with what they become; two that both became the same one are listed once.
+  // Cues ("c123") stay, and don't count as coming between two sections.
   $convert = function($list) use ($becomes) {
     $out = [];
-    $before = 0;
-    foreach (array_map('intval', array_filter(explode(',', $list), 'strlen')) as $id) {
+    $before = $last = 0;
+    foreach (array_filter(explode(',', $list), 'strlen') as $id) {
+      if ($id[0] === 'c') { $out[] = $id; continue; }
+      $id = (int)$id;
       $new = $becomes[$id] ?? 0;
-      if ($new && !($before && $before !== $id && end($out) === $new)) $out[] = $new;
+      if ($new && !($before && $before !== $id && $last === $new)) $out[] = $last = $new;
       $before = $id;
     }
     return implode(',', $out);
@@ -214,7 +217,7 @@ function merge_songs($a, $b, $secsA, $secsB, $post) {
       $res = $q("SELECT SongID, Sections, Languages FROM history WHERE EventID=? AND UseDate=? ORDER BY UseOrder", $eventid, $usedate);
       while ($h = mysqli_fetch_object($res)) {
         $song = (int)$h->SongID;
-        $whole = $h->Sections === '';
+        $whole = !preg_match('/(^|,)\d/', $h->Sections);   // no SectionIDs, though there can be cues
         $list = $song === $B ? $convert($h->Sections) : $h->Sections;
         if ($last && $song + $last->song === $A + $B && $song !== $last->song && $whole === $last->whole) {
           $joined = implode(',', array_filter([$last->list, $list], 'strlen'));
@@ -588,7 +591,8 @@ if ($mode === 'keys') { ?>
 
   // Usage sessions with both songs. Entries with no other song between them become one if both have section detail, or
   // neither does. (UseOrder can have gaps, so consecutive entries are not always one number apart.)
-  $res = sqlquery_checked("SELECT e.Event, ha.UseDate, (ha.Sections='')=(hb.Sections='') AND NOT EXISTS (SELECT 1 FROM history x ".
+  $res = sqlquery_checked("SELECT e.Event, ha.UseDate, (ha.Sections REGEXP '(^|,)[0-9]')=(hb.Sections REGEXP '(^|,)[0-9]') ".
+    "AND NOT EXISTS (SELECT 1 FROM history x ".
     "WHERE x.EventID=ha.EventID AND x.UseDate=ha.UseDate AND x.UseOrder>LEAST(ha.UseOrder,hb.UseOrder) ".
     "AND x.UseOrder<GREATEST(ha.UseOrder,hb.UseOrder)) AS joins ".
     "FROM history ha JOIN history hb ON hb.EventID=ha.EventID AND hb.UseDate=ha.UseDate JOIN event e ON e.EventID=ha.EventID ".

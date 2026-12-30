@@ -312,6 +312,7 @@ switch ($_REQUEST['action'] ?? '') {
 
       // Usage history lists. A removed section drops out. A section combined into another
       // becomes that one — unless it was sung right after it, where the pair is now one section.
+      // Cues ("c123") stay, and don't count as coming between two sections.
       if ($deleted) {
         $into = array();   // deleted id => id of the section that absorbed it (0 = none)
         foreach ($rows as $r) {
@@ -325,7 +326,9 @@ switch ($_REQUEST['action'] ?? '') {
         $hres = sqlquery_checked("SELECT EventID, UseDate, UseOrder, Sections FROM history WHERE SongID=$sid AND Sections<>''");
         while ($h = mysqli_fetch_object($hres)) {
           $out = array(); $prev = 0;
-          foreach (array_map('intval', explode(',', $h->Sections)) as $x) {
+          foreach (explode(',', $h->Sections) as $x) {
+            if ($x[0] === 'c') { $out[] = $x; continue; }
+            $x = intval($x);
             if (!isset($into[$x])) $out[] = $x;
             elseif ($into[$x] && $prev !== $into[$x]) $out[] = $into[$x];
             $prev = $x;

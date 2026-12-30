@@ -12,3 +12,7 @@ S	Song Title [1/2]
 	A long line of lyrics wraps onto the next line with a hanging indent, so the wrap is easy to see
 				Notes (level 4): a scripture, or a translation for people who can't read Japanese. A note can be a long paragraph that wraps.
 					Composer / copyright (level 5)
+T
+	Prayer
+	祈り
+				Extra information for a cue (level 4)

@@ -39,6 +39,16 @@ CREATE TABLE `config` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
+DROP TABLE IF EXISTS `cue`;
+CREATE TABLE `cue` (
+  `CueID` smallint(5) unsigned NOT NULL AUTO_INCREMENT,
+  `Name` varchar(40) NOT NULL DEFAULT '' COMMENT 'Shown in the song plan and in PDFs',
+  `SlideText` varchar(1000) NOT NULL DEFAULT '' COMMENT 'Lines are at level 1, [n] lines at level 4; empty = no slide',
+  `ListOrder` smallint(5) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`CueID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Points in a song plan such as prayer or the message';
+
+
 DROP TABLE IF EXISTS `event`;
 CREATE TABLE `event` (
   `EventID` mediumint(8) unsigned NOT NULL AUTO_INCREMENT,
@@ -56,7 +66,7 @@ CREATE TABLE `history` (
   `EventID` mediumint(8) unsigned NOT NULL DEFAULT 0,
   `UseDate` date NOT NULL DEFAULT '0000-00-00',
   `UseOrder` tinyint(4) NOT NULL DEFAULT 0,
-  `Sections` varchar(1000) NOT NULL DEFAULT '' COMMENT 'Comma-delimited SectionIDs in sung order, repeats allowed; empty = whole song',
+  `Sections` varchar(1000) NOT NULL DEFAULT '' COMMENT 'Comma-delimited SectionIDs in sung order, repeats allowed, with cues among them as c<CueID>; no SectionIDs = whole song',
   `Languages` varchar(10) NOT NULL DEFAULT '' COMMENT 'Languages sung: en, jp or en,jp',
   PRIMARY KEY (`EventID`,`UseDate`,`UseOrder`),
   KEY `fk_history_song` (`SongID`),
@@ -224,4 +234,4 @@ CREATE TABLE `user` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
--- 2026-12-19 15:32:45 UTC
+-- 2026-12-30 04:09:44 UTC

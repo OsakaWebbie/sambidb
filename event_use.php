@@ -113,20 +113,21 @@ if (!empty($_REQUEST['action'])) {
     $ud = mysqli_real_escape_string($db, $_REQUEST['ud'] ?? '');
     if (!$eid || !$ud) { exit; }
     $result = sqlquery_checked(
-      "SELECT UseOrder, history.SongID, history.Languages, OrigTitle, AltTitle, Tempo, SongKey, Remarks, Audio, " .
+      "SELECT UseOrder, history.SongID, history.Sections, history.Languages, OrigTitle, AltTitle, Tempo, SongKey, Audio, " .
       "IF(EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID)," .
       "EXISTS(SELECT 1 FROM section s2 WHERE s2.SongID=song.SongID AND s2.Lyrics REGEXP '\\\\[[^rRnN]')," .
       "song.Lyrics REGEXP '\\\\[[^rRnN]') AS Chords FROM history LEFT JOIN song ON song.SongID = history.SongID " .
       "WHERE EventID=$eid AND UseDate='$ud' ORDER BY UseOrder"
     );
     // For the popup title. Any section detail means the layout page saved it (task.php never does);
-    // a title-only placeholder such as "*** MESSAGE ***" has no sections either way, so it doesn't count.
-    $detail = (int)sql_single("SELECT EXISTS(SELECT 1 FROM history WHERE EventID=$eid AND UseDate='$ud' AND Sections<>'')");
+    // cues ("c123") without any SectionIDs don't count.
+    $detail = (int)sql_single("SELECT EXISTS(SELECT 1 FROM history WHERE EventID=$eid AND UseDate='$ud' AND Sections REGEXP '(^|,)[0-9]')");
     echo "<table id='session-table' data-detail='$detail'>\n";
     echo "<tr><th></th><th>" . _('Title') . "</th>" .
       "<th><input type='checkbox' id='checkall' title='" . htmlspecialchars(_('Check/uncheck all'), ENT_QUOTES, 'UTF-8') . "'></th>" .
-      "<th>" . _('Language') . "</th><th>" . _('Key') . "</th><th>" . _('Tempo') . "</th><th>" . _('Remarks') . "</th></tr>\n";
+      "<th>" . _('Language') . "</th><th>" . _('Key') . "</th><th>" . _('Tempo') . "</th></tr>\n";
     $langLabel = ['en' => _('English'), 'jp' => _('Japanese'), 'en,jp' => _('Both')];
+    $cues = array_column(mysqli_fetch_all(sqlquery_checked("SELECT CONCAT('c',CueID), Name FROM cue")), 1, 0);   // "c123" => name
     while ($r = mysqli_fetch_object($result)) {
       $sid = intval($r->SongID);
       $checked = in_array($sid, $_SESSION['basket'] ?? [], true) ? ' checked' : '';
@@ -136,13 +137,14 @@ if (!empty($_REQUEST['action'])) {
       echo "  <td style='white-space:nowrap'><a href='song.php?sid=$sid' target='_blank' class='session-title' title='$title'>$title</a>";
       if (!empty($r->Audio)) echo "&nbsp;<img src='graphics/audio.gif' height='16' width='16' alt=''>";
       if (!empty($r->Chords)) echo "&nbsp;<img src='graphics/guitar.gif' height='16' width='16' alt=''>";
+      $song_cues = array_filter(array_map(fn($id) => $cues[$id] ?? '', explode(',', $r->Sections)), 'strlen');
+      if ($song_cues) echo "<div class='session-cues'>" . htmlspecialchars(implode(', ', $song_cues), ENT_QUOTES, 'UTF-8') . "</div>";
       echo "</td>\n";
       echo "  <td style='text-align:center'><input type='checkbox' class='row-cb' name='$sid'$checked></td>\n";
       echo "  <td style='white-space:nowrap'>" . ($langLabel[$r->Languages] ?? '') . "</td>\n";
       echo "  <td style='white-space:nowrap'>" . d2h($r->SongKey) . "</td>\n";
       // _('') would return the catalog header, so an empty Tempo is left alone.
       echo "  <td>" . ($r->Tempo != '' ? d2h(_($r->Tempo)) : '') . "</td>\n";
-      echo "  <td>" . ($r->Remarks ? d2h($r->Remarks) : '') . "</td>\n";
       echo "</tr>\n";
     }
     echo "</table>\n";
@@ -178,6 +180,7 @@ pageheader(_("Song Use Chart"), 1);
       white-space: nowrap;
       vertical-align: bottom;
     }
+    #session-dialog-content .session-cues { max-width: 50vw; padding-left: 1em; font-size: 85%; white-space: normal; }
     /* Sort-direction arrows on the sort buttons (like tablesorter column headers):
        active button shows a single ▲/▼, the others a faint double triangle. */
     .sort-arrow {

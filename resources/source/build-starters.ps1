@@ -14,24 +14,24 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $OutDir = [System.IO.Path]::GetFullPath($OutDir)
 
 # Per variant: slide width, side margin and hanging indent (EMU), font, body level sizes (pt), footer and
-# title-slide sizes, and each body level's spacing as @(line spacing %, space before pt, space after pt).
+# title-slide sizes (levels 1, 2 and 4), and each body level's spacing as @(line spacing %, space before pt, space after pt).
 # Each lyric line is a paragraph, so line spacing is the space inside a wrapped line and space before is
 # the space between lines: tighter inside, so a wrapped line reads as one.
 $variants = @(
   @{ Name = '16x9'; Label = '16:9'; W = 12192000; Margin = 457200; Hang = 457200; Font = 'Arial'
-     Size = @(30, 30, 22, 20, 16); Footer = 16; TitleSize = @(48, 44)
+     Size = @(30, 30, 22, 20, 16); Footer = 16; TitleSize = @(48, 44, 28)
      Space = @(@(90, 10, 0), @(100, 12, 0), @(90, 0, 0), @(90, 18, 0), @(90, 24, 0)) },
   @{ Name = '4x3'; Label = '4:3'; W = 9144000; Margin = 365760; Hang = 365760; Font = 'Arial'
-     Size = @(24, 24, 18, 16, 13); Footer = 13; TitleSize = @(40, 36)
+     Size = @(24, 24, 18, 16, 13); Footer = 13; TitleSize = @(40, 36, 24)
      Space = @(@(90, 8, 0), @(100, 10, 0), @(90, 0, 0), @(90, 16, 0), @(90, 22, 0)) },
   # Keynote adds space under Japanese lines. Yasuyo's theme (her Keynote test file) counters it with 0.7
   # lines on Japanese and nothing above romaji; the gap between Japanese/romaji pairs is split between space
   # before the Japanese and after the romaji, so Japanese lines without romaji are spaced too.
   @{ Name = 'keynote-16x9'; Label = 'Keynote 16:9'; W = 12192000; Margin = 457200; Hang = 457200; Font = 'Helvetica Neue'
-     Size = @(30, 30, 22, 20, 16); Footer = 16; TitleSize = @(48, 44)
+     Size = @(30, 30, 22, 20, 16); Footer = 16; TitleSize = @(48, 44, 28)
      Space = @(@(90, 10, 0), @(70, 8, 0), @(100, 0, 8), @(90, 18, 0), @(90, 24, 0)) },
   @{ Name = 'keynote-4x3'; Label = 'Keynote 4:3'; W = 9144000; Margin = 365760; Hang = 365760; Font = 'Helvetica Neue'
-     Size = @(24, 24, 18, 16, 13); Footer = 13; TitleSize = @(40, 36)
+     Size = @(24, 24, 18, 16, 13); Footer = 13; TitleSize = @(40, 36, 24)
      Space = @(@(90, 8, 0), @(70, 6, 0), @(100, 0, 6), @(90, 16, 0), @(90, 22, 0)) }
 )
 $H = 6858000
@@ -151,13 +151,14 @@ function New-Package($v) {
     '<p:otherStyle><a:defPPr><a:defRPr lang="en-US"/></a:defPPr><a:lvl1pPr marL="0" algn="l" rtl="0" eaLnBrk="1" latinLnBrk="0" hangingPunct="1"><a:defRPr sz="1800" kern="1200"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill>' + $RUNFONT + '</a:defRPr></a:lvl1pPr></p:otherStyle>' +
     '</p:txStyles></p:sldMaster>'
 
-  # Song Title: body only, centered (and not hanging).
+  # Song Title: body only, centered (and not hanging). Cues (prayer etc.) use it too, with extra information at level 4.
   $titleLevels = (LvlPr 1 0 0 'ctr' @(100, 12, 0) $v.TitleSize[0] '<a:schemeClr val="tx1"/>' 0 1) +
-                 (LvlPr 2 0 0 'ctr' @(100, 12, 0) $v.TitleSize[1] '<a:schemeClr val="tx1"/>' 0 1)
+                 (LvlPr 2 0 0 'ctr' @(100, 12, 0) $v.TitleSize[1] '<a:schemeClr val="tx1"/>' 0 1) +
+                 (LvlPr 4 0 0 'ctr' @(100, 18, 0) $v.TitleSize[2] $COLOR[3] $ITALIC[3] 0)
   $layoutTitle = $DECL + '<p:sldLayout ' + $NS + ' preserve="1"><p:cSld name="Song Title"><p:spTree>' + $GRP +
     '<p:sp><p:nvSpPr><p:cNvPr id="2" name="Text Placeholder 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr>' + $title + '</p:spPr>' +
     '<p:txBody><a:bodyPr anchor="ctr"><a:normAutofit/></a:bodyPr><a:lstStyle>' + $titleLevels + '</a:lstStyle>' +
-    '<a:p><a:r><a:rPr lang="en-US"/><a:t>Title (level 1)</a:t></a:r></a:p><a:p><a:pPr lvl="1"/><a:r><a:rPr lang="en-US"/><a:t>(Translated title) (level 2)</a:t></a:r></a:p></p:txBody></p:sp>' +
+    '<a:p><a:r><a:rPr lang="en-US"/><a:t>Title (level 1)</a:t></a:r></a:p><a:p><a:pPr lvl="1"/><a:r><a:rPr lang="en-US"/><a:t>(Translated title) (level 2)</a:t></a:r></a:p><a:p><a:pPr lvl="3"/><a:r><a:rPr lang="en-US"/><a:t>Extra information for a cue (level 4)</a:t></a:r></a:p></p:txBody></p:sp>' +
     '</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>'
 
   # Lyrics: the body fills the slide from the top; the song title is a small footer.

@@ -52,6 +52,8 @@ while ($song = mysqli_fetch_object($result)) {
   }
 }
 
+$cues = array_column(mysqli_fetch_all(sqlquery_checked("SELECT CueID, Name FROM cue")), 1, 0);   // CueID => name
+
 /* PREP TO MAKE THINGS EASIER TO READ */
 list($lyricsize,$lyricleading) = explode(',',$format->LyricsSizeSpace,2);
 
@@ -105,6 +107,10 @@ strrpos($format->LayoutParams,'paper'))) : $format->LayoutParams?>]{geometry}
       // paragraph starts, because that is when the stanza's hangparas sets it. ?>
 \newcommand{\notes}[1]{\begingroup\fontsize{<?=str_replace(',','}{',$format->NotesSizeSpace)?>}\selectfont
   \leavevmode\hangindent=0pt\relax <?=$format->NotesStyle?>{#1}<?php echo str_repeat('}',substr_count($format->NotesStyle,'{')); ?>\endgroup}
+<?php // Looks like instructions, but goes in a stanza, for a section's spacing and page breaks. ?>
+\newcommand{\cue}[1]{\begingroup\leavevmode<?=!empty($_GET['color'])?'\color[rgb]{0,0.5,0}':''?>%
+  \fontsize{<?=str_replace(',','}{',$format->InstructionSizeSpace)?>}\selectfont
+  <?=$format->InstructionStyle?>{#1}<?php echo str_repeat('}',substr_count($format->InstructionStyle,'{')); ?>\endgroup}
 \newcommand{\chordset}[2]{%
    {\begin{tabular}[b]{@{}l@{}}\chord{#1}\\[-0.6ex]\lyric{#2}\end{tabular}}}
 
@@ -154,8 +160,12 @@ foreach ($steps as $step) {
     echo ($format->NumColumns>1) ? "\\columnbreak\n" : "\\newpage\n";
     $step = substr($step,3);
   }
-  // Steps: s123t / s123i / s123c = song 123's title / instructions / credit; a bare number such as
-  // 9999 = that SectionID. Optional "br-" prefix = column/page break before; "-ch" suffix = with chords.
+  // Steps: s123t / s123i / s123c = song 123's title / instructions / credit; c123 = that CueID; a bare number such
+  // as 9999 = that SectionID. Optional "br-" prefix = column/page break before; "-ch" suffix = with chords.
+  if (preg_match('/^c([0-9]+)/',$step,$matches)) {
+    if (isset($cues[$matches[1]])) echo "\\begin{stanza}\n\\cue{".escape_all($cues[$matches[1]])."\\par}\n\\end{stanza}\n\n";
+    continue;
+  }
   if (preg_match('/^s([0-9]+)([tic])/',$step,$matches)) {
     $key = $matches[0];
     $songid = $matches[1];

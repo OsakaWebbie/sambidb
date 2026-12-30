@@ -2,8 +2,8 @@
 include('functions.php');
 include('accesscontrol.php');
 
-// Songs as a .pptx that carries content only: two layouts named "Song Title" and "Lyrics", and lines at
-// paragraph levels (1 English, 2 Japanese, 3 romaji, 4 [n] notes, 5 credit) with no formatting of their
+// Songs as a .pptx that carries content only: two layouts named "Song Title" (also used for cues) and "Lyrics",
+// and lines at paragraph levels (1 English, 2 Japanese, 3 romaji, 4 [n] notes, 5 credit) with no formatting of their
 // own. The church's Keynote theme (File › Change Theme) or PowerPoint template matches the layouts by
 // name and supplies every font, color and position, so a design change never needs a code change here.
 
@@ -35,10 +35,12 @@ while ($song = mysqli_fetch_object($result)) {
   }
 }
 
-// The layout as songs, one per title step, each with its sections in order. Steps: s123t / s123i / s123c =
-// song 123's title / instructions / credit; a bare number such as 9999 = that SectionID. Instructions and
-// the credit step don't apply here (the credit goes on the song's last slide), nor do the "br-" prefix
-// (a PDF column break) and the "-ch" suffix (chords).
+$cues = array_column(mysqli_fetch_all(sqlquery_checked("SELECT CueID, SlideText FROM cue WHERE SlideText<>''")), 1, 0);   // CueID => text
+
+// The layout as songs, one per title step, each with its sections and cues in order. Steps: s123t / s123i / s123c =
+// song 123's title / instructions / credit; c123 = that CueID; a bare number such as 9999 = that SectionID.
+// Instructions and the credit step don't apply here (the credit goes on the song's last lyrics slide), nor do the
+// "br-" prefix (a PDF column break) and the "-ch" suffix (chords).
 $blocks = [];
 $block = null;
 foreach (explode(',', $_GET['order'] ?? '') as $step) {
@@ -52,6 +54,8 @@ foreach (explode(',', $_GET['order'] ?? '') as $step) {
       $blocks[] = $block;
     }
     $block->sections[] = $secById[$m[1]];
+  } elseif (preg_match('/^c([0-9]+)/', $step, $m) && $block && isset($cues[$m[1]])) {   // not set = deleted, or no slide text
+    $block->sections[] = (object)['cue' => $cues[$m[1]]];
   }
 }
 
@@ -73,8 +77,11 @@ foreach ($blocks as $block) {
   // Each section as: its lines [level, text] in order; its [n] notes (scripture, or a "gist" translation)
   // apart, when notes go after all of a slide's lyrics; its size in slide lines (a note counts as the lines
   // it wraps to); and whether it has lyrics. A section left with no lines (all romaji, hidden) drops out.
+  // Cues stay among them as they are.
   $secLines = [];
+  $lastsec = -1;   // the last one that isn't a cue
   foreach ($block->sections as $s) {
+    if (isset($s->cue)) { $secLines[] = $s; continue; }
     $sec = (object)['lines' => [], 'notes' => [], 'size' => 0, 'haslyrics' => false];
     foreach (explode("\n", $s->lyrics) as $line) {
       $text = ltrim(preg_replace('/[\s　]+$/u', '', preg_replace('/\[[^\[]*\]/u', '', $line)));   // chords, [r] and [n] out
@@ -97,20 +104,30 @@ foreach ($blocks as $block) {
       $sec->size++;
       $sec->haslyrics = true;
     }
-    if ($sec->lines || $sec->notes) $secLines[] = $sec;
+    if ($sec->lines || $sec->notes) {
+      $lastsec = count($secLines);
+      $secLines[] = $sec;
+    }
   }
 
   $credit = !$credits ? '' : ($song->Composer!=''?'By '.$song->Composer:'').(($song->Composer && $song->Copyright)?'; ':'').
       (($song->Copyright!='' && $song->Copyright!='Public Domain')?'©':'').$song->Copyright;
 
   // A slide is its sections' lines with a romaji-sized blank line between two sections' lyrics, then any
-  // notes kept apart, then (on the song's last slide) the credit. Sections share a slide while all those
-  // lines number no more than $maxlines; a section is never split.
+  // notes kept apart, then (on the song's last lyrics slide) the credit. Sections share a slide while all those
+  // lines number no more than $maxlines; a section is never split. A cue is always a slide of its own.
   $pages = [];
   $page = null;
+  $lyricpages = 0;
   foreach ($secLines as $i => $sec) {
+    if (isset($sec->cue)) {
+      if ($page) $pages[] = $page;
+      $pages[] = $sec;
+      $page = null;
+      continue;
+    }
     $blank = ($page && $page->haslyrics && $sec->haslyrics) ? 1 : 0;
-    $creditline = ($credit !== '' && $i === count($secLines) - 1) ? 1 : 0;
+    $creditline = ($credit !== '' && $i === $lastsec) ? 1 : 0;
     if ($page && $page->size + $blank + $sec->size + $creditline <= $maxlines) {
       if ($blank) $page->lines[] = [3, ''];
       $page->lines = array_merge($page->lines, $sec->lines);
@@ -120,16 +137,27 @@ foreach ($blocks as $block) {
     } else {
       if ($page) $pages[] = $page;
       $page = clone $sec;
+      $lyricpages++;
     }
   }
   if ($page) $pages[] = $page;
 
   $title = output_title($song, $choice);
-  foreach ($pages as $n => $page) {
+  $n = 0;   // counts only the lyrics slides
+  foreach ($pages as $page) {
     $paras = '';
+    if (isset($page->cue)) {   // its lines at level 1, whatever their language, and [n] lines at level 4
+      foreach (explode("\n", $page->cue) as $line) {
+        $text = jtrim(preg_replace('/^\s*\[n\]/iu', '', $line, 1, $isnote));
+        if ($text !== '') $paras .= pptx_para($isnote ? 4 : 1, $text);
+      }
+      $slides[] = [1, pptx_placeholder(2, 'Text Placeholder 1', '<p:ph type="body" idx="1"/>', $paras)];
+      continue;
+    }
+    $n++;
     foreach (array_merge($page->lines, $page->notes) as [$level, $text]) $paras .= pptx_para($level, $text);
-    if ($credit !== '' && $n === count($pages) - 1) $paras .= pptx_para(5, $credit);
-    $slides[] = [2, pptx_placeholder(2, 'Title 1', '<p:ph type="title"/>', pptx_para(1, $title.($slidenum ? ' ['.($n + 1).'/'.count($pages).']' : '')))
+    if ($credit !== '' && $n === $lyricpages) $paras .= pptx_para(5, $credit);
+    $slides[] = [2, pptx_placeholder(2, 'Title 1', '<p:ph type="title"/>', pptx_para(1, $title.($slidenum ? ' ['.$n.'/'.$lyricpages.']' : '')))
                    .pptx_placeholder(3, 'Text Placeholder 2', '<p:ph type="body" idx="1"/>', $paras)];
   }
 }
@@ -179,7 +207,7 @@ XML;
 // Body only, like the lyrics: each title line at its language's level.
 $layoutTitle = $decl.<<<XML
 <p:sldLayout {$ns} preserve="1"><p:cSld name="Song Title"><p:spTree>{$grp}
-<p:sp><p:nvSpPr><p:cNvPr id="2" name="Text Placeholder 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="1524000" y="1709739"/><a:ext cx="9144000" cy="3438525"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor="ctr"><a:normAutofit/></a:bodyPr><a:lstStyle><a:lvl1pPr algn="ctr"><a:spcBef><a:spcPts val="1200"/></a:spcBef><a:defRPr sz="4000"/></a:lvl1pPr><a:lvl2pPr algn="ctr"><a:spcBef><a:spcPts val="1200"/></a:spcBef><a:defRPr sz="4000"/></a:lvl2pPr></a:lstStyle><a:p><a:r><a:rPr lang="en-US"/><a:t>Title (level 1)</a:t></a:r></a:p><a:p><a:pPr lvl="1"/><a:r><a:rPr lang="en-US"/><a:t>(Translated title) (level 2)</a:t></a:r></a:p></p:txBody></p:sp>
+<p:sp><p:nvSpPr><p:cNvPr id="2" name="Text Placeholder 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="1524000" y="1709739"/><a:ext cx="9144000" cy="3438525"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor="ctr"><a:normAutofit/></a:bodyPr><a:lstStyle><a:lvl1pPr algn="ctr"><a:spcBef><a:spcPts val="1200"/></a:spcBef><a:defRPr sz="4000"/></a:lvl1pPr><a:lvl2pPr algn="ctr"><a:spcBef><a:spcPts val="1200"/></a:spcBef><a:defRPr sz="4000"/></a:lvl2pPr><a:lvl4pPr algn="ctr"><a:spcBef><a:spcPts val="1200"/></a:spcBef><a:defRPr sz="2400"/></a:lvl4pPr></a:lstStyle><a:p><a:r><a:rPr lang="en-US"/><a:t>Title (level 1)</a:t></a:r></a:p><a:p><a:pPr lvl="1"/><a:r><a:rPr lang="en-US"/><a:t>(Translated title) (level 2)</a:t></a:r></a:p><a:p><a:pPr lvl="3"/><a:r><a:rPr lang="en-US"/><a:t>Extra information for a cue (level 4)</a:t></a:r></a:p></p:txBody></p:sp>
 </p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>
 XML;
 

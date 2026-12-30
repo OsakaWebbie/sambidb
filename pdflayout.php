@@ -16,7 +16,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'PdfFormatData') {
   exit;
 }
 
-// Record the layout as a usage session. songs = JSON, in order: [{sid, secs:[SectionID,...]}, ...]
+// Record the layout as a usage session. songs = JSON, in order: [{sid, secs:[...]}, ...], where secs holds the
+// song's SectionIDs with its cues among them: 123 = that SectionID, "c123" = that CueID.
 if (($_POST['action'] ?? '') === 'UsageSave') {
   header('Content-Type: application/json;charset=utf-8');
   if ($_SESSION['access'] < 1) { echo json_encode(['success' => false, 'error' => _('Access denied.')]); exit; }
@@ -34,6 +35,7 @@ if (($_POST['action'] ?? '') === 'UsageSave') {
     while ($r = mysqli_fetch_object($res)) $old[] = title_combo($r->OrigTitle, $r->AltTitle);
     if ($old) { echo json_encode(['success' => false, 'exists' => $old]); exit; }
   }
+  $cue_ids = array_column(mysqli_fetch_all(sqlquery_checked("SELECT CONCAT('c',CueID) FROM cue")), 0);
   $rows = [];
   foreach ($songs as $s) {
     $sid = intval($s['sid'] ?? 0);
@@ -42,11 +44,12 @@ if (($_POST['action'] ?? '') === 'UsageSave') {
     $langOf = [];   // SectionID => language, for this song only
     $res = sqlquery_checked("SELECT SectionID, Language FROM section WHERE SongID=$sid");
     while ($r = mysqli_fetch_object($res)) $langOf[(int)$r->SectionID] = $r->Language;
-    $secs = array_values(array_filter(array_map('intval', $s['secs'] ?? []), fn($id) => isset($langOf[$id])));
+    $list = array_filter(array_map('strval', $s['secs'] ?? []), fn($id) => isset($langOf[$id]) || in_array($id, $cue_ids, true));
+    $secs = array_filter($list, 'ctype_digit');
     // No sections listed = the whole song: every language it has, or its original language if it has no sections.
     $sung = $secs ? array_map(fn($id) => $langOf[$id], $secs) : ($langOf ? array_values($langOf) : [$song->OrigLang]);
     $languages = implode(',', array_intersect(['en', 'jp'], $sung));
-    $sections = implode(',', $secs);
+    $sections = implode(',', $list);
     if ($languages === '' || strlen($sections) > 1000) {
       echo json_encode(['success' => false, 'error' => sprintf(_('This song cannot be recorded as it is: %s'), $song->OrigTitle)]);
       exit;
@@ -98,6 +101,23 @@ function section_row($s, $markLang) {
   return $row;
 }
 
+function cue_row($cue) {
+  return "    <li class=\"cue\" data-cue=\"".$cue->CueID."\" title=\"".htmlspecialchars($cue->SlideText,ENT_QUOTES)."\">".
+      "<div class=\"left\"><span class=\"drag-handle\">&#9776;</span><img src=\"graphics/print.gif\" class=\"print\" title=\"".htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)."\">".
+      "<span class=\"sec-snippet\">".htmlspecialchars($cue->Name,ENT_QUOTES)."</span></div>".
+      "<div class=\"right\"><img src=\"graphics/copy.gif\" class=\"copy\" title=\"".htmlspecialchars(_('Duplicate'),ENT_QUOTES)."\"><img src=\"graphics/delete.gif\" class=\"delete\" title=\"".htmlspecialchars(_('Remove'),ENT_QUOTES)."\"></div><div class=\"clear\"></div></li>\n";
+}
+
+$cues = [];   // "c123" => the cue with CueID 123
+$cue_result = sqlquery_checked("SELECT CueID, Name, SlideText FROM cue ORDER BY ListOrder, CueID");
+while ($cue = mysqli_fetch_object($cue_result)) $cues['c'.$cue->CueID] = $cue;
+$cue_menu = '';
+if ($cues) {
+  $cue_menu = "<select class=\"add-cue\" title=\"".htmlspecialchars(_('Add a cue, such as prayer, to this song'),ENT_QUOTES)."\"><option value=\"\">"._('Cue')."</option>";
+  foreach ($cues as $cue) $cue_menu .= "<option value=\"".$cue->CueID."\">".htmlspecialchars($cue->Name,ENT_QUOTES)."</option>";
+  $cue_menu .= "</select>";
+}
+
 ?>
 <script>
 var songs = {};
@@ -115,12 +135,12 @@ while ($song = mysqli_fetch_object($result)) {
   $secById = [];    // SectionID => section, in display order
   foreach (get_song_sections($song) as $s) if ($s->id > 0) $secById[$s->id] = $s;
   $main = array_keys(array_filter($secById, fn($s) => $s->variant == 0));
-  $seq = [];        // the SectionIDs to lay out, in order, repeats allowed
-  if ($from_session && $song->UseSections !== '') {                        // as recorded
-    $seq = array_map('intval', explode(',', $song->UseSections));
-  } elseif ($from_session) {                                               // whole-song use: each once, in the languages sung
+  $seq = [];        // what to lay out, in order, repeats allowed: SectionIDs, and cues as "c123"
+  if ($from_session && preg_match('/(^|,)\d/', $song->UseSections)) {      // as recorded
+    $seq = explode(',', $song->UseSections);
+  } elseif ($from_session) {                                               // whole-song use: each once, in the languages sung, then any cues
     $sung = explode(',', $song->UseLanguages);
-    $seq = array_filter($main, fn($id) => in_array($secById[$id]->language, $sung, true));
+    $seq = array_merge(array_filter($main, fn($id) => in_array($secById[$id]->language, $sung, true)), explode(',', $song->UseSections));
   } elseif (substr($songpat,0,1)=="p" && ctype_digit(substr($songpat,1))) { // a specific stored pattern
     $pid = intval(substr($songpat,1));
     foreach (get_song_patterns($song) as $p) if ($p->id == $pid) { $seq = $p->sections; break; }
@@ -128,13 +148,17 @@ while ($song = mysqli_fetch_object($result)) {
     $dp = get_song_patterns($song);
     if ($dp) $seq = $dp[0]->sections;
   }
-  $seq = array_values(array_filter($seq, fn($id) => isset($secById[$id])));   // ids since deleted drop out
-  if (!$seq) $seq = $main;                                                  // "all"/"allparts"/fallback: each once, no alternates
+  $seq = array_filter($seq, fn($id) => isset($secById[$id]) || isset($cues[$id]));   // ids since deleted drop out
+  $seqSecs = array_filter($seq, fn($id) => isset($secById[$id]));
+  if (!$seqSecs) {                                                          // "all"/"allparts"/fallback: each once, no alternates
+    $seqSecs = $main;
+    $seq = array_merge($main, $seq);
+  }
   // Title choice ('o' original / 'a' translated / 'c' both): default to the language of the
   // arrangement's sections when they're all one language, otherwise both.
   $combo = title_combo($song->OrigTitle, $song->AltTitle);
   if ($combo !== $song->OrigTitle) {
-    $langs = array_unique(array_map(fn($id) => $secById[$id]->language, $seq));
+    $langs = array_unique(array_map(fn($id) => $secById[$id]->language, $seqSecs));
     $ttDefault = (count($langs) === 1 && $song->OrigLang !== '') ? (reset($langs) === $song->OrigLang ? 'o' : 'a') : 'c';
     $titleHtml = "<select name=\"tt".$song->SongID."\" class=\"title-choice\">";
     foreach (['o' => $song->OrigTitle, 'a' => $song->AltTitle, 'c' => $combo] as $v => $t)
@@ -163,18 +187,18 @@ while ($song = mysqli_fetch_object($result)) {
     }
     $html .= ")</span>\n";
   }
-  $html .= "</div><div class=\"right\">".
+  $html .= "</div><div class=\"right\">".$cue_menu.
   ($secById ? "<span class=\"add-omitted plus-icon\" title=\"".htmlspecialchars(_('Add omitted sections'),ENT_QUOTES)."\">+</span>" : "").
   "<img src=\"graphics/copy.gif\" class=\"copy\" title=\"".htmlspecialchars(_('Duplicate'),ENT_QUOTES)."\">".
   "<img src=\"graphics/delete.gif\" class=\"delete\" title=\"".htmlspecialchars(_('Remove'),ENT_QUOTES)."\"></div><div class=\"clear\"></div>\n";
-  if ($secById) {
-    $markLang = count(array_unique(array_column($secById, 'language'))) > 1 || array_filter($secById, fn($s) => $s->variant > 0);
+  $markLang = count(array_unique(array_column($secById, 'language'))) > 1 || array_filter($secById, fn($s) => $s->variant > 0);
+  if ($seq) {
     $html .= "  <ul>\n";
-    foreach ($seq as $id) $html .= section_row($secById[$id], $markLang);
+    foreach ($seq as $id) $html .= isset($cues[$id]) ? cue_row($cues[$id]) : section_row($secById[$id], $markLang);
     $html .= "  </ul>\n";
-    // Every section once, for the + to copy back whichever are missing (it decides which kinds count).
-    $html .= "  <template class=\"omitted-pool\">\n".implode('', array_map(fn($s) => section_row($s, $markLang), $secById))."  </template>\n";
   }
+  // Every section once, for the + to copy back whichever are missing (it decides which kinds count).
+  if ($secById) $html .= "  <template class=\"omitted-pool\">\n".implode('', array_map(fn($s) => section_row($s, $markLang), $secById))."  </template>\n";
   $html .= "</li>\n";
 }
 if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdfgenerate/powerpoint still want it
@@ -246,6 +270,8 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
   #layout .sec-lines { flex:none; }
   #layout ul li ul li.copyright { background:#FFF0D0;}
   #layout ul li ul li.instr { background:#D0F0D0;}
+  #layout ul li ul li.cue { background:#E0DCF8; font-weight:bold; }
+  #layout select.add-cue { width: 5em; }   /* fits the Japanese label; without it, as wide as its longest cue */
   #layout ul li img, #layout ul li ul li img { margin:0 0 0 1em; }
   #layout ul li.colbreak, #layout ul li ul li.colbreak { border-top: 3px black solid; }
   #layout img.print, #layout img.chords { margin:0 0.5em 0 0; }
@@ -271,6 +297,10 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
     )?></p>
     <p><?=sprintf(_('Click %s on a song to add back any of its sections that are not in the list.'), '<span class="plus-icon">+</span>')?></p>
     <p><?=_('Double-click a section to start a new column there (a new page, in a one-column layout). A black line marks the break; double-click again to remove it.')?></p>
+    <h4><?=_('Cues')?></h4>
+    <p><?=_('To mark where something else happens, such as prayer or the message, choose a cue from the "Cue" menu of a song.'
+      .' It goes at the end of that song; if it belongs in the middle of the song, drag it up.')?></p>
+    <p><?=_('In the PDF, a cue is one line that looks like instructions, as a reminder for the worship team.')?></p>
     <h4><?=_('Chords')?></h4>
     <p><?=sprintf(
       _('Selecting a layout preset will enable or disable all chords, but after that, you can show/hide them individually by clicking %s.'),
@@ -287,6 +317,8 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
 <?php if ($_SESSION['access'] > 0) { ?>
     <h4><?=_('Changing or adding presets')?></h4>
     <p><?=_('"Edit presets" beside the preset menu opens a page where you can change the presets your church uses, or make new ones.')?></p>
+    <h4><?=_('Changing or adding cues')?></h4>
+    <p><?=_('The cues in the menu, and the slide text of each one, can be changed in DB Settings.')?></p>
 <?php } ?>
   </div>
   <div class="help" id="pp-help" title="<?=_('How to make slides for PowerPoint or Keynote')?>">
@@ -301,6 +333,13 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
     )?></p>
     <p><?=sprintf(_('Click %s on a song to add back any of its sections that are not in the list.'), '<span class="plus-icon">+</span>')?></p>
     <p><?=_('(Chords are never used for slides.)')?></p>
+    <h4><?=_('Cues')?></h4>
+    <p><?=_('To mark where something else happens, such as prayer or the message, choose a cue from the "Cue" menu of a song.'
+      .' It goes at the end of that song; if it belongs in the middle of the song, drag it up.')?></p>
+    <p><?=_('Each cue makes a title slide of its own, even if title slides for songs are turned off. A cue with only a name and no slide text will appear in PDFs but won\'t generate a slide.')?></p>
+<?php if ($_SESSION['access'] > 0) { ?>
+    <p><?=_('The cues in the menu, and the slide text of each one, can be changed in DB Settings.')?></p>
+<?php } ?>
     <h4><?=_('Slide Options')?></h4>
     <p><?=_('"Max lines per slide" decides whether several short sections share one slide. A single section is never split between slides,'
       .' so a very long one might overfill a slide by itself. Depending on the type of content and the font sizes your church uses,'
@@ -314,7 +353,7 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
       .' Themes, and pick your SambiDB theme (any PowerPoint file with the applicable layouts).')?></p>
     <details>
     <summary><h4><?=_('Setting up the theme (once)')?></h4></summary>
-    <p><?=_('Make a SambiDB theme with a slide layout named exactly "Lyrics", and if you use title slides, a second one named "Song Title".'
+    <p><?=_('Make a SambiDB theme with a slide layout named exactly "Lyrics", and if you use title slides or cues, a second one named "Song Title".'
      .' In PowerPoint it can be any presentation (.pptx) that has them.'
      .' In Keynote, save it with File > Save Theme > Add to Theme Chooser, so it appears in Change Theme.')?></p>
     <p><?=_('"Lyrics": the title box shows the song title (and slide number if that option is used). The body text box holds'
@@ -329,6 +368,8 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
     <p><?=_('"Song Title" (if used): a body text box only, with the title at level 1 and, when both titles are shown, the'
       .' translated title at level 2. In PowerPoint, delete the title placeholder from this layout; hiding it'
       .' is not enough.')?></p>
+    <p><?=_('Cues use the "Song Title" layout too: the text is at level 1, and any extra information (lines prefaced with "[n]")'
+      .' is at level 4.')?></p>
     <p><?=_('Style each level (font, size, color, spacing) in the layouts.')?></p>
     <h5><?=_('Starter files')?></h5>
     <p><?=_('Instead of starting from scratch or from an existing presentation, you can use a starter file that already'
@@ -363,6 +404,7 @@ if ($from_session) $sid_list = implode(',', array_keys($session_sids));   // pdf
 
   <div id="layout">
     <ul><?=$html?></ul>
+    <template id="cue-rows"><?=implode('', array_map('cue_row', $cues))?></template>
   </div>
 
   <div id="settings">
@@ -522,10 +564,11 @@ while ($row = mysqli_fetch_object($result)) {
     $("[name=pp_notepos]").prop("disabled", !this.checked);
   }).change();
 
-  $("#layout ul").sortable({
+  var sortableOptions = {
     placeholder: "ui-state-highlight",
     handle: ".drag-handle"
-  });
+  };
+  $("#layout ul").sortable(sortableOptions);
 
   // Reveal all the stuff that was twitching during setup
   $("#help-section").css("visibility","visible");
@@ -628,7 +671,7 @@ while ($row = mysqli_fetch_object($result)) {
         thisid = this.className.match(/s([0-9]+)/)[1];
         if (songs[thisid][linkid].length) {
           $(this).children("ul").prepend('<li class="s'+thisid+'i instr" title="'+songs[thisid][linkid]+
-              '"><div class="left"><span class="drag-handle">&#9776;</span><img src="graphics/print.gif" class="print" title="<?=htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)?>"><span class="sec-snippet"><?=htmlspecialchars(_('Instructions'),ENT_QUOTES)?> ('+
+              '"><div class="left"><span class="drag-handle">&#9776;</span><img src="graphics/print.gif" class="print" title="<?=htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)?>"><span class="sec-snippet"><strong><?=htmlspecialchars(_('Instructions'),ENT_QUOTES)?></strong> ('+
               songs[thisid].label+')</span></div><div class="right"><img src="graphics/delete.gif" class="delete" title="<?=htmlspecialchars(_('Remove'),ENT_QUOTES)?>"></div><div class="clear"></div></li>');
         }
       });
@@ -646,9 +689,9 @@ while ($row = mysqli_fetch_object($result)) {
         if (songs[thisid].composer.length || songs[thisid].copyright.length) {
           html = '<li class="s'+thisid+'c copyright" title="'+
               songs[thisid].composer+(linkid.match(/twoline/)?'\n':'; ')+songs[thisid].copyright+
-              '"><div class="left"><span class="drag-handle">&#9776;</span><img src="graphics/print.gif" class="print" title="<?=htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)?>"><span class="sec-snippet"><?=htmlspecialchars(_('Copyright info'),ENT_QUOTES)?> ('+
+              '"><div class="left"><span class="drag-handle">&#9776;</span><img src="graphics/print.gif" class="print" title="<?=htmlspecialchars(_('Turn output on or off'),ENT_QUOTES)?>"><span class="sec-snippet"><strong><?=htmlspecialchars(_('Copyright info'),ENT_QUOTES)?></strong> ('+
               songs[thisid].label+')</span></div><div class="right"><img src="graphics/delete.gif" class="delete" title="<?=htmlspecialchars(_('Remove'),ENT_QUOTES)?>"></div><div class="clear"></div></li>';
-          if (linkid.match(/before/)) $(this).children("ul").prepend(html); else $(this).children("ul").append(html);
+          if (linkid.match(/before/)) $(this).children("ul").prepend(html); else append_before_cues($(this), html);
         }
       });
     }
@@ -680,12 +723,31 @@ while ($row = mysqli_fetch_object($result)) {
   $("#layout").on("click","img.copy",function() {
     var original = $(this).closest("li");
     var cloned = $(original).clone(true,true);
+    // A copied sortable list still belongs to the original song, so a copied song needs a new one.
+    $(cloned).children("ul").replaceWith(function() {
+      return $("<ul>").append($(this).children()).sortable(sortableOptions);
+    });
     $(original).after($(cloned));
   });
 // ACTIONS RELATED TO DELETE ICONS
   $("#layout").on("click","img.delete",function() {
     $(this).closest("li").remove();
   });
+
+// ACTIONS RELATED TO ADDING CUES
+  $("#layout").on("change", ".add-cue", function() {
+    var $song = $(this).closest("li.song");
+    if (!$song.children("ul").length) $("<ul>").appendTo($song).sortable(sortableOptions);   // a song with no sections
+    var $row = $($("#cue-rows")[0].content.querySelector("[data-cue='" + $(this).val() + "']")).clone();
+    $song.children("ul").append($row).sortable("refresh");
+    $(this).val("");
+    usage_unsaved();
+  });
+  // In: a song's <li>, and what to add. Adds it at the end of the song, but before any cues there.
+  function append_before_cues($song, rows) {
+    var $last = $song.find("> ul > li:not(.cue)").last();
+    if ($last.length) $last.after(rows); else $song.children("ul").prepend(rows);
+  }
 
 // ACTIONS RELATED TO ADDING OMITTED SECTIONS
   // In: a song's <li>. Out: the rows its + would add: sections missing from its list; regular ones
@@ -713,7 +775,8 @@ while ($row = mysqli_fetch_object($result)) {
   }
   $("#layout").on("click", ".add-omitted", function() {
     var $song = $(this).closest("li.song");
-    $song.children("ul").append(omitted_rows($song).clone()).sortable("refresh");
+    append_before_cues($song, omitted_rows($song).clone());
+    $song.children("ul").sortable("refresh");
     refresh_add_omitted();
     usage_unsaved();
   });
@@ -732,12 +795,14 @@ while ($row = mysqli_fetch_object($result)) {
 // RECORD THE LAYOUT AS SONG USAGE
   $("#usage-date").datepicker({ dateFormat: "yy-mm-dd" });
 
-  // Out: the songs as laid out, each with its section ids in order (output on/off is ignored).
+  // Out: the songs as laid out, each with its section ids and cues in order (output on/off is ignored).
   function usage_songs() {
     var list = [];
     $("#layout > ul > li.song").each(function() {
       var secs = [];
-      $(this).find("li.stanza").each(function() { secs.push($(this).data("secid")); });
+      $(this).find("li.stanza, li.cue").each(function() {
+        secs.push($(this).hasClass("cue") ? "c" + $(this).data("cue") : $(this).data("secid"));
+      });
       list.push({ sid: this.className.match(/s([0-9]+)/)[1], secs: secs });
     });
     return list;
@@ -798,9 +863,10 @@ while ($row = mysqli_fetch_object($result)) {
     var items = [];
     $('#layout ul li').each(function() { // For each song title
       if (!$(this).children("div").children("img[src='graphics/noprint.gif']").length) {  //build the form field with the parts in order
-        // A section is its bare SectionID; a song's title/instructions/credit is s<SongID>t/i/c.
+        // A section is its bare SectionID; a cue is c<CueID>; a song's title/instructions/credit is s<SongID>t/i/c.
         items.push(($(this).hasClass("colbreak") ? "br-" : "")+
-            ($(this).hasClass("stanza") ? $(this).data("secid") : this.className.match(/(s[0-9]+[tic])/)[1])+
+            ($(this).hasClass("stanza") ? $(this).data("secid") : $(this).hasClass("cue") ? "c"+$(this).data("cue") :
+              this.className.match(/(s[0-9]+[tic])/)[1])+
             ($(this).children("div").children("img[src='graphics/guitar.gif']").length ? "-ch" : ""));
       }
     });
