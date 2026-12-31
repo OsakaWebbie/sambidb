@@ -600,11 +600,11 @@ pageheader($pageTitle, 1);
       <?php foreach (['en' => _('English'), 'jp' => _('Japanese')] as $alang => $alabel): ?>
       <div class="audio-slot">
         <label for="audiofile_<?=$alang?>" class="audio-slot-label"><?=$alabel?></label>
+        <?php if (in_array($alang, $recAudio, true)): ?>
+          <div style="font-size:0.88em;color:var(--primary-medium);margin-top:3px"><?=_('(Already uploaded. Choose a file only to replace it.)')?></div>
+        <?php endif; ?>
         <input type="file" name="audiofile_<?=$alang?>" id="audiofile_<?=$alang?>" class="audiofile" accept=".mp3,audio/mpeg">
         <div class="audio-size-warning" style="color: darkred; font-weight: bold; font-size: 0.9em"></div>
-        <?php if (in_array($alang, $recAudio, true)): ?>
-          <div style="font-size:0.88em;color:#666;margin-top:3px"><?=_('(Already uploaded. Choose a file only to replace it.)')?></div>
-        <?php endif; ?>
       </div>
       <?php endforeach; ?>
     </div>
@@ -867,8 +867,11 @@ function validateForm() {
 }
 
 function secAutoGrow(el) {
+  // Collapsing the box shortens the page, which makes Firefox move the scroll.
+  var pageScroll = window.scrollY;
   el.style.height = 'auto';
   el.style.height = (el.scrollHeight + 2) + 'px';
+  if (window.scrollY !== pageScroll) window.scrollTo(window.scrollX, pageScroll);
 }
 
 /* ===== Visual view of a section's lyrics =====
